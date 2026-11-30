@@ -68,7 +68,7 @@ function renderTop(){
   // ideas
   const ist={proposed:['مقترحة','#f0a92a'],approved:['موافق عليها','#2fbf71'],in_work:['بتتنفذ','#3a7be0'],rejected:['اترفضت','#e5534b']};
   const id=(DATA.ideas||[]).slice().sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
-  document.getElementById('v-idea').innerHTML=id.map(x=>{const t=ist[x.status]||ist.proposed; return `<div class="card"><div class="row"><div class="nm" style="flex:1">${x.title||''}</div><span class="chip" style="border-color:${t[1]};color:${t[1]}">${t[0]}</span></div>${x.note?`<div class="rl" style="margin-top:6px">${x.note}</div>`:''}</div>`}).join('')||emptyMsg('لسه مفيش أفكار من Angie');
+  document.getElementById('v-idea').innerHTML=id.map(x=>{const t=ist[x.status]||ist.proposed; return `<div class="card"><div class="row"><div class="nm" style="flex:1">${x.title||''}</div><span class="chip" style="border-color:${t[1]};color:${t[1]}">${t[0]}</span></div>${x.note?`<div class="rl" style="margin-top:6px">${x.note}</div>`:''}</div>`}).join('')||emptyMsg('لسه مفيش أفكار مسجّلة');
   // goals
   const gl=(DATA.goals||[]); document.getElementById('v-goal').innerHTML=(gl.map(x=>{const a=AGENTS.find(z=>z.id===x.agent)||{name:x.agent,color:'#888',role:''}; const p=x.progress; return `<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="rl">${a.role}</div></div></div><div class="wk">${x.goal||''}</div><div class="pr"><i style="width:${p==null?0:p}%"></i></div><div class="pn">${p==null?'التقدّم غير محدد':p+'%'}${x.week?' · '+x.week:''}</div></div>`}).join('')||emptyMsg('لسه مفيش أهداف أسبوعية مسجّلة'));
   renderAsk();

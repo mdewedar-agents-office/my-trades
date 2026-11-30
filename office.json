@@ -2,13 +2,20 @@
  "meta": {
   "status": "فريق My Trades جاهز · التقرير اليومي بيوصل ٤ عصرًا",
   "sample": false,
-  "updated": "2026-12-01T00:25:09+02:00",
+  "updated": "2026-12-01T00:33:36+02:00",
   "note": "كل تسجيل في السجل بيمثل شغل حقيقي بس."
  },
  "events": [],
  "board": [],
  "work": [],
- "outputs": [],
+ "outputs": [
+  {
+   "agent": "dina",
+   "title": "تقرير الاتنين 30 نوفمبر",
+   "link": "reports/EGX_Daily_Technical_Report_AR_2026-11-30.pdf",
+   "ts": "2026-11-30T16:05:00+02:00"
+  }
+ ],
  "pending": [],
  "positions": [],
  "meetings": [],
