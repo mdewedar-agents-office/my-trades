@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0b1b3a">
+<title>My Trades</title>
+<style>
+:root{--navy:#0b1b3a;--navy2:#13284f;--navy3:#1b3466;--gold:#d4a843;--gold2:#f0cf7a;--txt:#eef2fa;--mut:#9fb0cf;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--txt);font-family:-apple-system,"SF Arabic","Geeza Pro","Noto Sans Arabic",system-ui,sans-serif;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;position:relative}
+header{padding:calc(var(--st) + 12px) 16px 12px;background:linear-gradient(var(--navy2),var(--navy));z-index:5;border-bottom:1px solid var(--navy3)}
+header h1{font-size:22px;margin:0;color:var(--gold2)}
+.sub{font-size:12px;color:var(--gold);margin-top:3px;line-height:1.4}
+main{flex:1;overflow-y:auto;padding:12px 14px 24px}
+.card{background:var(--navy2);border:1px solid var(--navy3);border-radius:18px;padding:13px 14px;margin-bottom:11px}
+.row{display:flex;align-items:center;gap:11px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.7)}
+.nm{font-weight:700;font-size:15px}
+.dp{font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#b98a1e;text-transform:uppercase;margin-top:1px}
+.rl{font-size:12px;color:var(--mut);margin-top:2px}
+.sb{font-size:11px;border-radius:99px;padding:3px 10px;font-weight:700;flex:none}
+.s-held{background:#124a35;color:#8ff0c2}
+.s-sold{background:#33415f;color:#cfe0ff}
+.s-pend{background:#4a3a10;color:var(--gold2)}
+h3{margin:16px 2px 8px;font-size:14px;color:var(--gold2)}
+button.go{display:inline-block;color:var(--navy);background:var(--gold);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:700;font-family:inherit;border:0}
+button.go:disabled{opacity:.5}
+input[type=text]{width:100%;box-sizing:border-box;background:var(--navy);color:var(--txt);border:1px solid var(--navy3);border-radius:14px;padding:10px;font-family:inherit;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{color:var(--gold2);font-weight:700;text-align:right;padding:6px 4px;border-bottom:1px solid var(--navy3);font-size:11.5px}
+td{padding:7px 4px;border-bottom:1px solid var(--navy3);color:var(--txt)}
+td.ltr,th.ltr{direction:ltr;text-align:left}
+.foot{text-align:center;color:var(--mut);font-size:11px;margin:18px 0 6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1 dir="ltr" style="text-align:right">My Trades</h1>
+      <div class="sub">شركة تقارير البورصة · التقرير اليومي بيوصل ٤ عصرًا</div>
+    </div>
+  </header>
+  <main id="m"></main>
+</div>
+<script>
+const DATA_URL='https://mdewedar-agents-office.github.io/stocks.json';
+const ASK_URL='https://ntfy.sh/egal-office-q-1a71c131fd0aa1e6';
+const TEAM=[
+ {id:'karim', name:'Karim', dept:'Data',     role:'بيجمع أسعار الإقفال والأحجام وبيانات السوق', color:'#3a7be0'},
+ {id:'mona',  name:'Mona',  dept:'News',     role:'أخبار الشركات والإفصاحات والتوزيعات',        color:'#ef6fa8'},
+ {id:'tarek', name:'Tarek', dept:'Analysis', role:'التحليل الفني للأسهم',                        color:'#27b3a6'},
+ {id:'dina',  name:'Dina',  dept:'Reports',  role:'كتابة التقرير العربي وملف المتابعة',          color:'#8e5bd6'},
+ {id:'hossam',name:'Hossam',dept:'Manager',  role:'مراجعة واعتماد قبل التسليم',                  color:'#e0a92d'}];
+let DATA={portfolio:[],history:[]};
+function myActs(){ try{ return JSON.parse(localStorage.getItem('mtActs')||'[]'); }catch(e){ return []; } }
+async function sendStock(action,ticker){
+  const r=await fetch(ASK_URL,{method:'POST',headers:{Title:'office-stock'},body:JSON.stringify({type:'stock',action,ticker,ts:new Date().toISOString()})});
+  if(!r.ok) throw 0; }
+function esc(s){ return String(s).replace(/</g,'&lt;'); }
+function render(){
+  const el=document.getElementById('m');
+  const pend=myActs();
+  let h='<h3>محفظة الأسهم</h3>';
+  for(const p of DATA.portfolio){
+    const pd=pend.find(x=>x.ticker===p.ticker);
+    const sold=p.status==='sold';
+    const badge= sold?'<span class="sb s-sold">مُباع</span>'
+      : pd?`<span class="sb s-pend">اتبعت · مستني التأكيد</span>`
+      : '<span class="sb s-held">محتفظ بيه</span>';
+    const btn= (!sold&&!pd)?`<button class="go" data-sold="${esc(p.ticker)}">بيعته</button>`:'';
+    h+=`<div class="card"><div class="between"><div><div class="nm" dir="ltr" style="text-align:left">${esc(p.ticker)}</div></div><div style="display:flex;align-items:center;gap:8px">${badge}${btn}</div></div></div>`;
+  }
+  if(!DATA.portfolio.length) h+='<div class="card"><div class="rl">بيتم تحميل المحفظة...</div></div>';
+  h+=`<h3>اشتريت سهم جديد؟</h3><div class="card"><form id="buyf"><div class="rl" style="margin:2px 2px 8px">اكتب كود السهم بالإنجليزي (زي TALM) والفريق يضيفه للتغطية اليومية.</div><input id="buyt" type="text" placeholder="TICKER" dir="ltr" style="text-transform:uppercase" maxlength="10"><div style="margin-top:8px"><button type="submit" class="go">أضف السهم</button></div><div id="buym" class="rl" style="margin-top:6px"></div></form></div>`;
+  h+='<h3>هيستري الصفقات</h3><div class="card">';
+  const hist=DATA.history||[];
+  if(!hist.length){
+    h+='<div class="rl">الهيستري هيتحمل هنا صفقة صفقة أول ما يتبعت.</div>';
+  } else {
+    h+='<table><tr><th>التاريخ</th><th class="ltr">السهم</th><th>العملية</th><th>الكمية</th><th>السعر</th></tr>';
+    for(const x of hist.slice().reverse())
+      h+=`<tr><td>${esc(x.date||'')}</td><td class="ltr">${esc(x.ticker||'')}</td><td>${esc(x.action||'')}</td><td>${esc(x.qty||'')}</td><td>${esc(x.price||'')}</td></tr>`;
+    h+='</table>';
+  }
+  h+='</div>';
+  h+='<h3>فريق My Trades</h3>';
+  for(const a of TEAM)
+    h+=`<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="dp">${a.dept}</div><div class="rl">${a.role}</div></div></div></div>`;
+  h+='<div class="foot">My Trades · شركة تقارير البورصة</div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-sold]').forEach(b=>b.onclick=async()=>{
+    const t=b.dataset.sold; if(!confirm('متأكد إنك بعت '+t+'؟')) return;
+    b.disabled=true;
+    try{ await sendStock('sold',t); const a=myActs(); a.push({ticker:t,action:'sold'}); localStorage.setItem('mtActs',JSON.stringify(a)); render(); }
+    catch(e){ b.disabled=false; alert('ما اتبعتش. جرّب تاني'); } });
+  const f=el.querySelector('#buyf');
+  if(f) f.onsubmit=async e=>{
+    e.preventDefault(); const inp=el.querySelector('#buyt'); const t=inp.value.trim().toUpperCase(); if(!t) return;
+    const m=el.querySelector('#buym'); m.textContent='بيتبعت...';
+    try{ await sendStock('bought',t); const a=myActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('mtActs',JSON.stringify(a)); inp.value=''; m.textContent='اتبعت. هيظهر في التغطية بعد التأكيد.'; }
+    catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
+}
+(async()=>{
+  try{ const r=await fetch(DATA_URL+'?v='+Date.now()); if(r.ok) DATA=await r.json(); }catch(e){}
+  render();
+})();
+</script>
+</body>
+</html>
