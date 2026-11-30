@@ -11,7 +11,7 @@ body{margin:0;background:#0b1b3a;font-family:-apple-system,"Geeza Pro","Noto San
 .bar b{color:#f0cf7a;font-size:14px}
 .bar a{color:#0b1b3a;background:#d4a843;border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 main{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 8px 24px}
-canvas{width:100%;max-width:820px;height:auto;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.4);background:#fff}
+canvas,main img{width:100%;max-width:820px;height:auto;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.4);background:#fff;display:block}
 #st{color:#9fb0cf;font-size:13px;text-align:center;padding:30px 0}
 </style>
 </head>
@@ -19,28 +19,47 @@ canvas{width:100%;max-width:820px;height:auto;border-radius:6px;box-shadow:0 2px
 <div class="bar"><b id="t">التقرير</b><a id="dl" href="#" download>تحميل PDF</a></div>
 <main id="m"><div id="st">بيحمّل التقرير...</div></main>
 <script type="module">
-import * as pdfjsLib from '/my-trades/pdfjs/pdf.min.mjs';
-pdfjsLib.GlobalWorkerOptions.workerSrc='/my-trades/pdfjs/pdf.worker.min.mjs';
 const q=new URLSearchParams(location.search);
 const file=q.get('file'), title=q.get('t')||'التقرير';
+const base=q.get('base'), pages=parseInt(q.get('pages')||'0',10);
 document.getElementById('t').textContent=title;
 document.getElementById('dl').href=file;
 const m=document.getElementById('m');
-try{
+function fail(){ const st=document.getElementById('st'); if(st) st.textContent='مش قادر يعرض التقرير هنا. حمّل الـPDF من الزرار فوق.'; }
+async function imgMode(){
+  const st=document.getElementById('st'); st.remove();
+  for(let n=1;n<=pages;n++){
+    const im=new Image();
+    im.src=base+n+'.webp';
+    im.alt='صفحة '+n;
+    im.loading='eager';
+    await new Promise((res,rej)=>{ im.onload=res; im.onerror=rej; });
+    m.appendChild(im);
+  }
+}
+async function pdfMode(){
+  const pdfjsLib=await import('/my-trades/pdfjs/pdf.min.mjs');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='/my-trades/pdfjs/pdf.worker.min.mjs';
   const pdf=await pdfjsLib.getDocument({url:file,cMapUrl:'/my-trades/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'/my-trades/pdfjs/standard_fonts/'}).promise;
   document.getElementById('st').remove();
   for(let n=1;n<=pdf.numPages;n++){
     const page=await pdf.getPage(n);
     const dpr=Math.min(window.devicePixelRatio||1,2);
-    const base=page.getViewport({scale:1});
-    const scale=(Math.min(document.documentElement.clientWidth-16,820)/base.width)*dpr;
+    const b=page.getViewport({scale:1});
+    const scale=(Math.min(document.documentElement.clientWidth-16,820)/b.width)*dpr;
     const vp=page.getViewport({scale});
     const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
     m.appendChild(c);
     await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
   }
-}catch(e){ document.getElementById('st').textContent='مش قادر يعرض التقرير هنا. حمّل الـPDF من الزرار فوق.'; }
+}
+try{
+  if(base&&pages>0){ await imgMode(); } else { await pdfMode(); }
+}catch(e){
+  if(base&&pages>0){ try{ m.innerHTML='<div id="st">بيحمّل التقرير...</div>'; await pdfMode(); }catch(e2){ fail(); } }
+  else fail();
+}
 window.__done=true;
 </script>
-</body>
+</body></body>
 </html>
