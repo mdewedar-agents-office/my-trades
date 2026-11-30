@@ -1,0 +1,756 @@
+{
+ "report_date": "2026-11-30",
+ "stocks": [
+  {
+   "ticker": "AFDI",
+   "role": "pick",
+   "name_en": "Alahly for Development & Investment",
+   "name_ar": "الأهلي للتنمية والاستثمار",
+   "date": "2026-11-30",
+   "close": 50.0,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 5.2,
+   "indicators": {
+    "RSI14": 64.7,
+    "MACD": {
+     "value": -0.277,
+     "signal": -0.9125,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 75.8,
+     "D": 61.4
+    },
+    "ADX": {
+     "adx": 27.1,
+     "plusDI": 39.6,
+     "minusDI": 18.4
+    }
+   },
+   "moving_averages": {
+    "SMA10": 44.057,
+    "SMA20": 44.74,
+    "SMA50": 46.978,
+    "SMA100": 51.327,
+    "SMA200": 44.271
+   },
+   "price_above": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA200"
+   ],
+   "price_below": [
+    "SMA100"
+   ],
+   "support": [
+    40.19,
+    41.84,
+    47.7
+   ],
+   "resistance": [
+    51.86,
+    53.2,
+    54.89
+   ],
+   "trend_60d": "down",
+   "analysis_ar": [
+    "RSI(14) عند 64.7؛ MACD -0.277 مقابل الإشارة -0.913 (شرائي)؛ Stochastic %K 76 / %D 61؛ ADX 27 (+DI 40 / -DI 18)؛ CCI(20) 212؛ OBV صاعد.",
+    "منطقة دخول 50.00-51.86؛ وقف الخسارة تحت 47.70 (أقرب دعم)؛ الأهداف 51.86 ثم 80.82. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-AFDI/"
+  },
+  {
+   "ticker": "COPR",
+   "role": "pick",
+   "name_en": "Cooper for Commercial Investment & Real Estate",
+   "name_ar": "كوبر للاستثمار التجاري والتطوير العقاري",
+   "date": "2026-11-30",
+   "close": 0.46,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 5.3,
+   "indicators": {
+    "RSI14": 61.0,
+    "MACD": {
+     "value": 0.0007,
+     "signal": -0.0065,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 89.0,
+     "D": 71.3
+    },
+    "ADX": {
+     "adx": 24.4,
+     "plusDI": 32.4,
+     "minusDI": 20.0
+    }
+   },
+   "moving_averages": {
+    "SMA10": 0.41,
+    "SMA20": 0.413,
+    "SMA50": 0.434,
+    "SMA100": 0.441,
+    "SMA200": 0.382
+   },
+   "price_above": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "price_below": [],
+   "support": [
+    0.425,
+    0.435,
+    0.455
+   ],
+   "resistance": [
+    0.475,
+    0.503,
+    0.518
+   ],
+   "trend_60d": "down",
+   "analysis_ar": [
+    "RSI(14) عند 61.0؛ MACD 0.001 مقابل الإشارة -0.007 (شرائي)؛ Stochastic %K 89 / %D 71؛ ADX 24 (+DI 32 / -DI 20)؛ CCI(20) 171؛ OBV صاعد.",
+    "منطقة دخول 0.46-0.47؛ وقف الخسارة تحت 0.46 (أقرب دعم)؛ الأهداف 0.47 ثم 0.66. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-COPR/"
+  },
+  {
+   "ticker": "AIFI",
+   "role": "pick",
+   "name_en": "Atlas for Investment & Food Industries",
+   "name_ar": "أطلس للاستثمار والصناعات الغذائية",
+   "date": "2026-11-30",
+   "close": 2.57,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 8.3,
+   "indicators": {
+    "RSI14": 63.9,
+    "MACD": {
+     "value": 0.1122,
+     "signal": 0.0998,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 51.1,
+     "D": 65.0
+    },
+    "ADX": {
+     "adx": 31.0,
+     "plusDI": 34.9,
+     "minusDI": 12.3
+    }
+   },
+   "moving_averages": {
+    "SMA10": 2.503,
+    "SMA20": 2.384,
+    "SMA50": 2.201,
+    "SMA100": 2.243,
+    "SMA200": 2.032
+   },
+   "price_above": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "price_below": [],
+   "support": [
+    1.94,
+    2.1,
+    2.38
+   ],
+   "resistance": [
+    2.62,
+    2.79,
+    2.9
+   ],
+   "trend_60d": "sideways",
+   "analysis_ar": [
+    "RSI(14) عند 63.9؛ MACD 0.112 مقابل الإشارة 0.100 (شرائي)؛ Stochastic %K 51 / %D 65؛ ADX 31 (+DI 35 / -DI 12)؛ CCI(20) 94؛ OBV صاعد.",
+    "منطقة دخول 2.57-2.62؛ وقف الخسارة تحت 2.38 (أقرب دعم)؛ الأهداف 2.62 ثم 3.37. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-AIFI/"
+  },
+  {
+   "ticker": "ICFC",
+   "role": "pick",
+   "name_en": "International Co. for Fertilizers & Chemicals",
+   "name_ar": "الدولية للأسمدة والكيماويات",
+   "date": "2026-11-30",
+   "close": 28.67,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 8.3,
+   "indicators": {
+    "RSI14": 64.4,
+    "MACD": {
+     "value": 1.166,
+     "signal": 1.0844,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 95.9,
+     "D": 85.9
+    },
+    "ADX": {
+     "adx": 18.7,
+     "plusDI": 29.2,
+     "minusDI": 19.8
+    }
+   },
+   "moving_averages": {
+    "SMA10": 26.561,
+    "SMA20": 26.472,
+    "SMA50": 23.762,
+    "SMA100": 21.291,
+    "SMA200": 18.359
+   },
+   "price_above": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "price_below": [],
+   "support": [
+    19.55,
+    20.77,
+    23.33
+   ],
+   "resistance": [
+    28.8
+   ],
+   "trend_60d": "up",
+   "analysis_ar": [
+    "RSI(14) عند 64.4؛ MACD 1.166 مقابل الإشارة 1.084 (شرائي)؛ Stochastic %K 96 / %D 86؛ ADX 19 (+DI 29 / -DI 20)؛ CCI(20) 113؛ OBV صاعد.",
+    "منطقة دخول 28.67-28.80؛ وقف الخسارة تحت 23.33 (أقرب دعم)؛ الأهداف 28.80 ثم 33.09. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-ICFC/"
+  },
+  {
+   "ticker": "ZEOT",
+   "role": "pick",
+   "name_en": "Extracted Oils & Derivatives",
+   "name_ar": "الزيوت المستخلصة ومشتقاتها",
+   "date": "2026-11-30",
+   "close": 13.08,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 6.1,
+   "indicators": {
+    "RSI14": 59.8,
+    "MACD": {
+     "value": 0.4432,
+     "signal": 0.2958,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 72.1,
+     "D": 67.1
+    },
+    "ADX": {
+     "adx": 24.4,
+     "plusDI": 29.5,
+     "minusDI": 13.2
+    }
+   },
+   "moving_averages": {
+    "SMA10": 12.456,
+    "SMA20": 12.01,
+    "SMA50": 11.626,
+    "SMA100": 12.318,
+    "SMA200": 10.663
+   },
+   "price_above": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "price_below": [],
+   "support": [
+    9.05,
+    9.75,
+    10.58
+   ],
+   "resistance": [
+    13.2,
+    13.76,
+    14.5
+   ],
+   "trend_60d": "down",
+   "analysis_ar": [
+    "RSI(14) عند 59.8؛ MACD 0.443 مقابل الإشارة 0.296 (شرائي)؛ Stochastic %K 72 / %D 67؛ ADX 24 (+DI 30 / -DI 13)؛ CCI(20) 101؛ OBV صاعد.",
+    "منطقة دخول 13.08-13.20؛ وقف الخسارة تحت 10.58 (أقرب دعم)؛ الأهداف 13.20 ثم 17.66. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-ZEOT/"
+  },
+  {
+   "ticker": "ABUK",
+   "role": "holding",
+   "name_en": "Abu Qir Fertilizers",
+   "name_ar": "أبو قير للأسمدة",
+   "date": "2026-11-30",
+   "close": 72.0,
+   "stance": "بيع / تجنب (قراءة فنية)",
+   "stance_en": "SELL / AVOID (technical stance)",
+   "score": -6.6,
+   "indicators": {
+    "RSI14": 33.1,
+    "MACD": {
+     "value": -3.0733,
+     "signal": -2.9856,
+     "dir": "bearish"
+    },
+    "Stoch": {
+     "K": 0.0,
+     "D": 6.5
+    },
+    "ADX": {
+     "adx": 32.2,
+     "plusDI": 11.6,
+     "minusDI": 31.4
+    }
+   },
+   "moving_averages": {
+    "SMA10": 74.42,
+    "SMA20": 75.963,
+    "SMA50": 83.539,
+    "SMA100": 81.261,
+    "SMA200": 80.198
+   },
+   "price_above": [],
+   "price_below": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "support": [
+    66.66,
+    69.01,
+    71.3
+   ],
+   "resistance": [
+    72.5,
+    75.59,
+    79.68
+   ],
+   "trend_60d": "down",
+   "analysis_ar": [
+    "RSI(14) عند 33.1؛ MACD -3.073 مقابل الإشارة -2.986 (بيعي)؛ Stochastic %K 0 / %D 6؛ ADX 32 (+DI 12 / -DI 31)؛ CCI(20) -111؛ OBV هابط.",
+    "الارتدادات نحو 72.50 مناطق بيع ما دام السعر تحتها؛ إغلاق يومي فوق 72.50 بحجم تداول مرتفع يلغي القراءة البيعية. التأكيد على TradingView: راجع إشارة MACD و+DI/-DI على الفريم اليومي."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-ABUK/"
+  },
+  {
+   "ticker": "FWRY",
+   "role": "holding",
+   "name_en": "Fawry for Banking Technology",
+   "name_ar": "فوري",
+   "date": "2026-11-30",
+   "close": 18.0,
+   "stance": "احتفاظ / محايد (قراءة فنية)",
+   "stance_en": "HOLD / NEUTRAL (technical stance)",
+   "score": 1.0,
+   "indicators": {
+    "RSI14": 56.5,
+    "MACD": {
+     "value": -0.0845,
+     "signal": -0.1694,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 73.0,
+     "D": 45.0
+    },
+    "ADX": {
+     "adx": 22.5,
+     "plusDI": 26.5,
+     "minusDI": 24.2
+    }
+   },
+   "moving_averages": {
+    "SMA10": 17.253,
+    "SMA20": 17.357,
+    "SMA50": 17.857,
+    "SMA100": 18.471,
+    "SMA200": 18.71
+   },
+   "price_above": [
+    "SMA10",
+    "SMA20",
+    "SMA50"
+   ],
+   "price_below": [
+    "SMA100",
+    "SMA200"
+   ],
+   "support": [
+    15.005,
+    16.672,
+    17.605
+   ],
+   "resistance": [
+    18.035,
+    18.5,
+    19.546
+   ],
+   "trend_60d": "down",
+   "analysis_ar": [
+    "RSI(14) عند 56.5؛ MACD -0.085 مقابل الإشارة -0.169 (شرائي)؛ Stochastic %K 73 / %D 45؛ ADX 23 (+DI 26 / -DI 24)؛ CCI(20) 83؛ OBV صاعد.",
+    "محايد بين 17.61 و18.04؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 17.61/18.04."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-FWRY/"
+  },
+  {
+   "ticker": "MASR",
+   "role": "holding",
+   "name_en": "Madinet Masr",
+   "name_ar": "مدينة مصر",
+   "date": "2026-11-30",
+   "close": 6.74,
+   "stance": "احتفاظ / محايد (قراءة فنية)",
+   "stance_en": "HOLD / NEUTRAL (technical stance)",
+   "score": 0.2,
+   "indicators": {
+    "RSI14": 51.5,
+    "MACD": {
+     "value": -0.1413,
+     "signal": -0.1654,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 66.7,
+     "D": 49.2
+    },
+    "ADX": {
+     "adx": 19.1,
+     "plusDI": 25.2,
+     "minusDI": 28.7
+    }
+   },
+   "moving_averages": {
+    "SMA10": 6.43,
+    "SMA20": 6.639,
+    "SMA50": 6.952,
+    "SMA100": 7.463,
+    "SMA200": 6.823
+   },
+   "price_above": [
+    "SMA10",
+    "SMA20"
+   ],
+   "price_below": [
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "support": [
+    5.6,
+    5.97,
+    6.675
+   ],
+   "resistance": [
+    6.8,
+    7.155,
+    7.5
+   ],
+   "trend_60d": "down",
+   "analysis_ar": [
+    "RSI(14) عند 51.5؛ MACD -0.141 مقابل الإشارة -0.165 (شرائي، تقاطع لأعلى حديث)؛ Stochastic %K 67 / %D 49؛ ADX 19 (+DI 25 / -DI 29)؛ CCI(20) 14؛ OBV صاعد.",
+    "محايد بين 6.67 و6.80؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 6.67/6.80."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-MASR/"
+  },
+  {
+   "ticker": "ORAS",
+   "role": "holding",
+   "name_en": "Orascom Construction",
+   "name_ar": "أوراسكوم كونستراكشون",
+   "date": "2026-11-30",
+   "close": 785.0,
+   "stance": "احتفاظ / محايد (قراءة فنية)",
+   "stance_en": "HOLD / NEUTRAL (technical stance)",
+   "score": 1.9,
+   "indicators": {
+    "RSI14": 45.0,
+    "MACD": {
+     "value": -10.7008,
+     "signal": -9.0385,
+     "dir": "bearish"
+    },
+    "Stoch": {
+     "K": 34.7,
+     "D": 34.7
+    },
+    "ADX": {
+     "adx": 14.3,
+     "plusDI": 16.8,
+     "minusDI": 25.0
+    }
+   },
+   "moving_averages": {
+    "SMA10": 792.44,
+    "SMA20": 799.049,
+    "SMA50": 819.619,
+    "SMA100": 793.851,
+    "SMA200": 693.851
+   },
+   "price_above": [
+    "SMA200"
+   ],
+   "price_below": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA100"
+   ],
+   "support": [
+    681.667,
+    705.515,
+    762.7
+   ],
+   "resistance": [
+    806.245,
+    845.0,
+    882.667
+   ],
+   "trend_60d": "sideways",
+   "analysis_ar": [
+    "RSI(14) عند 45.0؛ MACD -10.701 مقابل الإشارة -9.039 (بيعي)؛ Stochastic %K 35 / %D 35؛ ADX 14 (+DI 17 / -DI 25)؛ CCI(20) -91؛ OBV صاعد.",
+    "محايد بين 762.70 و806.25؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 762.70/806.25."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-ORAS/"
+  },
+  {
+   "ticker": "TALM",
+   "role": "holding",
+   "name_en": "Taaleem Management Services",
+   "name_ar": "تعليم لخدمات الإدارة",
+   "date": "2026-11-30",
+   "close": 20.23,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 4.2,
+   "indicators": {
+    "RSI14": 51.4,
+    "MACD": {
+     "value": 0.0562,
+     "signal": 0.0767,
+     "dir": "bearish"
+    },
+    "Stoch": {
+     "K": 59.7,
+     "D": 44.7
+    },
+    "ADX": {
+     "adx": 17.7,
+     "plusDI": 20.2,
+     "minusDI": 26.1
+    }
+   },
+   "moving_averages": {
+    "SMA10": 20.192,
+    "SMA20": 20.263,
+    "SMA50": 20.197,
+    "SMA100": 19.23,
+    "SMA200": 17.357
+   },
+   "price_above": [
+    "SMA10",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "price_below": [
+    "SMA20"
+   ],
+   "support": [
+    17.61,
+    18.71,
+    19.15
+   ],
+   "resistance": [
+    20.717,
+    21.5,
+    23.5
+   ],
+   "trend_60d": "sideways",
+   "analysis_ar": [
+    "RSI(14) عند 51.4؛ MACD 0.056 مقابل الإشارة 0.077 (بيعي)؛ Stochastic %K 60 / %D 45؛ ADX 18 (+DI 20 / -DI 26)؛ CCI(20) 9؛ OBV صاعد.",
+    "منطقة دخول 20.23-20.72؛ وقف الخسارة تحت 19.15 (أقرب دعم)؛ الأهداف 20.72 ثم 28.99. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-TALM/"
+  }
+ ],
+ "tracker_summary": [
+  {
+   "ticker": "AFDI",
+   "name": "AFDI",
+   "status": "نشط",
+   "first_pick_date": "2026-11-30",
+   "first_pick_price": "50",
+   "last_price": "50",
+   "change_pct": "0",
+   "days_since_pick": "0",
+   "end_date": null,
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "ICFC",
+   "name": "ICFC",
+   "status": "نشط",
+   "first_pick_date": "2026-11-30",
+   "first_pick_price": "28.67",
+   "last_price": "28.67",
+   "change_pct": "0",
+   "days_since_pick": "0",
+   "end_date": null,
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "EFID",
+   "name": "إيديتا",
+   "status": "انتهى",
+   "first_pick_date": "2026-11-26",
+   "first_pick_price": "21.3",
+   "last_price": "21.3",
+   "change_pct": "0",
+   "days_since_pick": "3",
+   "end_date": "2026-11-29",
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "SPIN",
+   "name": "الإسكندرية للغزل والنسيج",
+   "status": "انتهى",
+   "first_pick_date": "2026-11-29",
+   "first_pick_price": "15.6",
+   "last_price": "15.6",
+   "change_pct": "0",
+   "days_since_pick": "1",
+   "end_date": "2026-11-30",
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "ACGC",
+   "name": "العربية لحليج الأقطان",
+   "status": "انتهى",
+   "first_pick_date": "2026-11-26",
+   "first_pick_price": "14.1",
+   "last_price": "14.1",
+   "change_pct": "0",
+   "days_since_pick": "3",
+   "end_date": "2026-11-29",
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "ZEOT",
+   "name": "الزيوت المستخلصة",
+   "status": "نشط",
+   "first_pick_date": "2026-11-26",
+   "first_pick_price": "12.77",
+   "last_price": "13.08",
+   "change_pct": "2.43",
+   "days_since_pick": "4",
+   "end_date": null,
+   "days_picked": "2",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "ETRS",
+   "name": "إيجيترانس",
+   "status": "انتهى",
+   "first_pick_date": "2026-11-29",
+   "first_pick_price": "11.1",
+   "last_price": "11.1",
+   "change_pct": "0",
+   "days_since_pick": "1",
+   "end_date": "2026-11-30",
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "ORHD",
+   "name": "أوراسكوم للتنمية مصر",
+   "status": "انتهى",
+   "first_pick_date": "2026-11-29",
+   "first_pick_price": "10.88",
+   "last_price": "10.88",
+   "change_pct": "0",
+   "days_since_pick": "1",
+   "end_date": "2026-11-30",
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "MENA",
+   "name": "مينا للاستثمار السياحي والعقاري",
+   "status": "انتهى",
+   "first_pick_date": "2026-11-26",
+   "first_pick_price": "6.65",
+   "last_price": "6.65",
+   "change_pct": "0",
+   "days_since_pick": "3",
+   "end_date": "2026-11-29",
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "AIFI",
+   "name": "أطلس للاستثمار",
+   "status": "نشط",
+   "first_pick_date": "2026-11-26",
+   "first_pick_price": "2.5",
+   "last_price": "2.57",
+   "change_pct": "2.8",
+   "days_since_pick": "4",
+   "end_date": null,
+   "days_picked": "3",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "COPR",
+   "name": "COPR",
+   "status": "نشط",
+   "first_pick_date": "2026-11-30",
+   "first_pick_price": "0.46",
+   "last_price": "0.46",
+   "change_pct": "0",
+   "days_since_pick": "0",
+   "end_date": null,
+   "days_picked": "1",
+   "current_stance": "شراء"
+  },
+  {
+   "ticker": "ARAB",
+   "name": "المطورون العرب القابضة",
+   "status": "انتهى",
+   "first_pick_date": "2026-11-29",
+   "first_pick_price": "0.27",
+   "last_price": "0.27",
+   "change_pct": "0",
+   "days_since_pick": "1",
+   "end_date": "2026-11-30",
+   "days_picked": "1",
+   "current_stance": "شراء"
+  }
+ ]
+}

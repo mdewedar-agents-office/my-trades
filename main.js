@@ -28,6 +28,7 @@ async function loadData(){
   try{ const r = await fetch('office.json?'+Date.now()); DATA = norm(await r.json()); }
   catch(e){ DATA = DATA || {meta:{status:'مفيش بيانات',sample:true},events:[],board:[]}; }
   try{ const rs = await fetch('https://mdewedar-agents-office.github.io/stocks.json?'+Date.now()); if(rs.ok){ const sj = await rs.json(); DATA.stocks = sj; } }catch(e){}
+  try{ const ra = await fetch('analysis.json?'+Date.now()); if(ra.ok) ANALYSIS = await ra.json(); }catch(e){}
 }
 function ageBadge(){ const u=DATA.meta&&DATA.meta.updated; if(!u) return ''; const mins=Math.round((Date.now()-new Date(u))/60000); let s; if(mins<2) s='الآن'; else if(mins<60) s='من '+mins+' د'; else if(mins<1440) s='من '+Math.round(mins/60)+' س'; else s='من '+Math.round(mins/1440)+' يوم'; return '<span class="badge '+(mins>180?'old':'live')+'">بيانات حقيقية · آخر تحديث '+s+'</span>'; }
 function dayLabel(ts){ const d=new Date(ts); const today=new Date(); const y=new Date(Date.now()-864e5); const same=(a,b)=>a.toDateString()===b.toDateString(); const hm=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Cairo'}); const day=same(d,today)?'النهاردة':same(d,y)?'امبارح':d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'}); return [day,hm]; }
@@ -302,7 +303,7 @@ function applyState(initial){
     const L=c.label; L.querySelector('i').style.background=STATE[ev.state].c; L.querySelector('.n').textContent=a.name; L.querySelector('.dp').textContent=DEPT[a.id]||''; L.querySelector('small').textContent=ev.text||'';
   }
   document.getElementById('status').innerHTML=(DATA.meta.status||'')+(DATA.meta.sample?'<span class="badge">بيانات تجريبية</span>':ageBadge());
-  drawBoard(); renderTeam(); renderBoard(); renderLog(); renderTop(); renderStocks();
+  drawBoard(); renderTeam(); renderBoard(); renderLog(); renderTop(); renderStocks(); renderAnalysis();
 }
 const clock=new THREE.Clock(); const SPEED=1.7; let time=0;
 function updateChars(dt){ time+=dt;
@@ -327,6 +328,39 @@ function myStockActs(){ try{ return JSON.parse(localStorage.getItem('stockActs')
 async function sendStock(action,ticker){
   const r=await fetch(ASK_URL,{method:'POST',headers:{Title:'office-stock'},body:JSON.stringify({type:'stock',action,ticker,ts:new Date().toISOString()})});
   if(!r.ok) throw 0; }
+
+/* ===== التوصيات والتحليل ===== */
+let ANALYSIS=null;
+const escH=s=>String(s==null?'':s).replace(/</g,'&lt;');
+function stanceStyle(t){ t=String(t||''); if(t.includes('شراء')) return 'background:#124a35;color:#8ff0c2'; if(t.includes('بيع')||t.includes('تجنب')) return 'background:#4a1f22;color:#ffb0a8'; return 'background:#4a3a10;color:#f0cf7a'; }
+function stockCard(x){
+  const ind=x.indicators||{};
+  const macd=ind.MACD?('MACD '+(ind.MACD.dir==='bullish'?'شرائي':'هابط')):'';
+  const st=ind.Stoch?('Stoch '+ind.Stoch.K+'/'+ind.Stoch.D):'';
+  const adx=ind.ADX?('ADX '+ind.ADX.adx):'';
+  const inds=['RSI '+(ind.RSI14??'-'), macd, st, adx].filter(Boolean).join(' · ');
+  const sup=(x.support||[]).join(' / '), res=(x.resistance||[]).join(' / ');
+  const trend=x.trend_60d==='up'?'صاعد':x.trend_60d==='down'?'هابط':'عرضي';
+  const lines=(x.analysis_ar||[]).map(t=>`<div class="wk" style="font-size:13px">${escH(t)}</div>`).join('');
+  const tv=x.tradingview?`<a href="${escH(x.tradingview)}" target="_blank" rel="noopener" style="color:#f0cf7a;font-size:12px">الشارت على TradingView</a>`:'';
+  return `<div class="card"><div class="t"><div><span dir="ltr" style="font-weight:700">${escH(x.ticker)}</span> <span class="rl">${escH(x.name_ar||'')}</span></div><span class="sb" style="${stanceStyle(x.stance)}">${escH(x.stance||'')}</span></div><div class="rl" style="margin-top:6px">الإقفال: ${x.close??'-'}${x.score!=null?' · التقييم: '+x.score+'/10':''} · الترند ٦٠ يوم: ${trend}</div><div class="rl" style="margin-top:4px">${escH(inds)}</div><div class="rl" style="margin-top:4px">دعم: ${escH(sup||'-')} · مقاومة: ${escH(res||'-')}</div>${lines}<div style="margin-top:6px">${tv}</div></div>`;
+}
+function renderAnalysis(){
+  const el=document.getElementById('v-analysis'); if(!el) return;
+  if(!ANALYSIS||!ANALYSIS.stocks){ el.innerHTML=emptyMsg('التحليل بيتحدّث هنا يوميًا مع التقرير'); return; }
+  const picks=ANALYSIS.stocks.filter(x=>x.role==='pick');
+  const holds=ANALYSIS.stocks.filter(x=>x.role==='holding');
+  let h=`<div class="rl" style="margin:4px 2px 8px">بيانات تقرير ${escH(ANALYSIS.report_date||'')}</div>`;
+  h+='<h3>أسهم مختارة (توصيات)</h3>'+picks.map(stockCard).join('');
+  h+='<h3>أسهم المحفظة</h3>'+holds.map(stockCard).join('');
+  const tr=ANALYSIS.tracker_summary||[];
+  if(tr.length){
+    h+='<h3>شيت التوصيات</h3><div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><tr><th style="text-align:right;color:#f0cf7a;padding:5px 4px">السهم</th><th style="color:#f0cf7a;padding:5px 4px">أول ترشيح</th><th style="color:#f0cf7a;padding:5px 4px">سعر الترشيح</th><th style="color:#f0cf7a;padding:5px 4px">آخر سعر</th><th style="color:#f0cf7a;padding:5px 4px">التغير</th><th style="color:#f0cf7a;padding:5px 4px">الحالة</th></tr>';
+    for(const r of tr) h+=`<tr><td dir="ltr" style="padding:5px 4px">${escH(r.ticker)}</td><td style="padding:5px 4px">${escH(r.first_pick_date||'-')}</td><td style="padding:5px 4px">${escH(r.first_pick_price||'-')}</td><td style="padding:5px 4px">${escH(r.last_price||'-')}</td><td style="padding:5px 4px">${escH(r.change_pct||'0')}%</td><td style="padding:5px 4px">${escH(r.current_stance||r.status||'')}</td></tr>`;
+    h+='</table></div>';
+  }
+  el.innerHTML=h;
+}
 function renderStocks(){
   const el=document.getElementById('v-stocks'); if(!el) return;
   const st=DATA.stocks||{portfolio:[],history:[]};
