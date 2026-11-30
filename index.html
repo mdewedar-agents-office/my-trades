@@ -8,106 +8,81 @@
 <style>
 :root{--navy:#0b1b3a;--navy2:#13284f;--navy3:#1b3466;--gold:#d4a843;--gold2:#f0cf7a;--txt:#eef2fa;--mut:#9fb0cf;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--navy);color:var(--txt);font-family:-apple-system,"SF Arabic","Geeza Pro","Noto Sans Arabic",system-ui,sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--txt);font-family:-apple-system,"SF Arabic","Geeza Pro","Noto Sans Arabic",system-ui,sans-serif;overscroll-behavior:none;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;position:relative}
-header{padding:calc(var(--st) + 12px) 16px 12px;background:linear-gradient(var(--navy2),var(--navy));z-index:5;border-bottom:1px solid var(--navy3)}
-header h1{font-size:22px;margin:0;color:var(--gold2)}
-.sub{font-size:12px;color:var(--gold);margin-top:3px;line-height:1.4}
-main{flex:1;overflow-y:auto;padding:12px 14px 24px}
+header{padding:calc(var(--st) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(var(--navy2),var(--navy));z-index:5}
+header h1{font-size:21px;margin:0;color:var(--gold2)}
+.sub{font-size:11.5px;color:var(--gold);margin-top:2px;max-width:230px;line-height:1.35}
+.badge{display:inline-block;background:#3a2b08;color:var(--gold2);border:1px solid var(--gold);border-radius:99px;font-size:10px;padding:1px 7px;margin-inline-start:6px}
+#mode{background:var(--navy3);color:var(--gold2);border:1px solid var(--gold);border-radius:99px;padding:8px 14px;font-size:13px;font-family:inherit}
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;padding:12px 14px 20px;display:none}
+.view.on{display:block}
+#v-office{padding:0;overflow:hidden}
+#stage{position:absolute;inset:0;background:linear-gradient(#9fd8ff 0%,#d9f0ff 55%,#eaf6e3 100%);transition:background .6s}
+#stage.night{background:linear-gradient(#0a1230 0%,#1b2a5a 60%,#2b3a4a 100%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pill{pointer-events:auto;cursor:pointer;text-decoration:none;position:absolute;left:0;top:0;white-space:nowrap;background:rgba(255,255,255,.96);color:#14233f;border-radius:12px;padding:3px 9px 4px 9px;font-size:11px;font-weight:700;display:grid;grid-template-columns:auto auto;column-gap:5px;align-items:center;justify-content:center;line-height:1.25;box-shadow:0 2px 8px rgba(10,25,60,.28);will-change:transform;direction:rtl}
+.pill i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.06)}
+.pill small{grid-column:1/3;font-weight:500;color:#51607e;font-size:9.5px;text-align:center}
+.pill em.dp{grid-column:1/3;font-style:normal;font-weight:800;font-size:8.5px;letter-spacing:.06em;color:#b98a1e;text-align:center;text-transform:uppercase}
+nav{display:flex;background:var(--navy2);border-top:1px solid var(--navy3);padding-bottom:var(--sb);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:12px 0 10px;font-size:14px;min-height:52px;font-family:inherit}
+nav button.on{color:var(--gold2);font-weight:700;box-shadow:inset 0 2px 0 var(--gold)}
 .card{background:var(--navy2);border:1px solid var(--navy3);border-radius:18px;padding:13px 14px;margin-bottom:11px}
 .row{display:flex;align-items:center;gap:11px}
-.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .av{width:38px;height:38px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.7)}
-.nm{font-weight:700;font-size:15px}
-.dp{font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#b98a1e;text-transform:uppercase;margin-top:1px}
-.rl{font-size:12px;color:var(--mut);margin-top:2px}
+.nm{font-weight:700;font-size:15px}.rl{font-size:12px;color:var(--mut)}
+.stt{margin-top:9px;font-size:13px;display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.tm{font-size:11px;color:var(--mut);margin-inline-start:auto}
+a.go{display:inline-block;margin-top:10px;color:var(--navy);background:var(--gold);border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:700;text-decoration:none}
+h3{margin:14px 2px 8px;font-size:14px;color:var(--gold2)}
+.t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .sb{font-size:11px;border-radius:99px;padding:3px 10px;font-weight:700;flex:none}
-.s-held{background:#124a35;color:#8ff0c2}
-.s-sold{background:#33415f;color:#cfe0ff}
-.s-pend{background:#4a3a10;color:var(--gold2)}
-h3{margin:16px 2px 8px;font-size:14px;color:var(--gold2)}
-button.go{display:inline-block;color:var(--navy);background:var(--gold);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:700;font-family:inherit;border:0}
-button.go:disabled{opacity:.5}
-input[type=text]{width:100%;box-sizing:border-box;background:var(--navy);color:var(--txt);border:1px solid var(--navy3);border-radius:14px;padding:10px;font-family:inherit;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th{color:var(--gold2);font-weight:700;text-align:right;padding:6px 4px;border-bottom:1px solid var(--navy3);font-size:11.5px}
-td{padding:7px 4px;border-bottom:1px solid var(--navy3);color:var(--txt)}
-td.ltr,th.ltr{direction:ltr;text-align:left}
-.foot{text-align:center;color:var(--mut);font-size:11px;margin:18px 0 6px}
+.s-written{background:#33415f;color:#cfe0ff}.s-filmed{background:#4a3a10;color:var(--gold2)}.s-published{background:#124a35;color:#8ff0c2}
+#load{position:absolute;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:20;transition:opacity .5s}
+#load b{color:var(--gold2);font-size:26px}#load span{color:var(--mut);font-size:13px}
+.bar{width:140px;height:4px;background:var(--navy3);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:40%;background:var(--gold);animation:ld 1s infinite ease-in-out}
+@keyframes ld{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}
+#hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:#2b4a6e;pointer-events:none;opacity:.8}
+#stage.night+#labels+#hint{color:#9fb0cf}
+.badge.live{background:#173a2a;color:#7ee2a8;border-color:#2fbf71}.badge.old{background:#3a2d17;color:#f0cf7a}
+.logrow{display:flex;gap:10px;align-items:flex-start;background:var(--navy2);border:1px solid var(--navy3);border-radius:14px;padding:10px 12px;margin-bottom:8px}.logrow>div{flex:1}.logrow .dot{width:11px;height:11px;border-radius:50%;margin-top:5px;flex:none}.lg-st{font-size:12px;font-weight:700}.lg-tx{font-size:13px;color:var(--mut);margin-top:2px}.logrow .tm{font-size:11px;color:var(--mut);white-space:nowrap}
+#v-log h3{color:var(--gold2);font-size:15px;margin:14px 2px 8px}
+.pill small{max-width:140px;overflow:hidden;text-overflow:ellipsis}
+#tbar{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;background:var(--navy);z-index:5;scrollbar-width:none}#tbar::-webkit-scrollbar{display:none}
+#tbar button{flex:none;background:var(--navy2);color:var(--mut);border:1px solid var(--navy3);border-radius:99px;padding:7px 13px;font-size:12.5px;font-family:inherit;white-space:nowrap}
+#tbar button.on{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700}#tbar button.has::after{content:" ●";color:#f0a92a}#tbar button.on.has::after{color:var(--navy)}
+.wk{margin-top:9px;font-size:13.5px}.pr{height:7px;background:var(--navy3);border-radius:9px;margin-top:9px;overflow:hidden}.pr i{display:block;height:100%;background:var(--gold);border-radius:9px}.pn{font-size:11.5px;color:var(--mut);margin-top:6px}.cap{text-align:center;color:var(--mut);font-size:12px;margin:14px 0}.chip{margin-inline-start:auto;border:1px solid;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:700}.card.hire{border-color:#f0a92a}
+textarea,input[type=text]{width:100%;box-sizing:border-box;background:var(--navy2);color:var(--txt);border:1px solid var(--navy3);border-radius:14px;padding:10px;font-family:inherit;font-size:14px}.ans{margin-top:8px;background:var(--navy3);border-radius:10px;padding:8px 10px;font-size:13px}.dec{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:var(--txt)}
+button.go{display:inline-block;color:var(--navy);background:var(--gold);border-radius:99px;padding:9px 22px;font-size:14px;font-weight:700;font-family:inherit}
+.bt{display:flex;gap:8px;margin-top:8px}.bt .go{flex:1;text-align:center;border:0}button.go.no{background:#e5534b;color:#fff}button.go.ok{background:#2fbf71;color:#06220f}button.go:disabled{opacity:.5}.card.vid{border-color:var(--gold)}
+@keyframes lf{to{opacity:0;visibility:hidden}}#load{animation:lf .5s 2.2s forwards}
+video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-top:8px;display:block}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div>
-      <h1 dir="ltr" style="text-align:right">My Trades</h1>
-      <div class="sub">شركة تقارير البورصة · التقرير اليومي بيوصل ٤ عصرًا</div>
-    </div>
+    <div><h1 dir="ltr" style="text-align:right">My Trades</h1><div class="sub" id="status"></div></div>
+    <button id="mode">ليل</button>
   </header>
-  <main id="m"></main>
+  <div id="tbar"><button data-v="work">الشغل الحالي</button><button data-v="idle">الفاضيين</button><button data-v="out">المخرجات</button><button data-v="pend" id="tb-pend">مستني موافقتك</button><button data-v="pos">وظائف مفتوحة</button><button data-v="meet">الاجتماعات</button><button data-v="idea">أفكار Angie</button><button data-v="goal">أهداف الأسبوع</button><button data-v="ask">اسأل المديرة</button></div>
+  <main>
+    <section class="view on" id="v-office">
+      <div id="stage"></div><div id="labels"></div><div id="hint">اسحب للدوران · اقرص للتكبير</div>
+    </section>
+    <section class="view" id="v-team"></section>
+    <section class="view" id="v-board"></section>
+    <section class="view" id="v-log"></section><section class="view" id="v-stocks"></section>
+    <section class="view" id="v-work"></section><section class="view" id="v-idle"></section><section class="view" id="v-out"></section><section class="view" id="v-pend"></section><section class="view" id="v-pos"></section><section class="view" id="v-meet"></section><section class="view" id="v-idea"></section><section class="view" id="v-goal"></section><section class="view" id="v-ask"></section>
+  </main>
+  <nav><button data-v="office" class="on">المكتب</button><button data-v="team">الفريق</button><button data-v="board">الشغل</button><button data-v="log">السجل</button><button data-v="stocks">الأسهم</button></nav>
+  <div id="load"><b>My Trades</b><div class="bar"><i></i></div><span>بنجهّز المكتب...</span></div>
 </div>
-<script>
-const DATA_URL='https://mdewedar-agents-office.github.io/stocks.json';
-const ASK_URL='https://ntfy.sh/egal-office-q-1a71c131fd0aa1e6';
-const TEAM=[
- {id:'karim', name:'Karim', dept:'Data',     role:'بيجمع أسعار الإقفال والأحجام وبيانات السوق', color:'#3a7be0'},
- {id:'mona',  name:'Mona',  dept:'News',     role:'أخبار الشركات والإفصاحات والتوزيعات',        color:'#ef6fa8'},
- {id:'tarek', name:'Tarek', dept:'Analysis', role:'التحليل الفني للأسهم',                        color:'#27b3a6'},
- {id:'dina',  name:'Dina',  dept:'Reports',  role:'كتابة التقرير العربي وملف المتابعة',          color:'#8e5bd6'},
- {id:'hossam',name:'Hossam',dept:'Manager',  role:'مراجعة واعتماد قبل التسليم',                  color:'#e0a92d'}];
-let DATA={portfolio:[],history:[]};
-function myActs(){ try{ return JSON.parse(localStorage.getItem('mtActs')||'[]'); }catch(e){ return []; } }
-async function sendStock(action,ticker){
-  const r=await fetch(ASK_URL,{method:'POST',headers:{Title:'office-stock'},body:JSON.stringify({type:'stock',action,ticker,ts:new Date().toISOString()})});
-  if(!r.ok) throw 0; }
-function esc(s){ return String(s).replace(/</g,'&lt;'); }
-function render(){
-  const el=document.getElementById('m');
-  const pend=myActs();
-  let h='<h3>محفظة الأسهم</h3>';
-  for(const p of DATA.portfolio){
-    const pd=pend.find(x=>x.ticker===p.ticker);
-    const sold=p.status==='sold';
-    const badge= sold?'<span class="sb s-sold">مُباع</span>'
-      : pd?`<span class="sb s-pend">اتبعت · مستني التأكيد</span>`
-      : '<span class="sb s-held">محتفظ بيه</span>';
-    const btn= (!sold&&!pd)?`<button class="go" data-sold="${esc(p.ticker)}">بيعته</button>`:'';
-    h+=`<div class="card"><div class="between"><div><div class="nm" dir="ltr" style="text-align:left">${esc(p.ticker)}</div></div><div style="display:flex;align-items:center;gap:8px">${badge}${btn}</div></div></div>`;
-  }
-  if(!DATA.portfolio.length) h+='<div class="card"><div class="rl">بيتم تحميل المحفظة...</div></div>';
-  h+=`<h3>اشتريت سهم جديد؟</h3><div class="card"><form id="buyf"><div class="rl" style="margin:2px 2px 8px">اكتب كود السهم بالإنجليزي (زي TALM) والفريق يضيفه للتغطية اليومية.</div><input id="buyt" type="text" placeholder="TICKER" dir="ltr" style="text-transform:uppercase" maxlength="10"><div style="margin-top:8px"><button type="submit" class="go">أضف السهم</button></div><div id="buym" class="rl" style="margin-top:6px"></div></form></div>`;
-  h+='<h3>هيستري الصفقات</h3><div class="card">';
-  const hist=DATA.history||[];
-  if(!hist.length){
-    h+='<div class="rl">الهيستري هيتحمل هنا صفقة صفقة أول ما يتبعت.</div>';
-  } else {
-    h+='<table><tr><th>التاريخ</th><th class="ltr">السهم</th><th>العملية</th><th>الكمية</th><th>السعر</th></tr>';
-    for(const x of hist.slice().reverse())
-      h+=`<tr><td>${esc(x.date||'')}</td><td class="ltr">${esc(x.ticker||'')}</td><td>${esc(x.action||'')}</td><td>${esc(x.qty||'')}</td><td>${esc(x.price||'')}</td></tr>`;
-    h+='</table>';
-  }
-  h+='</div>';
-  h+='<h3>فريق My Trades</h3>';
-  for(const a of TEAM)
-    h+=`<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="dp">${a.dept}</div><div class="rl">${a.role}</div></div></div></div>`;
-  h+='<div class="foot">My Trades · شركة تقارير البورصة</div>';
-  el.innerHTML=h;
-  el.querySelectorAll('[data-sold]').forEach(b=>b.onclick=async()=>{
-    const t=b.dataset.sold; if(!confirm('متأكد إنك بعت '+t+'؟')) return;
-    b.disabled=true;
-    try{ await sendStock('sold',t); const a=myActs(); a.push({ticker:t,action:'sold'}); localStorage.setItem('mtActs',JSON.stringify(a)); render(); }
-    catch(e){ b.disabled=false; alert('ما اتبعتش. جرّب تاني'); } });
-  const f=el.querySelector('#buyf');
-  if(f) f.onsubmit=async e=>{
-    e.preventDefault(); const inp=el.querySelector('#buyt'); const t=inp.value.trim().toUpperCase(); if(!t) return;
-    const m=el.querySelector('#buym'); m.textContent='بيتبعت...';
-    try{ await sendStock('bought',t); const a=myActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('mtActs',JSON.stringify(a)); inp.value=''; m.textContent='اتبعت. هيظهر في التغطية بعد التأكيد.'; }
-    catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
-}
-(async()=>{
-  try{ const r=await fetch(DATA_URL+'?v='+Date.now()); if(r.ok) DATA=await r.json(); }catch(e){}
-  render();
-})();
-</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module" src="./main.js"></script>
 </body>
 </html>

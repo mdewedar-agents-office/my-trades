@@ -1,0 +1,43 @@
+{
+ "meta": {
+  "status": "فريق My Trades جاهز · التقرير اليومي بيوصل ٤ عصرًا",
+  "sample": false,
+  "updated": "2026-12-01T00:25:09+02:00",
+  "note": "كل تسجيل في السجل بيمثل شغل حقيقي بس."
+ },
+ "events": [],
+ "board": [],
+ "work": [],
+ "outputs": [],
+ "pending": [],
+ "positions": [],
+ "meetings": [],
+ "ideas": [],
+ "goals": [],
+ "qa": [],
+ "stocks": {
+  "portfolio": [
+   {
+    "ticker": "TALM",
+    "status": "held"
+   },
+   {
+    "ticker": "ORAS",
+    "status": "held"
+   },
+   {
+    "ticker": "MASR",
+    "status": "held"
+   },
+   {
+    "ticker": "FWRY",
+    "status": "held"
+   },
+   {
+    "ticker": "ABUK",
+    "status": "held"
+   }
+  ],
+  "history": []
+ }
+}
