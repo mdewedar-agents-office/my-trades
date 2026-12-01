@@ -554,7 +554,7 @@ function stkDash(st){
   const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const mname=v=>{ const m=/^(\d{4})-(\d{2})-01$/.exec(String(v||'')); return m?MN[+m[2]-1]+' '+m[1]:v; };
   const sec=(t,arr)=>{ const cols=[['',x=>mname(x.name)],['صفقات',x=>x.trades],['ربح %',x=>pc(x.win_pct)],['Avg R',x=>fx(x.avg_r)]]; if(STK_UNLOCK) cols.push(['صافي (ج)',x=>fx(x.net_pl)],['متوسط (ج)',x=>fx(x.avg_pl)]); h+='<h3>'+t+'</h3><div class="card">'+tbl(arr.filter(x=>x.trades),cols)+'</div>'; };
-  sec('حسب النوع',d.by_type); sec('حسب سبب الخروج',d.by_exit); sec('حسب شهر الدخول',d.by_month); sec('حسب السهم',d.by_stock);
+  sec('حسب النوع',d.by_type); sec('حسب سبب الخروج',d.by_exit); sec('حسب شهر الدخول',d.by_month);
   return h; }
 function stkOpen(st){
   let h='<h3>المراكز المفتوحة ('+st.open.length+')</h3>';
