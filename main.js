@@ -511,7 +511,7 @@ const fx=(v,d=2)=>v==null||v===''?'-':(typeof v==='number'?v.toLocaleString('en-
 const pc=v=>v==null||v===''?'-':(v*100).toFixed(1)+'%';
 const MASK='<span class="rl">مخفي للخصوصية</span>';
 const kv=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:13px"><span class="rl">${k}</span><b style="direction:ltr">${v}</b></div>`;
-const tbl=(rows,cols)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;direction:ltr;text-align:left"><tr>'+cols.map(c=>`<th style="color:var(--mut);padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td style="padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table></div>';
+const tbl=(rows,cols)=>'<div style="overflow-x:auto;direction:ltr"><table style="width:100%;border-collapse:collapse;font-size:12px;direction:ltr;text-align:left"><tr>'+cols.map(c=>`<th style="color:var(--mut);padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td style="padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table></div>';
 function stkDash(st){
   const d=st.dashboard; if(!d) return '<div class="card"><div class="rl">لسه مفيش بيانات.</div></div>';
   let h='<h3>ملخص الأداء</h3><div class="card">'+kv('صفقات مقفولة',d.closed)+kv('نسبة الربح',pc(d.win_rate))+kv('العائد على رأس المال',pc(d.return_pct))+kv('صفقات مفتوحة',d.open_trades)+kv('محتاجة متابعة',d.attention);
