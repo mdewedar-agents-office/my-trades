@@ -94,7 +94,7 @@ async function sendDecision(id,decision,comment){
   const r=await fetch(ASK_URL,{method:'POST',headers:{Title:'office-decision'},body:JSON.stringify({type:'decision',id,decision,comment,pin,ts:new Date().toISOString()})}); if(!r.ok) throw 0;
   const a=myDec(); const it=((DATA&&DATA.pending)||[]).find(p=>p.id===id); a[id]={id,decision,comment,vts:it?it.ts:null,ts:new Date().toISOString(),local:!it}; localStorage.setItem('officeDec',JSON.stringify(a)); }
 document.addEventListener('input',e=>{ const c=e.target.dataset&&e.target.dataset.c; if(c) DRAFT[c]=e.target.value; });
-document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('button[data-d]'); if(!b) return; const id=b.dataset.id, dec=b.dataset.d; const ta=document.querySelector(`textarea[data-c="${id}"]`); const comment=(ta&&ta.value.trim())||''; const msg=document.getElementById('dm-'+id);
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('button[data-d]'); if(!b) return; if(navigator.vibrate){try{navigator.vibrate(b.dataset.d==='approve'?25:[15,30,15]);}catch(err){}} const id=b.dataset.id, dec=b.dataset.d; const ta=document.querySelector(`textarea[data-c="${id}"]`); const comment=(ta&&ta.value.trim())||''; const msg=document.getElementById('dm-'+id);
   if(dec==='reject'&&!comment){ msg.textContent='اكتب التعديل المطلوب الأول'; return; }
   b.disabled=true; msg.textContent='بيتبعت...'; try{ await sendDecision(id,dec,comment); renderTop(); }catch(err){ b.disabled=false; msg.textContent='ما اتبعتش. جرّب تاني'; } });
 const ASK_URL='https://ntfy.sh/egal-office-q-1a71c131fd0aa1e6';
@@ -732,6 +732,13 @@ function updateLabels(){ const r=stage.getBoundingClientRect(); const items=[]; 
     let best=null,bd=1e9; for(const id in CH){ const hits=ray.intersectObject(CH[id].g,true); if(hits.length&&hits[0].distance<bd){bd=hits[0].distance;best=id;} }
     }); })();
 function loop(){ const dt=Math.min(clock.getDelta(),.05); controls.update(); updateChars(dt); renderer.render(scene,camera); updateLabels(); requestAnimationFrame(loop); }
+
+// m5: pull-to-refresh
+(function(){ let y0=null, pulling=false; const ind=document.createElement('div'); ind.id='ptr'; ind.textContent='اسحب للتحديث'; document.body.appendChild(ind);
+  window.addEventListener('touchstart',e=>{ if(window.scrollY<=2&&e.touches.length===1){ y0=e.touches[0].clientY; pulling=true; } },{passive:true});
+  window.addEventListener('touchmove',e=>{ if(!pulling) return; const dy=e.touches[0].clientY-y0; if(dy>12&&window.scrollY<=2){ ind.classList.add('on'); const go=dy>70; ind.dataset.go=go?'1':''; ind.textContent=go?'سيب عشان تحدّث':'اسحب للتحديث'; } },{passive:true});
+  window.addEventListener('touchend',async()=>{ if(!pulling) return; pulling=false; if(ind.dataset.go==='1'){ ind.textContent='بيحدّث...'; try{ await loadData(); applyState(false); ind.textContent='تم التحديث ✅'; }catch(err){ ind.textContent='ما اتحدّثش، جرّب تاني'; } setTimeout(()=>ind.classList.remove('on'),900); } else ind.classList.remove('on'); ind.dataset.go=''; });
+})();
 
 (async()=>{ await loadData(); onResize(); applyState(true);
   const q=new URLSearchParams(location.search); if(q.get('night')==='1') setNight(true); if(q.get('dist')){ const k=+q.get('dist'); camera.position.sub(controls.target).multiplyScalar(k).add(controls.target); } if(q.get('look')){ const [x,z]=q.get('look').split(',').map(Number); controls.target.set(x,0.6,z); camera.position.x+=x; camera.position.z+=z; }
