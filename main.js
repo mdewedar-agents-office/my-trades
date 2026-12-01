@@ -11,6 +11,7 @@ const AGENTS = [
   { id:'tarek',   name:'Tarek',  role:'التحليل الفني',  color:'#27b3a6', hair:'#5a3322', g:'m', desk:[ 0.9,-2.2] },
   { id:'dina',    name:'Dina',   role:'كتابة التقرير', color:'#8e5bd6', hair:'#2e1d3a', g:'f', desk:[-2.8,-0.3] },
   { id:'hossam',  name:'Hossam', role:'مدير أول',      color:'#e0a92d', hair:'#1a1514', g:'m', desk:[-1.0,-0.3] },
+  { id:'adel',    name:'Adel',   role:'الموارد البشرية', color:'#e07a3a', hair:'#2a2018', g:'m', desk:[ 0.9,-0.3] },
 ];
 const STATE = {
   working:{c:'#2fbf71', f:'شغّالة', m:'شغّال'},
@@ -21,7 +22,7 @@ const STATE = {
 };
 const STAGES = [['written','مكتوب'],['filmed','قيد المراجعة'],['published','اتسلّم']];
 let DATA = null;
-const DEPT={karim:'Data',mona:'News',tarek:'Analysis',dina:'Reports',hossam:'Manager'}; const ALIAS={}; const LINKSLUG={}; const slug=id=>id;
+const DEPT={karim:'Data',mona:'News',tarek:'Analysis',dina:'Reports',hossam:'Manager',adel:'HR'}; const ALIAS={}; const LINKSLUG={}; const slug=id=>id;
 function norm(o){ if(Array.isArray(o)) return o.map(norm); if(o&&typeof o==='object'){ const r={}; for(const k in o){ const v=o[k]; r[k]=(['agent','from','proposed_by','by'].includes(k)&&typeof v==='string')?(ALIAS[v]||v):(k==='with'&&Array.isArray(v)?v.map(x=>ALIAS[x]||x):norm(v)); } return r; } return o; }
 
 async function loadData(){
@@ -196,7 +197,7 @@ function desk(p,x,z,accent){ const g=new THREE.Group(); g.position.set(x,0,z); p
   box(g,.22,.015,.3,'#ffffff',-.55,.76,.1,0).rotation.y=.25; box(g,.22,.015,.3,'#fff5c9',-.52,.775,.12,0).rotation.y=-.1;
   return g; }
 // open area desks
-const accents={karim:'#3a7be0',mona:'#ef6fa8',tarek:'#27b3a6',dina:'#8e5bd6',hossam:'#e0a92d'};
+const accents={karim:'#3a7be0',mona:'#ef6fa8',tarek:'#27b3a6',dina:'#8e5bd6',hossam:'#e0a92d',adel:'#e07a3a'};
 for(const a of AGENTS){ desk(office,a.desk[0],a.desk[1],accents[a.id]); chair(office,a.desk[0],a.desk[1]+.78,Math.PI); a.seat=[a.desk[0],a.desk[1]+.78]; }
 // boss corner
 desk(office,-1.0,2.55,GOLD); box(office,.8,.02,.5,'#d4a843',-1.0,.768,2.5,.01); chair(office,-1.0,3.33,Math.PI);
