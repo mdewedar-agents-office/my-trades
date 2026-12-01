@@ -746,7 +746,10 @@ function loop(){ const dt=Math.min(clock.getDelta(),.05); controls.update(); upd
   if(q.get('tab')){ const tb=document.querySelector(`nav button[data-v="${q.get('tab')}"], #tbar button[data-v="${q.get('tab')}"], #allSheet button[data-v="${q.get('tab')}"]`); if(tb) tb.click(); }
   // Instant mode (screenshots): jump to destinations
   if(q.get('instant')==='1'){ for(const id in CH){ const c=CH[id]; if(c.path.length){ const l=c.path[c.path.length-1]; c.pos.copy(l); c.path=[]; arrive(c); c.g.rotation.y=c.dest.face; } } }
-  loop(); setInterval(async()=>{ await loadData(); applyState(false); },60000);
+  loop(); const CURV=((document.querySelector('script[src*="main.js"]')||{}).src||'').split('v=')[1]||'';
+  setInterval(async()=>{ await loadData(); applyState(false);
+    try{ const h=await (await fetch('index.html?'+Date.now())).text(); const m=h.match(/main\.js\?v=([0-9a-z]+)/); if(m&&CURV&&m[1]!==CURV){ location.reload(); } }catch(e){}
+  },60000);
   setTimeout(()=>{ const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),600); },900);
   window.__ready=true;
 })();
