@@ -543,13 +543,13 @@ function stkSizer(st){
   const opts=(st.open||[]).map(p=>p.stock);
   let h='<h3>حاسبة حجم الصفقة</h3><div class="card">';
   h+='<div class="rl" style="margin-bottom:8px">زي ملف الإكسل بالظبط: الأرقام قبل الرسوم، والحساب كله على جهازك ومبيتحفظش في أي حتة.</div>';
-  h+='<label class="rl">السهم</label><input id="sz-t" list="szl" placeholder="ABUK" style="direction:ltr;text-transform:uppercase"><datalist id="szl">'+opts.map(o=>`<option value="${o}">`).join('')+'</datalist><div id="sz-held"></div>';
-  h+='<label class="rl">أسهم محتفظ بيها</label><input id="sz-h" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
-  h+='<label class="rl">متوسط سعر شراء المحتفظ بيها</label><input id="sz-a" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
-  h+='<label class="rl">أسهم جديدة هتشتريها</label><input id="sz-b" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
-  h+='<label class="rl">سعر شراء الأسهم الجديدة</label><input id="sz-e" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
-  h+='<label class="rl">هدف الربح %</label><input id="sz-tp" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr" value="'+(((s.target_pct||0.08)*100))+'">';
-  h+='<label class="rl">السعر الحالي في السوق</label><input id="sz-c" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
+  h+='<label class="rl" style="display:block;margin-top:6px">السهم</label><input id="sz-t" list="szl" placeholder="ABUK" style="direction:ltr;text-transform:uppercase"><datalist id="szl">'+opts.map(o=>`<option value="${o}">`).join('')+'</datalist><div id="sz-held"></div>';
+  h+='<label class="rl" style="display:block;margin-top:6px">أسهم محتفظ بيها</label><input id="sz-h" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
+  h+='<label class="rl" style="display:block;margin-top:6px">متوسط سعر شراء المحتفظ بيها</label><input id="sz-a" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
+  h+='<label class="rl" style="display:block;margin-top:6px">أسهم جديدة هتشتريها</label><input id="sz-b" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
+  h+='<label class="rl" style="display:block;margin-top:6px">سعر شراء الأسهم الجديدة</label><input id="sz-e" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
+  h+='<label class="rl" style="display:block;margin-top:6px">هدف الربح %</label><input id="sz-tp" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr" value="'+(((s.target_pct||0.08)*100))+'">';
+  h+='<label class="rl" style="display:block;margin-top:6px">السعر الحالي في السوق</label><input id="sz-c" type="number" inputmode="decimal" min="0" step="any" style="direction:ltr">';
   h+='<div id="sz-out" style="margin-top:10px"></div></div>';
   return h; }
 function stkSet(st){
