@@ -541,10 +541,16 @@ const kv=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:8px;
 const tbl=(rows,cols)=>'<div style="overflow-x:auto;direction:ltr"><table style="width:100%;border-collapse:collapse;font-size:12px;direction:ltr;text-align:left"><tr>'+cols.map(c=>`<th style="color:var(--mut);padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td style="padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table></div>';
 function stkDash(st){
   const d=st.dashboard; if(!d) return '<div class="card"><div class="rl">لسه مفيش بيانات.</div></div>';
-  let h='<h3>ملخص الأداء</h3><div class="card">'+kv('صفقات مقفولة',d.closed)+kv('نسبة الربح',pc(d.win_rate))+kv('العائد على رأس المال',pc(d.return_pct))+kv('صفقات مفتوحة',d.open_trades)+kv('محتاجة متابعة',d.attention);
+  let h='';
+  if(STK_UNLOCK){ const pct=d.open_pl_pct, pl=d.open_pl;
+    h+='<div style="padding:2px 2px 10px"><div class="rl">الرصيد الحالي</div><div class="bignum" dir="ltr" style="text-align:right">'+fx(d.equity,0)+' ج</div>'+(pl!=null?'<div style="font-size:13px;margin-top:2px"><span dir="ltr" class="'+(pl>=0?'up':'down')+'">'+(pl>=0?'+':'')+fx(pl,0)+' ج'+(pct!=null?' ('+(pct>=0?'+':'')+(pct*100).toFixed(1)+'%)':'')+'</span> <span class="rl">المراكز المفتوحة</span></div>':'')+'</div>'; }
+  h+='<h3>ملخص الأداء</h3><div class="card">'+kv('صفقات مقفولة',d.closed)+kv('نسبة الربح',pc(d.win_rate))+kv('العائد على رأس المال',pc(d.return_pct))+kv('صفقات مفتوحة',d.open_trades)+kv('محتاجة متابعة',d.attention);
   if(STK_UNLOCK) h+=kv('صافي الربح (ج)',fx(d.net_pl))+kv('رأس المال (ج)',fx(d.capital,0))+kv('الرصيد الحالي (ج)',fx(d.equity))+kv('متوسط الربح (ج)',fx(d.avg_win))+kv('متوسط الخسارة (ج)',fx(d.avg_loss))+kv('أفضل صفقة (ج)',fx(d.best))+kv('أسوأ صفقة (ج)',fx(d.worst))+kv('أكبر هبوط (ج)',fx(d.max_dd))+kv('الرسوم الكلية (ج)',fx(d.fees))+kv('المستثمر حاليًا (ج)',fx(d.invested))+kv('ربح/خسارة المفتوح (ج)',fx(d.open_pl)+(d.open_pl_pct!=null?' ('+pc(d.open_pl_pct)+')':''));
   else h+=kv('صافي الربح / الرصيد / الرسوم',MASK);
   h+='</div>';
+  const hist=(st.history||[]).filter(x=>x.cum_pl!=null);
+  if(STK_UNLOCK&&hist.length){
+    h+='<h3>منحنى الربح التراكمي</h3><div class="card" style="padding:12px 8px 4px"><div id="eqc"></div><div class="eqf">'+[['7','1W'],['30','1M'],['90','3M'],['365','1Y'],['0','الكل']].map(a=>`<button data-eqf="${a[0]}"${a[0]==='0'?' class="on"':''}>${a[1]}</button>`).join('')+'</div></div>'; }
   const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const mname=v=>{ const m=/^(\d{4})-(\d{2})-01$/.exec(String(v||'')); return m?MN[+m[2]-1]+' '+m[1]:v; };
   const sec=(t,arr)=>{ const cols=[['',x=>mname(x.name)],['صفقات',x=>x.trades],['ربح %',x=>pc(x.win_pct)],['Avg R',x=>fx(x.avg_r)]]; if(STK_UNLOCK) cols.push(['صافي (ج)',x=>fx(x.net_pl)],['متوسط (ج)',x=>fx(x.avg_pl)]); h+='<h3>'+t+'</h3><div class="card">'+tbl(arr.filter(x=>x.trades),cols)+'</div>'; };
@@ -587,6 +593,21 @@ function stkSet(st){
   let h='<h3>الإعدادات والقواعد</h3><div class="card">'+kv('الهدف',pc(s.target_pct))+kv('رسوم الشراء',pc(s.fee_buy))+kv('رسوم البيع',pc(s.fee_sell))+kv('أقصى حجم للسهم',pc(s.max_size))+kv('مخاطرة الصفقة',pc(s.risk_per_trade))+kv('أقصى مخاطرة مفتوحة',pc(s.max_open_risk))+kv('وقف زمني أسبوعي (يوم)',s.weekly_time_stop)+kv('أقل R:R',s.min_rr)+kv('حد كسر الوقف',s.stop_breach)+kv('مسافة الوقف المتحرك',pc(s.trailing_dist))+kv('منطقة القرب',pc(s.near_zone))+(STK_UNLOCK?kv('رأس المال (ج)',fx(s.capital,0))+kv('الربح المحقق (ج)',fx(s.realized))+kv('الرصيد الحالي (ج)',fx(s.equity)):kv('رأس المال / الرصيد',MASK))+'</div>';
   h+='<h3>قطاع كل سهم</h3><div class="card">'+tbl(Object.entries(st.sector_map||{}),[['السهم',x=>x[0]],['القطاع',x=>x[1]]])+'</div>';
   return h; }
+function drawEq(days){
+  const elc=document.getElementById('eqc'); if(!elc) return;
+  const st=DATA.stocks||{}; const hist=(st.history||[]).filter(x=>x.cum_pl!=null).slice().sort((a,b)=>String(a.exit_date||a.entry_date||'').localeCompare(String(b.exit_date||b.entry_date||'')));
+  let pts=hist.map(x=>[String(x.exit_date||x.entry_date||''),x.cum_pl]);
+  const d=st.dashboard||{};
+  if(hist.length&&d.open_pl!=null){ pts.push(['اليوم',hist[hist.length-1].cum_pl+d.open_pl]); }
+  if(days>0){ const cut=new Date(Date.now()-days*864e5); const f=pts.filter(p=>p[0]!=='اليوم'&&new Date(p[0])>=cut); const today=pts.filter(p=>p[0]==='اليوم'); if(f.length) pts=f.concat(today); }
+  if(pts.length<2){ elc.innerHTML='<div class="rl" style="text-align:center;padding:14px">مفيش بيانات كفاية للفترة دي</div>'; return; }
+  const W=340,H=120,vs=pts.map(p=>p[1]),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),rg=(mx-mn)||1;
+  const X=i=>10+i*(W-20)/(pts.length-1), Y=v=>H-14-(v-mn)/rg*(H-28);
+  const line=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  const area=line+`L${X(pts.length-1).toFixed(1)} ${H-4} L${X(0).toFixed(1)} ${H-4} Z`;
+  const up=pts[pts.length-1][1]>=pts[0][1], col=up?'#19D184':'#FF5C5C';
+  elc.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" preserveAspectRatio="none"><defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#eqg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(pts.length-1)}" cy="${Y(pts[pts.length-1][1])}" r="3.5" fill="${col}"/></svg>`;
+}
 function renderStocks(){
   const el=document.getElementById('v-stocks'); if(!el) return;
   const st=DATA.stocks||{portfolio:[],history:[],open:[],watchlist:[],sectors:[]};
@@ -609,6 +630,7 @@ function renderStocks(){
   h+=`<h3>اشتريت سهم جديد؟</h3><div class="card"><form id="buyf"><div class="rl" style="margin:2px 2px 8px">اكتب كود السهم وعدد الأسهم وسعر الشراء — السهم هيضاف للمراكز المفتوحة تلقائيًا بعد التأكيد.</div><input id="buyt" type="text" placeholder="TICKER" style="direction:ltr;text-transform:uppercase" maxlength="10"><input id="buysh" type="number" placeholder="عدد الأسهم" min="1" step="1" style="direction:ltr"><input id="buypx" type="number" placeholder="سعر الشراء" min="0" step="any" style="direction:ltr"><input id="buyfe" type="number" placeholder="الرسوم (اختياري)" min="0" step="any" style="direction:ltr"><button type="submit" class="go" style="border:0;margin-top:8px">أضف للمراكز المفتوحة</button><div id="buym" class="rl" style="margin-top:6px"></div></form></div>`;
   }
   el.innerHTML=h;
+  if(STK_TAB==='dash'){ drawEq(0); el.querySelectorAll('[data-eqf]').forEach(b=>b.onclick=()=>{ el.querySelectorAll('[data-eqf]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); drawEq(+b.dataset.eqf); }); }
   el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.stk; renderStocks();});
   const ub=el.querySelector('#stku');
   if(ub) ub.onclick=()=>{ el.querySelector('#stkpw').innerHTML='<div class="card"><input id="stkin" type="password" placeholder="كلمة السر" style="direction:ltr" autocomplete="off"><button id="stkgo" class="go" style="border:0;margin-top:8px">افتح</button><div id="stkm" class="rl" style="margin-top:6px"></div></div>';
@@ -680,7 +702,10 @@ function renderStocks(){
 function renderTeam(){ const el=document.getElementById('v-team'); el.innerHTML=''; for(const a of AGENTS){ const ev=latest(a.id); const s=STATE[ev.state]; el.insertAdjacentHTML('beforeend',`<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="rl">${a.role}</div></div></div><div class="stt"><span class="dot" style="background:${s.c}"></span><b>${a.g==='f'?s.f:s.m}</b> · ${ev.text||''}<span class="tm">${ev.t||''}${ev.approx?' تقريبًا':''}</span></div></div>`); } }
 function renderBoard(){ const el=document.getElementById('v-board'); el.innerHTML=''; for(const [k,lab] of [...STAGES].reverse()){ const items=(DATA.board||[]).filter(b=>b.stage===k); el.insertAdjacentHTML('beforeend',`<h3>${lab} (${items.length})</h3>`); items.forEach(b=>el.insertAdjacentHTML('beforeend',`<div class="card"><div class="t"><span>${b.title}</span><span class="sb s-${k}">${lab}</span></div></div>`)); } }
 document.querySelectorAll('#tbar button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button,.view,#tbar button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); b.scrollIntoView({inline:'center',block:'nearest'}); document.getElementById('v-'+b.dataset.v).classList.add('on'); });
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#tbar button').forEach(x=>x.classList.remove('on')); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); b.classList.add('on'); document.getElementById('v-'+b.dataset.v).classList.add('on'); onResize(); });
+function navGo(v){ const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.querySelectorAll('#tbar button').forEach(x=>x.classList.remove('on')); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+v+'"]'); if(nb) nb.classList.add('on'); else { const ab=document.getElementById('allBtn'); if(ab) ab.classList.add('on'); } document.getElementById('v-'+v).classList.add('on'); onResize(); }
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(b.id==='allBtn'){ document.getElementById('allSheet').classList.toggle('on'); return; } if(!b.dataset.v) return; navGo(b.dataset.v); });
+document.querySelectorAll('#allSheet button[data-v]').forEach(b=>b.onclick=()=>navGo(b.dataset.v));
+{ const bk=document.getElementById('allBk'); if(bk) bk.onclick=()=>document.getElementById('allSheet').classList.remove('on'); }
 let night=false;
 function setNight(n){ night=n; stage.classList.toggle('night',n); document.getElementById('mode').textContent=n?'☀️ نهار':'ليل';
   hemi.intensity=n?.35:1.0; hemi.color.set(n?0x5a6fb5:0xdff1ff); hemi.groundColor.set(n?0x1c2a3a:0xa9c98a); sun.intensity=n?.55:2.6; sun.color.set(n?0x8fa8ff:0xfff1d6); sun.position.set(n?-6:7,12,n?4:6); renderer.toneMappingExposure=n?1.15:1.05;
@@ -706,7 +731,7 @@ function loop(){ const dt=Math.min(clock.getDelta(),.05); controls.update(); upd
 
 (async()=>{ await loadData(); onResize(); applyState(true);
   const q=new URLSearchParams(location.search); if(q.get('night')==='1') setNight(true); if(q.get('dist')){ const k=+q.get('dist'); camera.position.sub(controls.target).multiplyScalar(k).add(controls.target); } if(q.get('look')){ const [x,z]=q.get('look').split(',').map(Number); controls.target.set(x,0.6,z); camera.position.x+=x; camera.position.z+=z; }
-  if(q.get('tab')){ const tb=document.querySelector(`nav button[data-v="${q.get('tab')}"], #tbar button[data-v="${q.get('tab')}"]`); if(tb) tb.click(); }
+  if(q.get('tab')){ const tb=document.querySelector(`nav button[data-v="${q.get('tab')}"], #tbar button[data-v="${q.get('tab')}"], #allSheet button[data-v="${q.get('tab')}"]`); if(tb) tb.click(); }
   // Instant mode (screenshots): jump to destinations
   if(q.get('instant')==='1'){ for(const id in CH){ const c=CH[id]; if(c.path.length){ const l=c.path[c.path.length-1]; c.pos.copy(l); c.path=[]; arrive(c); c.g.rotation.y=c.dest.face; } } }
   loop(); setInterval(async()=>{ await loadData(); applyState(false); },60000);
