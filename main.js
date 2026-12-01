@@ -48,7 +48,9 @@ const nm=id=>(AGENTS.find(x=>x.id===id)||{name:id}).name;
 const emptyMsg=t=>`<p style="color:#9fb0cf;text-align:center;margin:36px 10px">${t}</p>`;
 function renderTop(){
   // current work
-  const w=(DATA.work||[]).filter(x=>(x.progress==null||x.progress<100)); let s='';
+  const w=(DATA.work||[]).filter(x=>(x.progress==null||x.progress<100));
+  for(const a of AGENTS){ if(!w.some(x=>x.agent===a.id)){ const ev=latest(a.id); if(['working','meeting'].includes(ev.state)) w.push({agent:a.id,task:ev.text||'',progress:null}); } }
+  let s='';
   for(const a of AGENTS){ const it=w.filter(x=>x.agent===a.id); if(!it.length) continue; for(const x of it){ const p=x.progress; s+=`<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="rl">${a.role}</div></div></div><div class="wk">${x.task||''}</div><div class="pr"><i style="width:${p==null?0:p}%"></i></div><div class="pn">${p==null?'النسبة غير محددة':p+'%'}</div></div>`; } }
   document.getElementById('v-work').innerHTML=s||emptyMsg('مفيش شغل شغّال دلوقتي');
   // idle
