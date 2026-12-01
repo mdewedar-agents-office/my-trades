@@ -479,14 +479,14 @@ function renderRecs(){
   if(tr.length){
     h+=anlSec('شيت التوصيات',tr.length);
     h+='<div class="card" style="overflow-x:auto;padding:8px"><table style="width:100%;border-collapse:collapse;font-size:12px">'
-      +'<tr><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">السهم</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">أول ترشيح</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">سعر الترشيح</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">آخر سعر</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">التغير</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">الحالة</th></tr>';
+      +'<tr><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">السهم</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">أول ترشيح</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">سعر الترشيح</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">آخر سعر</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">التغير</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">الخروج</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">الحالة</th></tr>';
     let i=0;
     for(const r of tr){
       const bg=(i++%2)?'background:#0e1e3d;':'';
       const ch=parseFloat(r.change_pct||'0');
       const chCol=ch>0?'#8ff0c2':ch<0?'#ffb0a8':'#9fb0cf';
       const chTxt=(ch>0?'+':'')+(r.change_pct||'0')+'%';
-      h+=`<tr style="${bg}"><td dir="ltr" style="padding:6px;font-weight:700">${escH(r.ticker)}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.first_pick_date||'-')}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.first_pick_price||'-')}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.last_price||'-')}</td><td dir="ltr" style="padding:6px;text-align:right;color:${chCol};font-weight:700">${chTxt}</td><td style="padding:6px"><span class="sb" style="${stanceStyle(r.current_stance||r.status||'')}">${escH(r.current_stance||r.status||'')}</span></td></tr>`;
+      h+=`<tr style="${bg}"><td dir="ltr" style="padding:6px;font-weight:700">${escH(r.ticker)}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.first_pick_date||'-')}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.first_pick_price||'-')}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.last_price||'-')}</td><td dir="ltr" style="padding:6px;text-align:right;color:${chCol};font-weight:700">${chTxt}</td><td dir="ltr" style="padding:6px;text-align:right">${(r.status||'')==='انتهى'?escH((r['سعر الخروج']||'-')+' · '+(r['تاريخ الخروج']||'')):'-'}</td><td style="padding:6px">${(r.status||'')==='انتهى'?'<span class="sb" style="background:#3a2430;color:#ffb0a8">انتهى</span>':'<span class="sb" style="'+stanceStyle(r.current_stance||r.status||'')+'">'+escH(r.current_stance||r.status||'')+'</span>'}</td></tr>`;
     }
     h+='</table></div>';
   }
