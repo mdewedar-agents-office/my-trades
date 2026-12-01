@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>setup</title>
+<input id="pw" type="password" placeholder="password" style="direction:ltr">
+<script>
+const b64e=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(pw,salt,iter,usages){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,usages);}
+window.encryptNow=async function(plain){
+ const pw=document.getElementById('pw').value; if(!pw) return 'NO_PASSWORD';
+ const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12)), iter=600000;
+ const k=await key(pw,salt,iter,['encrypt']);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(plain));
+ return JSON.stringify({v:1,kdf:'PBKDF2-SHA256',iter,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)});
+};
+window.decryptCheck=async function(payload){
+ const pw=document.getElementById('pw').value; const p=JSON.parse(payload);
+ const k=await key(pw,b64d(p.salt),p.iter,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(p.iv)},k,b64d(p.ct));
+ return new TextDecoder().decode(pt);
+};
+</script>
