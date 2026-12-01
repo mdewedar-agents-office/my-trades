@@ -92,7 +92,8 @@ const HIRE_ROLES=[
  {id:'risk',role:'إدارة المخاطر (Risk)',rec:'B',A:{score:22,sum:''},B:{score:24,sum:'ستوب 1.5x/2x ATR، بيحسب الكوريليشن بين الأسهم، ولفت إن ستوب ORAS وTALM واقعين تحت الدعم.'}},
  {id:'scanner',role:'سكانر الفرص (Scanner)',rec:'B',A:{score:21,sum:''},B:{score:24,sum:'بيستبعد أسهم التوصيات الحالية من النتايج، وبيحذّر لو قطاع واحد متركّز في الترشيحات.'}},
  {id:'alerts',role:'التنبيهات (Alerts)',rec:'B',A:{score:23,sum:''},B:{score:24,sum:'بفر ATR حوالين المستوى، تأكيد بالفوليوم، وتنبيه لما السعر يقرب من مستوى مهم.'}},
- {id:'backtest',role:'الباك تست (Backtest)',rec:'B',A:{score:23,sum:''},B:{score:24,sum:'بيختبر صف بصف، وبيرصد مشاكل جودة الداتا جنب النتايج.'}}
+ {id:'backtest',role:'الباك تست (Backtest)',rec:'B',A:{score:23,sum:''},B:{score:24,sum:'بيختبر صف بصف، وبيرصد مشاكل جودة الداتا جنب النتايج.'}},
+ {id:'it-gov',role:'Corporate Governance Specialist',rec:null,tbd:true}
 ];
 const hireDrafts={};
 function myHires(){ try{ return JSON.parse(localStorage.getItem('hirePicks')||'{}'); }catch(e){ return {}; } }
@@ -106,8 +107,9 @@ function renderPosWithHiring(){
   const picks=myHires();
   let h='<div class="card" style="border-color:#f0a92a"><div class="nm">🤖 توظيف أيجنتس AI جديدة</div><div class="rl">المرشحين دول أيجنتس AI، وكل دور ليه مرشحين بأسلوبي شغل مختلفين. '+HIRE_HR+' (HR) قيّمهم من شغلهم الفعلي، والتوصية مكتوبة على كل دور. اختار اللي يناسبك، ولو حابب اكتب اسم للموظف الجديد.</div></div>';
   for(const R of HIRE_ROLES){
-    const pk=picks[R.id];
-    h+='<div class="card"><div class="row"><div><div class="nm">'+R.role+'</div><div class="rl">من مقابلات '+HIRE_HR+' · توصية HR: مرشح '+R.rec+'</div></div>'+(pk?'<span class="chip" style="border-color:#2fbf71;color:#2fbf71">اخترت '+pk.candidate+(pk.name?' · '+String(pk.name).replace(/</g,'&lt;'):'')+'</span>':'')+'</div>';
+    const pk=R.hired||picks[R.id];
+    if(R.tbd){ h+='<div class="card"><div class="row"><div><div class="nm">'+R.role+'</div><div class="rl">المرشحين جايين من '+HIRE_HR+' (HR) — هيتعرضوا هنا أول ما يوصلوا.</div></div><span class="chip" style="border-color:#f0a92a;color:#f0a92a">قريبًا</span></div></div>'; continue; }
+    h+='<div class="card"><div class="row"><div><div class="nm">'+R.role+'</div><div class="rl">من مقابلات '+HIRE_HR+' · توصية HR: مرشح '+R.rec+'</div></div>'+(pk?'<span class="chip" style="border-color:#2fbf71;color:#2fbf71">'+(R.hired?'اتعيّنت ':'اخترت ')+pk.candidate+(pk.name?' · '+String(pk.name).replace(/</g,'&lt;'):'')+'</span>':'')+'</div>';
     for(const c of ['A','B']){ const C=R[c]; const isRec=R.rec===c;
       h+='<div style="background:#0e1e3d;border:1px solid '+(isRec?'#2fbf71':'#1b3466')+';border-radius:10px;padding:8px 10px;margin:6px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="nm">مرشح '+c+' '+(isRec?'<span class="sb s-published">توصية HR</span>':'')+'</div><div class="rl">تقييم HR: '+C.score+'</div>'+(C.sum?'<div class="wk">'+C.sum+'</div>':'')+'</div>'+(pk?'':'<button class="go" style="border:0;padding:6px 14px;font-size:12.5px;flex:none" data-hire="'+R.id+'|'+c+'">اختار '+c+'</button>')+'</div></div>'; }
     if(!pk) h+='<input id="hn-'+R.id+'" type="text" placeholder="اسم الموظف الجديد (اختياري)" style="margin-top:2px" value="'+(hireDrafts['hn-'+R.id]||'').replace(/"/g,'&quot;')+'">';
