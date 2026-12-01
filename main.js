@@ -67,7 +67,10 @@ function renderTop(){
       else act=`<textarea data-c="${x.id}" rows="2" placeholder="تعليق أو التعديل المطلوب (لو هترفض)">${(DRAFT[x.id]||'').replace(/</g,'&lt;')}</textarea><div class="bt"><button class="go ok" data-d="approve" data-id="${x.id}">موافق</button><button class="go no" data-d="reject" data-id="${x.id}">ارفض وعدّل</button></div><div class="pn" id="dm-${x.id}"></div>`;
       sp+=`<div class="card vid"><div class="nm">${isI?'💡':'🎬'} ${x.title||''}</div><div class="rl">${x.detail||''}</div>${pv}<div class="pn">من ${nm(x.from)} · ${isI?'فكرة لتحسين التطبيق':'مراجعة فيديو'}</div>${act}</div>`; }
     else sp+=`<div class="card"><div class="nm">${x.title||''}</div><div class="rl">${x.detail||''}</div><div class="pn">من ${nm(x.from)} · في انتظار قرارك</div></div>`; }
-  for(const x of hires) sp+=`<div class="card hire"><div class="nm">طلب توظيف: ${x.name||''} (${x.role||''})</div><div class="rl">${x.reason||''}</div><div class="pn">اقتراح من ${nm(x.proposed_by)} · في انتظار قرارك</div></div>`;
+  for(const x of hires){ let d=decs[x.id]; if(d){ const st=x.ts?Date.parse(x.ts):0; const stale=d.vts?(d.vts!==x.ts):(d.local||!d.ts||(st&&Date.parse(d.ts)<st)); if(stale) d=null; }
+    let act; if(d&&d.decision){ act=`<div class="ans">${d.decision==='approve'?'✅ تم، اتسجل قرارك — وافقت على التعيين. بننفّذ':'✏️ تم، اتسجل قرارك — رفضت التعيين: '+(d.comment||'').replace(/</g,'&lt;')}</div>`; }
+    else act=`<textarea data-c="${x.id}" rows="2" placeholder="تعليق (لو هترفض)">${(DRAFT[x.id]||'').replace(/</g,'&lt;')}</textarea><div class="bt"><button class="go ok" data-d="approve" data-id="${x.id}">موافق</button><button class="go no" data-d="reject" data-id="${x.id}">ارفض</button></div><div class="pn" id="dm-${x.id}"></div>`;
+    sp+=`<div class="card hire"><div class="nm">🧑‍💼 طلب توظيف: ${x.name||''} (${x.role||''})</div><div class="rl">${x.reason||''}</div><div class="pn">اقتراح من ${nm(x.proposed_by)} · التعيين مش بيتنفّذ غير بعد موافقتك</div>${act}</div>`; }
   const pe=document.getElementById('v-pend'); if(!(pe.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')&&!(pe.querySelector('video')&&[...pe.querySelectorAll('video')].some(v=>!v.paused))){ pe.innerHTML=(sp||emptyMsg('مفيش حاجة مستنية موافقتك'))+'<p class="cap">قرارك بيوصل للشركة وبيتنفّذ.</p>'; }
   // positions + hiring
   renderPosWithHiring();
