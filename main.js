@@ -610,9 +610,9 @@ function renderStocks(){
     b.style.display='none';
     const reasons=['Target reached','Stop hit','Trailing stop','Time-based exit','Emotional exit','Rule-based exit'];
     box.insertAdjacentHTML('beforeend','<div class="closef" style="margin-top:8px;border-top:1px solid var(--navy3);padding-top:8px">'
-      +'<label class="rl">سعر الخروج</label><input id="cl-'+t+'-p" type="number" step="any" inputmode="decimal" style="direction:ltr">'
-      +'<label class="rl">تاريخ الخروج</label><input id="cl-'+t+'-d" type="date" style="direction:ltr" value="'+new Date().toISOString().slice(0,10)+'">'
-      +'<label class="rl">سبب الخروج</label><select id="cl-'+t+'-r" style="direction:ltr;width:100%;margin:4px 0">'+reasons.map(r=>`<option>${r}</option>`).join('')+'</select>'
+      +'<label class="rl" style="display:block;margin-top:6px">سعر الخروج</label><input id="cl-'+t+'-p" type="number" step="any" inputmode="decimal" style="direction:ltr">'
+      +'<label class="rl" style="display:block;margin-top:6px">تاريخ الخروج</label><input id="cl-'+t+'-d" type="date" style="direction:ltr" value="'+new Date().toISOString().slice(0,10)+'">'
+      +'<label class="rl" style="display:block;margin-top:6px">سبب الخروج</label><select id="cl-'+t+'-r" style="direction:ltr;width:100%;margin:4px 0">'+reasons.map(r=>`<option>${r}</option>`).join('')+'</select>'
       +'<button class="go cfgo" style="border:0;margin-top:8px">أكّد القفل</button><div class="rl clm" style="margin-top:6px"></div></div>');
     box.querySelector('.cfgo').onclick=async()=>{
       const px=parseFloat(box.querySelector('#cl-'+t+'-p').value), dt=box.querySelector('#cl-'+t+'-d').value, rs=box.querySelector('#cl-'+t+'-r').value, m=box.querySelector('.clm');
