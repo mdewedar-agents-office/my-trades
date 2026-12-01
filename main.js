@@ -31,9 +31,11 @@ const DEPT={karim:'Data',mona:'News',tarek:'Analysis',dina:'Reports',hossam:'Man
 function norm(o){ if(Array.isArray(o)) return o.map(norm); if(o&&typeof o==='object'){ const r={}; for(const k in o){ const v=o[k]; r[k]=(['agent','from','proposed_by','by'].includes(k)&&typeof v==='string')?(ALIAS[v]||v):(k==='with'&&Array.isArray(v)?v.map(x=>ALIAS[x]||x):norm(v)); } return r; } return o; }
 
 async function loadData(){
+  const keepStocks = (typeof STK_UNLOCK!=='undefined' && STK_UNLOCK && DATA && DATA.stocks) ? DATA.stocks : null;
   try{ const r = await fetch('office.json?'+Date.now()); DATA = norm(await r.json()); }
   catch(e){ DATA = DATA || {meta:{status:'مفيش بيانات',sample:true},events:[],board:[]}; }
-  try{ const rs = await fetch('https://mdewedar-agents-office.github.io/stocks.json?'+Date.now()); if(rs.ok){ const sj = await rs.json(); DATA.stocks = sj; } }catch(e){}
+  try{ const rs = await fetch('https://mdewedar-agents-office.github.io/stocks.json?'+Date.now()); if(rs.ok){ const sj = await rs.json(); DATA.stocks = sj; if(keepStocks) DATA.stocksMasked = sj; } }catch(e){}
+  if(keepStocks) DATA.stocks = keepStocks;
   try{ const rp = await fetch('https://mdewedar-agents-office.github.io/my-trades/private.json?'+Date.now()); if(rp.ok){ DATA.priv = await rp.json(); } }catch(e){}
   try{ const ra = await fetch('analysis.json?'+Date.now()); if(ra.ok) ANALYSIS = await ra.json(); }catch(e){}
 }
