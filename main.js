@@ -584,7 +584,13 @@ function renderStocks(){
   if(ub) ub.onclick=()=>{ el.querySelector('#stkpw').innerHTML='<div class="card"><input id="stkin" type="password" placeholder="كلمة السر" style="direction:ltr" autocomplete="off"><button id="stkgo" class="go" style="border:0;margin-top:8px">افتح</button><div id="stkm" class="rl" style="margin-top:6px"></div></div>';
     const inp=el.querySelector('#stkin'); inp.focus();
     const go=async()=>{ const m=el.querySelector('#stkm'); m.textContent='بيفك التشفير...';
-      try{ const full=await stkDecrypt(DATA.priv,inp.value); DATA.stocksMasked=DATA.stocks; DATA.stocks=full; STK_UNLOCK=true; inp.value=''; renderStocks(); }
+      try{
+        let priv=DATA.priv;
+        try{ const rp=await fetch('https://mdewedar-agents-office.github.io/my-trades/private.json?'+Date.now()); if(rp.ok) priv=await rp.json(); }catch(e){}
+        const full=await stkDecrypt(priv,inp.value);
+        if(!full||!Array.isArray(full.open)||!full.open.length||full.open.some(p=>p.cost==null||p.target_profit==null||p.risk_egp==null||p.unreal_pl==null)){ m.textContent='البيانات القديمة عندك مش كاملة — اقفل الصفحة وافتحها تاني، وبعدين افتح الأرقام'; inp.value=''; return; }
+        DATA.priv=priv; DATA.stocksMasked=DATA.stocks; DATA.stocks=full; STK_UNLOCK=true; inp.value=''; renderStocks();
+      }
       catch(e){ m.textContent='كلمة السر غلط. جرّب تاني'; inp.value=''; } };
     el.querySelector('#stkgo').onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();}; };
   if(STK_TAB==='sizer'){
