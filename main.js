@@ -12,6 +12,10 @@ const AGENTS = [
   { id:'dina',    name:'Dina',   role:'كتابة التقرير', color:'#8e5bd6', hair:'#2e1d3a', g:'f', desk:[-2.8,-0.3] },
   { id:'hossam',  name:'Hossam', role:'مدير أول',      color:'#e0a92d', hair:'#1a1514', g:'m', desk:[-1.0,-0.3] },
   { id:'adel',    name:'Adel',   role:'HR · بيتابع تسليم الفريق والأخطاء، وبيحدد التوظيف من الدليل، وبيجري المقابلات · التعيين يحتاج موافقة المدير', color:'#e07a3a', hair:'#2a2018', g:'m', desk:[ 0.9,-0.3] },
+  { id:'fawzy',   name:'Fawzy',  role:'إدارة المخاطر', color:'#4fb3d6', hair:'#1f1a1a', g:'m', desk:[ 2.25,-2.2] },
+  { id:'nada',    name:'Nada',   role:'سكانر الفرص', color:'#7cb342', hair:'#3b2a22', g:'f', desk:[ 3.55,-2.2] },
+  { id:'joe',     name:'Joe',    role:'التنبيهات', color:'#d6564f', hair:'#241c18', g:'m', desk:[-1.9, 1.6] },
+  { id:'fatima',  name:'Fatima', role:'الباك تست', color:'#ba68c8', hair:'#2e1d3a', g:'f', desk:[-0.1, 1.6] },
 ];
 const STATE = {
   working:{c:'#2fbf71', f:'شغّالة', m:'شغّال'},
@@ -22,7 +26,7 @@ const STATE = {
 };
 const STAGES = [['written','مكتوب'],['filmed','قيد المراجعة'],['published','اتسلّم']];
 let DATA = null;
-const DEPT={karim:'Data',mona:'News',tarek:'Analysis',dina:'Reports',hossam:'Manager',adel:'HR'}; const ALIAS={}; const LINKSLUG={}; const slug=id=>id;
+const DEPT={karim:'Data',mona:'News',tarek:'Analysis',dina:'Reports',hossam:'Manager',adel:'HR',fawzy:'Risk',nada:'Scanner',joe:'Alerts',fatima:'Backtest'}; const ALIAS={}; const LINKSLUG={}; const slug=id=>id;
 function norm(o){ if(Array.isArray(o)) return o.map(norm); if(o&&typeof o==='object'){ const r={}; for(const k in o){ const v=o[k]; r[k]=(['agent','from','proposed_by','by'].includes(k)&&typeof v==='string')?(ALIAS[v]||v):(k==='with'&&Array.isArray(v)?v.map(x=>ALIAS[x]||x):norm(v)); } return r; } return o; }
 
 async function loadData(){
@@ -89,11 +93,11 @@ const ASK_URL='https://ntfy.sh/egal-office-q-1a71c131fd0aa1e6';
 // hiring candidates (HR Adel) — AI staff, two working styles per role
 const HIRE_COMPANY='my-trades', HIRE_HR='Adel';
 const HIRE_ROLES=[
- {id:'risk',role:'إدارة المخاطر (Risk)',rec:'B',A:{score:22,sum:''},B:{score:24,sum:'ستوب 1.5x/2x ATR، بيحسب الكوريليشن بين الأسهم، ولفت إن ستوب ORAS وTALM واقعين تحت الدعم.'}},
- {id:'scanner',role:'سكانر الفرص (Scanner)',rec:'B',A:{score:21,sum:''},B:{score:24,sum:'بيستبعد أسهم التوصيات الحالية من النتايج، وبيحذّر لو قطاع واحد متركّز في الترشيحات.'}},
- {id:'alerts',role:'التنبيهات (Alerts)',rec:'B',A:{score:23,sum:''},B:{score:24,sum:'بفر ATR حوالين المستوى، تأكيد بالفوليوم، وتنبيه لما السعر يقرب من مستوى مهم.'}},
- {id:'backtest',role:'الباك تست (Backtest)',rec:'B',A:{score:23,sum:''},B:{score:24,sum:'بيختبر صف بصف، وبيرصد مشاكل جودة الداتا جنب النتايج.'}},
- {id:'it-gov',role:'Corporate Governance Specialist',rec:null,tbd:true}
+ {id:'risk',role:'إدارة المخاطر (Risk)',rec:'B',hired:{candidate:'B',name:'Fawzy'},A:{score:22,sum:''},B:{score:24,sum:'ستوب 1.5x/2x ATR، بيحسب الكوريليشن بين الأسهم، ولفت إن ستوب ORAS وTALM واقعين تحت الدعم.'}},
+ {id:'scanner',role:'سكانر الفرص (Scanner)',rec:'B',hired:{candidate:'B',name:'Nada'},A:{score:21,sum:''},B:{score:24,sum:'بيستبعد أسهم التوصيات الحالية من النتايج، وبيحذّر لو قطاع واحد متركّز في الترشيحات.'}},
+ {id:'alerts',role:'التنبيهات (Alerts)',rec:'B',hired:{candidate:'B',name:'Joe'},A:{score:23,sum:''},B:{score:24,sum:'بفر ATR حوالين المستوى، تأكيد بالفوليوم، وتنبيه لما السعر يقرب من مستوى مهم.'}},
+ {id:'backtest',role:'الباك تست (Backtest)',rec:'B',hired:{candidate:'B',name:'Fatima'},A:{score:23,sum:''},B:{score:24,sum:'بيختبر صف بصف، وبيرصد مشاكل جودة الداتا جنب النتايج.'}},
+ {id:'gov',role:'Corporate Governance Specialist',rec:'B',A:{score:'22/25',sum:'محافظ، أدلة فقط: طابَق site/report/tracker ورصد الفروق الحقيقية واقترح 3 تحسينات.'},B:{score:'24/25',sum:'مخاطر مرتبة بالأثر، فصل الحقيقة عن الاستنتاج، عمود exit_price/exit_date في شيت المتابعة، و3 بوابات جودة (G1-G3).'}}
 ];
 const hireDrafts={};
 function myHires(){ try{ return JSON.parse(localStorage.getItem('hirePicks')||'{}'); }catch(e){ return {}; } }
@@ -238,7 +242,7 @@ function desk(p,x,z,accent){ const g=new THREE.Group(); g.position.set(x,0,z); p
   box(g,.22,.015,.3,'#ffffff',-.55,.76,.1,0).rotation.y=.25; box(g,.22,.015,.3,'#fff5c9',-.52,.775,.12,0).rotation.y=-.1;
   return g; }
 // open area desks
-const accents={karim:'#3a7be0',mona:'#ef6fa8',tarek:'#27b3a6',dina:'#8e5bd6',hossam:'#e0a92d',adel:'#e07a3a'};
+const accents={karim:'#3a7be0',mona:'#ef6fa8',tarek:'#27b3a6',dina:'#8e5bd6',hossam:'#e0a92d',adel:'#e07a3a',fawzy:'#4fb3d6',nada:'#7cb342',joe:'#d6564f',fatima:'#ba68c8'};
 for(const a of AGENTS){ desk(office,a.desk[0],a.desk[1],accents[a.id]); chair(office,a.desk[0],a.desk[1]+.78,Math.PI); a.seat=[a.desk[0],a.desk[1]+.78]; }
 // boss corner
 desk(office,-1.0,2.55,GOLD); box(office,.8,.02,.5,'#d4a843',-1.0,.768,2.5,.01); chair(office,-1.0,3.33,Math.PI);
