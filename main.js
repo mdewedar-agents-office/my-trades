@@ -562,7 +562,7 @@ function renderStocks(){
   const st=DATA.stocks||{portfolio:[],history:[],open:[],watchlist:[],sectors:[]};
   st.open=st.open||[]; st.watchlist=st.watchlist||[]; st.sectors=st.sectors||[]; st.history=st.history||[];
   const pend=myStockActs();
-  let h='<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px">'+STK_TABS.map(t=>`<button data-stk="${t[0]}" class="${t[0]===STK_TAB?'go':''}" style="flex:none;border:1px solid var(--navy3);background:${t[0]===STK_TAB?'':'var(--navy2)'};color:${t[0]===STK_TAB?'':'var(--mut)'};border-radius:99px;padding:7px 13px;font-size:12.5px;font-family:inherit;white-space:nowrap">${t[1]}</button>`).join('')+'</div>';
+  let h='<div class="stkrow">'+STK_TABS.map(t=>`<button data-stk="${t[0]}" class="${t[0]===STK_TAB?'go':''}" style="flex:none;border:1px solid var(--navy3);background:${t[0]===STK_TAB?'':'var(--navy2)'};color:${t[0]===STK_TAB?'':'var(--mut)'};border-radius:99px;padding:7px 13px;font-size:12.5px;font-family:inherit;white-space:nowrap">${t[1]}</button>`).join('')+'</div>';
   if(DATA.priv||STK_UNLOCK) h+='<div style="margin-bottom:10px">'+(STK_UNLOCK?'<button id="stkl" class="go" style="border:0;padding:6px 16px;font-size:12.5px;background:#e5534b">اقفل الأرقام</button> <span class="rl">الأرقام الكاملة ظاهرة على جهازك بس</span>':'<button id="stku" class="go" style="border:0;padding:6px 16px;font-size:12.5px">افتح الأرقام الكاملة</button> <span class="rl">محتاجة كلمة السر</span>')+'</div><div id="stkpw"></div>';
   if(st.prices_date) h+='<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار إقفال '+escH(st.prices_date)+' · بتتحدث تلقائيًا بعد التقرير اليومي</div>';
   if(STK_TAB==='dash') h+=stkDash(st); else if(STK_TAB==='open') h+=stkOpen(st); else if(STK_TAB==='hist') h+=stkHist(st); else if(STK_TAB==='watch') h+=stkWatch(st); else if(STK_TAB==='sizer') h+=stkSizer(st); else if(STK_TAB==='set') h+=stkSet(st);
@@ -653,8 +653,10 @@ function updateLabels(){ const r=stage.getBoundingClientRect(); const items=[]; 
   v.set(-1.0,1.95,3.33); office.localToWorld(v); items.push([bossLabel,v.clone()]);
   const placed=[];
   items.forEach(([el,p])=>{ p.project(camera); let x=(p.x*.5+.5)*r.width, y=(-p.y*.5+.5)*r.height; const w=el.offsetWidth, h=el.offsetHeight; let rx=x-w/2, ry=y-h-4;
-    for(const q of placed){ if(Math.abs(rx-q.x)<(w+q.w)/2+2 && Math.abs(ry-q.y)<h+2) ry=q.y-h-3; }
-    rx=Math.max(4,Math.min(r.width-w-4,rx)); placed.push({x:rx,y:ry,w}); el.style.transform=`translate(${rx}px,${ry}px)`; el.style.zIndex=Math.round(1000-p.z*500); }); }
+    for(let tries=0;tries<12;tries++){ let hit=null;
+      for(const q of placed){ if(Math.abs(rx-q.x)<(w+q.w)/2+2 && Math.abs(ry-q.y)<(h+q.h)/2+2){ hit=q; break; } }
+      if(!hit) break; ry=hit.y-h-3; }
+    rx=Math.max(4,Math.min(r.width-w-4,rx)); ry=Math.max(2,ry); placed.push({x:rx,y:ry,w,h}); el.style.transform=`translate(${rx}px,${ry}px)`; el.style.zIndex=Math.round(1000-p.z*500); }); }
 (function(){ const ray=new THREE.Raycaster(); const p=new THREE.Vector2(); let d0=null;
   const el=renderer.domElement; el.addEventListener('pointerdown',e=>{ d0=[e.clientX,e.clientY,Date.now()]; });
   el.addEventListener('pointerup',e=>{ if(!d0||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>8||Date.now()-d0[2]>600) return; const r=el.getBoundingClientRect(); p.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(p,camera);
