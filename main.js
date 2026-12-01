@@ -545,7 +545,9 @@ function stkDash(st){
   if(STK_UNLOCK) h+=kv('صافي الربح (ج)',fx(d.net_pl))+kv('رأس المال (ج)',fx(d.capital,0))+kv('الرصيد الحالي (ج)',fx(d.equity))+kv('متوسط الربح (ج)',fx(d.avg_win))+kv('متوسط الخسارة (ج)',fx(d.avg_loss))+kv('أفضل صفقة (ج)',fx(d.best))+kv('أسوأ صفقة (ج)',fx(d.worst))+kv('أكبر هبوط (ج)',fx(d.max_dd))+kv('الرسوم الكلية (ج)',fx(d.fees))+kv('المستثمر حاليًا (ج)',fx(d.invested))+kv('ربح/خسارة المفتوح (ج)',fx(d.open_pl)+(d.open_pl_pct!=null?' ('+pc(d.open_pl_pct)+')':''));
   else h+=kv('صافي الربح / الرصيد / الرسوم',MASK);
   h+='</div>';
-  const sec=(t,arr)=>{ const cols=[['',x=>x.name],['صفقات',x=>x.trades],['ربح %',x=>pc(x.win_pct)],['Avg R',x=>fx(x.avg_r)]]; if(STK_UNLOCK) cols.push(['صافي (ج)',x=>fx(x.net_pl)],['متوسط (ج)',x=>fx(x.avg_pl)]); h+='<h3>'+t+'</h3><div class="card">'+tbl(arr.filter(x=>x.trades),cols)+'</div>'; };
+  const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const mname=v=>{ const m=/^(\d{4})-(\d{2})-01$/.exec(String(v||'')); return m?MN[+m[2]-1]+' '+m[1]:v; };
+  const sec=(t,arr)=>{ const cols=[['',x=>mname(x.name)],['صفقات',x=>x.trades],['ربح %',x=>pc(x.win_pct)],['Avg R',x=>fx(x.avg_r)]]; if(STK_UNLOCK) cols.push(['صافي (ج)',x=>fx(x.net_pl)],['متوسط (ج)',x=>fx(x.avg_pl)]); h+='<h3>'+t+'</h3><div class="card">'+tbl(arr.filter(x=>x.trades),cols)+'</div>'; };
   sec('حسب النوع',d.by_type); sec('حسب سبب الخروج',d.by_exit); sec('حسب شهر الدخول',d.by_month); sec('حسب السهم',d.by_stock);
   return h; }
 function stkOpen(st){
