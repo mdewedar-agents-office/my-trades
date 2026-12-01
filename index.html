@@ -81,9 +81,11 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 #allSheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.55)}
 #allSheet .sh{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--navy2);border-radius:20px 20px 0 0;padding:16px 16px calc(var(--sb) + 16px)}
 #allSheet .sh h3{margin:0 2px 10px}
-#allSheet .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#allSheet .grid button{background:var(--navy);border:0;color:var(--txt);border-radius:14px;padding:14px 6px;font-family:inherit;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:6px}
-#allSheet .grid button .ic{font-size:20px}
+#allSheet .grid{display:flex;flex-direction:column;gap:4px}
+#allSheet .grid button{background:none;border:0;color:var(--txt);border-radius:12px;padding:13px 10px;font-family:inherit;font-size:14.5px;display:flex;align-items:center;gap:11px;text-align:right}
+#allSheet .grid button:active{background:var(--navy3)}
+#allSheet .grid button .ic{font-size:17px;width:24px;text-align:center}
+#allSheet .grid button .ar{margin-inline-start:auto;color:var(--mut);font-size:15px}
 </style>
 </head>
 <body>
@@ -104,25 +106,27 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   </main>
   <nav>
     <button data-v="office" class="on"><span class="ic">⌂</span>المكتب</button>
-    <button data-v="log"><span class="ic">☰</span>السجل</button>
+    <button id="allBtn"><span class="ic">▦</span>كل الأقسام</button>
     <button data-v="idea"><span class="ic">✦</span>أفكار</button>
     <button data-v="ask"><span class="ic">؟</span>اسأل</button>
-    <button id="allBtn"><span class="ic">▦</span>الكل</button>
+    <button data-v="log"><span class="ic">🧾</span>السجل</button>
   </nav>
-  <div id="allSheet"><div class="bk" id="allBk"></div><div class="sh"><h3>كل الأقسام</h3><div class="grid">
-    <button data-v="stocks"><span class="ic">📈</span>الأسهم</button>
-    <button data-v="recs"><span class="ic">🎯</span>التوصيات</button>
-    <button data-v="analysis"><span class="ic">📊</span>التحليل</button>
-    <button data-v="team"><span class="ic">👥</span>الفريق</button>
-    <button data-v="board"><span class="ic">🗂</span>الشغل</button>
-    <button data-v="work"><span class="ic">⚙️</span>الشغل الحالي</button>
-    <button data-v="out"><span class="ic">📤</span>المخرجات</button>
-    <button data-v="pend"><span class="ic">✅</span>مستني موافقتك</button>
-    <button data-v="goal"><span class="ic">🎯</span>أهداف الأسبوع</button>
+  <div id="allSheet"><div class="bk" id="allBk"></div><div class="sh"><h3 style="margin:0 2px 8px">كل الأقسام</h3><div class="grid">
+    <button data-v="stocks"><span class="ic">📈</span>الأسهم<span class="ar">‹</span></button>
+    <button data-v="recs"><span class="ic">🎯</span>التوصيات<span class="ar">‹</span></button>
+    <button data-v="analysis"><span class="ic">📊</span>التحليل<span class="ar">‹</span></button>
+    <button data-v="work"><span class="ic">⚙️</span>الشغل الحالي<span class="ar">‹</span></button>
+    <button data-v="out"><span class="ic">📤</span>المخرجات<span class="ar">‹</span></button>
+    <button data-v="pend"><span class="ic">✅</span>مستني موافقتك<span class="ar">‹</span></button>
+    <button data-v="goal"><span class="ic">🏁</span>أهداف الأسبوع<span class="ar">‹</span></button>
+    <button data-v="meet"><span class="ic">🤝</span>الاجتماعات<span class="ar">‹</span></button>
+    <button data-v="team"><span class="ic">👥</span>الفريق<span class="ar">‹</span></button>
+    <button data-v="board"><span class="ic">🗂</span>البورد<span class="ar">‹</span></button>
+    <button data-v="pos"><span class="ic">💼</span>وظائف مفتوحة<span class="ar">‹</span></button>
   </div></div></div>
   <div id="load"><b>My Trades</b><div class="bar"><i></i></div><span>بنجهّز المكتب...</span></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="./main.js?v=20261201x"></script>
+<script type="module" src="./main.js?v=20261201y"></script>
 </body>
 </html>
