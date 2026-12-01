@@ -303,7 +303,7 @@ function applyState(initial){
     const L=c.label; L.querySelector('i').style.background=STATE[ev.state].c; L.querySelector('.n').textContent=a.name; L.querySelector('.dp').textContent=DEPT[a.id]||''; L.querySelector('small').textContent=ev.text||'';
   }
   document.getElementById('status').innerHTML=(DATA.meta.status||'')+(DATA.meta.sample?'<span class="badge">بيانات تجريبية</span>':ageBadge());
-  drawBoard(); renderTeam(); renderBoard(); renderLog(); renderTop(); renderStocks(); renderAnalysis();
+  drawBoard(); renderTeam(); renderBoard(); renderLog(); renderTop(); renderStocks(); renderRecs(); renderAnalysis();
 }
 const clock=new THREE.Clock(); const SPEED=1.7; let time=0;
 function updateChars(dt){ time+=dt;
@@ -367,18 +367,32 @@ function stockCard(x){
     +`<div style="flex:1;min-width:110px"><b dir="ltr" style="font-size:15px">${escH(x.ticker)}</b> <span class="rl" style="font-size:12px">${escH(x.name_ar||'')}</span></div>`
     +`</div>${stats}${grid}${sr}${lines}${tv}</div>`;
 }
-function renderAnalysis(){
-  const el=document.getElementById('v-analysis'); if(!el) return;
-  if(!ANALYSIS||!ANALYSIS.stocks){ el.innerHTML=emptyMsg('التحليل بيتحدّث هنا يوميًا مع التقرير'); return; }
+function recCard(x){
+  const trend=x.trend_60d==='up'?['صاعد','#8ff0c2']:x.trend_60d==='down'?['هابط','#ffb0a8']:['عرضي','#f0cf7a'];
+  const scoreCol=(x.score||0)>=5?'#8ff0c2':(x.score||0)>=3.5?'#f0cf7a':'#ffb0a8';
+  return `<div class="card" style="padding:12px">`
+    +`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">`
+    +`<span class="sb" style="${stanceStyle(x.stance)};flex-shrink:0">${escH((x.stance||'').replace(/\s*\(.*?\)\s*/g,''))}</span>`
+    +`<div style="flex:1;min-width:110px"><b dir="ltr" style="font-size:15px">${escH(x.ticker)}</b> <span class="rl" style="font-size:12px">${escH(x.name_ar||'')}</span></div>`
+    +`</div>`
+    +`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
+    +`</div></div>`;
+}
+function anlSec(t,n){ return `<div style="display:flex;align-items:center;gap:8px;margin:14px 2px 8px"><span style="color:#f0cf7a;font-weight:700;font-size:14px">${t}</span><span style="background:#1b3466;color:#9fb0cf;border-radius:99px;padding:1px 9px;font-size:11px">${n}</span><span style="flex:1;height:1px;background:#1b3466"></span></div>`; }
+function renderRecs(){
+  const el=document.getElementById('v-recs'); if(!el) return;
+  if(!ANALYSIS||!ANALYSIS.stocks){ el.innerHTML=emptyMsg('التوصيات بتتحدّث هنا يوميًا مع التقرير'); return; }
   const picks=ANALYSIS.stocks.filter(x=>x.role==='pick');
   const holds=ANALYSIS.stocks.filter(x=>x.role==='holding');
-  const secH=(t,n)=>`<div style="display:flex;align-items:center;gap:8px;margin:14px 2px 8px"><span style="color:#f0cf7a;font-weight:700;font-size:14px">${t}</span><span style="background:#1b3466;color:#9fb0cf;border-radius:99px;padding:1px 9px;font-size:11px">${n}</span><span style="flex:1;height:1px;background:#1b3466"></span></div>`;
   let h=`<div class="card" style="padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#f0cf7a;font-weight:700;font-size:13px">تقرير ${escH(ANALYSIS.report_date||'')}</span><span class="rl" style="font-size:12px">${picks.length} توصيات جديدة · ${holds.length} أسهم محفظة</span></div>`;
-  h+=secH('التوصيات المختارة',picks.length)+picks.map(stockCard).join('');
-  h+=secH('أسهم المحفظة',holds.length)+holds.map(stockCard).join('');
+  h+=anlSec('التوصيات المختارة',picks.length)+picks.map(recCard).join('');
+  h+=anlSec('أسهم المحفظة',holds.length)+holds.map(recCard).join('');
   const tr=ANALYSIS.tracker_summary||[];
   if(tr.length){
-    h+=secH('شيت التوصيات',tr.length);
+    h+=anlSec('شيت التوصيات',tr.length);
     h+='<div class="card" style="overflow-x:auto;padding:8px"><table style="width:100%;border-collapse:collapse;font-size:12px">'
       +'<tr><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">السهم</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">أول ترشيح</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">سعر الترشيح</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">آخر سعر</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">التغير</th><th style="text-align:right;color:#f0cf7a;padding:6px 6px;border-bottom:1px solid #1b3466">الحالة</th></tr>';
     let i=0;
@@ -391,6 +405,16 @@ function renderAnalysis(){
     }
     h+='</table></div>';
   }
+  el.innerHTML=h;
+}
+function renderAnalysis(){
+  const el=document.getElementById('v-analysis'); if(!el) return;
+  if(!ANALYSIS||!ANALYSIS.stocks){ el.innerHTML=emptyMsg('التحليل بيتحدّث هنا يوميًا مع التقرير'); return; }
+  const picks=ANALYSIS.stocks.filter(x=>x.role==='pick');
+  const holds=ANALYSIS.stocks.filter(x=>x.role==='holding');
+  let h=`<div class="card" style="padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#f0cf7a;font-weight:700;font-size:13px">تحليل تقرير ${escH(ANALYSIS.report_date||'')}</span><span class="rl" style="font-size:12px">المؤشرات والدعم والمقاومة لكل سهم</span></div>`;
+  h+=anlSec('التوصيات المختارة',picks.length)+picks.map(stockCard).join('');
+  h+=anlSec('أسهم المحفظة',holds.length)+holds.map(stockCard).join('');
   el.innerHTML=h;
 }
 function renderStocks(){
