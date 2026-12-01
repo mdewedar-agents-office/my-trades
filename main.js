@@ -61,10 +61,10 @@ function renderTop(){
   const decs=Object.assign({},...(DATA.decisions||[]).map(d=>({[d.id]:d})), myDec());
   let sp='';
   for(const x of pend){
-    if(x.type==='video'){ const d=decs[x.id]; const pv=x.video?`<video class="rv" src="${x.video}" controls playsinline webkit-playsinline preload="metadata"${x.poster?` poster="${x.poster}"`:''}></video>`:(x.preview?`<a class="go" href="${x.preview}" target="_blank" rel="noopener" style="margin:8px 0 0">شاهد الفيديو</a>`:'<div class="pn">الفيديو لسه ما اترفعش للمعاينة</div>');
-      let act; if(d&&d.decision){ act=`<div class="ans">${d.decision==='approve'?'✅ وافقت. الفيديو في طريقه ليك على واتساب':'✏️ رفضت وطلبت تعديل: '+(d.comment||'').replace(/</g,'&lt;')}</div>`; }
+    if(x.type==='video'||x.type==='idea'){ const isI=x.type==='idea'; let d=decs[x.id]; if(d){ const st=x.ts?Date.parse(x.ts):0; const stale=d.vts?(d.vts!==x.ts):(d.local||!d.ts||(st&&Date.parse(d.ts)<st)); if(stale) d=null; } const pv=isI?'':x.video?`<video class="rv" src="${x.video}" controls playsinline webkit-playsinline preload="metadata"${x.poster?` poster="${x.poster}"`:''}></video>`:(x.preview?`<a class="go" href="${x.preview}" target="_blank" rel="noopener" style="margin:8px 0 0">شاهد الفيديو</a>`:'<div class="pn">الفيديو لسه ما اترفعش للمعاينة</div>');
+      let act; if(d&&d.decision){ act=`<div class="ans">${d.decision==='approve'?(isI?'✅ وافقت على الفكرة. بنبدأ التنفيذ':'✅ وافقت. الفيديو في طريقه ليك على واتساب'):'✏️ رفضت وطلبت تعديل: '+(d.comment||'').replace(/</g,'&lt;')}</div>`; }
       else act=`<textarea data-c="${x.id}" rows="2" placeholder="تعليق أو التعديل المطلوب (لو هترفض)">${(DRAFT[x.id]||'').replace(/</g,'&lt;')}</textarea><div class="bt"><button class="go ok" data-d="approve" data-id="${x.id}">موافق</button><button class="go no" data-d="reject" data-id="${x.id}">ارفض وعدّل</button></div><div class="pn" id="dm-${x.id}"></div>`;
-      sp+=`<div class="card vid"><div class="nm">🎬 ${x.title||''}</div><div class="rl">${x.detail||''}</div>${pv}<div class="pn">من ${nm(x.from)} · مراجعة فيديو</div>${act}</div>`; }
+      sp+=`<div class="card vid"><div class="nm">${isI?'💡':'🎬'} ${x.title||''}</div><div class="rl">${x.detail||''}</div>${pv}<div class="pn">من ${nm(x.from)} · ${isI?'فكرة لتحسين التطبيق':'مراجعة فيديو'}</div>${act}</div>`; }
     else sp+=`<div class="card"><div class="nm">${x.title||''}</div><div class="rl">${x.detail||''}</div><div class="pn">من ${nm(x.from)} · في انتظار قرارك</div></div>`; }
   for(const x of hires) sp+=`<div class="card hire"><div class="nm">طلب توظيف: ${x.name||''} (${x.role||''})</div><div class="rl">${x.reason||''}</div><div class="pn">اقتراح من ${nm(x.proposed_by)} · في انتظار قرارك</div></div>`;
   const pe=document.getElementById('v-pend'); if(!(pe.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')&&!(pe.querySelector('video')&&[...pe.querySelectorAll('video')].some(v=>!v.paused))){ pe.innerHTML=(sp||emptyMsg('مفيش حاجة مستنية موافقتك'))+'<p class="cap">قرارك بيوصل للشركة وبيتنفّذ.</p>'; }
@@ -604,7 +604,7 @@ function renderStocks(){
       : '<span class="sb s-published">محتفظ بيه</span>';
     const btn= (!sold&&!pd)?`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px" data-sold="${p.ticker}">بيعته</button>`:'';
     h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${p.ticker}</div><div class="rl">${badge}</div></div>${btn}</div></div>`; }
-  h+=`<h3>اشتريت سهم جديد؟</h3><div class="card"><form id="buyf"><div class="rl" style="margin:2px 2px 8px">اكتب كود السهم بالإنجليزي (زي TALM) والفريق يضيفه للمتابعة اليومية.</div><input id="buyt" type="text" placeholder="TICKER" style="direction:ltr;text-transform:uppercase" maxlength="10"><button type="submit" class="go" style="border:0;margin-top:8px">أضف السهم</button><div id="buym" class="rl" style="margin-top:6px"></div></form></div>`;
+  h+=`<h3>اشتريت سهم جديد؟</h3><div class="card"><form id="buyf"><div class="rl" style="margin:2px 2px 8px">اكتب كود السهم وعدد الأسهم وسعر الشراء — السهم هيضاف للمراكز المفتوحة تلقائيًا بعد التأكيد.</div><input id="buyt" type="text" placeholder="TICKER" style="direction:ltr;text-transform:uppercase" maxlength="10"><input id="buysh" type="number" placeholder="عدد الأسهم" min="1" step="1" style="direction:ltr"><input id="buypx" type="number" placeholder="سعر الشراء" min="0" step="any" style="direction:ltr"><input id="buyfe" type="number" placeholder="الرسوم (اختياري)" min="0" step="any" style="direction:ltr"><button type="submit" class="go" style="border:0;margin-top:8px">أضف للمراكز المفتوحة</button><div id="buym" class="rl" style="margin-top:6px"></div></form></div>`;
   }
   el.innerHTML=h;
   el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.stk; renderStocks();});
@@ -665,9 +665,13 @@ function renderStocks(){
     catch(e){ b.disabled=false; alert('ما اتبعتش. جرّب تاني'); } });
   const f=el.querySelector('#buyf');
   if(f) f.onsubmit=async e=>{
-    e.preventDefault(); const inp=el.querySelector('#buyt'); const t=inp.value.trim().toUpperCase(); if(!t) return;
-    const m=el.querySelector('#buym'); m.textContent='بيتبعت...';
-    try{ await sendStock('bought',t); const a=myStockActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('stockActs',JSON.stringify(a)); inp.value=''; m.textContent='اتبعت. هيظهر في المتابعة بعد التأكيد.'; }
+    e.preventDefault(); const inp=el.querySelector('#buyt'); const t=inp.value.trim().toUpperCase();
+    const sh=parseFloat(el.querySelector('#buysh').value), px=parseFloat(el.querySelector('#buypx').value), fe=parseFloat(el.querySelector('#buyfe').value);
+    const m=el.querySelector('#buym');
+    if(!t||!(sh>0)||!(px>0)){ m.textContent='اكتب كود السهم وعدد الأسهم وسعر الشراء'; return; }
+    m.textContent='بيتبعت...';
+    let pin=localStorage.getItem('officePin'); if(pin===null){ pin=prompt('رمز الأمان (لو اتفقت عليه). سيبه فاضي لو مفيش')||''; localStorage.setItem('officePin',pin); }
+    try{ await sendStock('bought',t,{shares:sh,price:px,...(fe>0?{fees:fe}:{}),pin}); const a=myStockActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('stockActs',JSON.stringify(a)); inp.value=''; el.querySelector('#buysh').value=''; el.querySelector('#buypx').value=''; el.querySelector('#buyfe').value=''; m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة بعد التأكيد.'; }
     catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
 }
 
