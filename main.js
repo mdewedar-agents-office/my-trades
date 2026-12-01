@@ -11,7 +11,7 @@ const AGENTS = [
   { id:'tarek',   name:'Tarek',  role:'التحليل الفني',  color:'#27b3a6', hair:'#5a3322', g:'m', desk:[ 0.9,-2.2] },
   { id:'dina',    name:'Dina',   role:'كتابة التقرير', color:'#8e5bd6', hair:'#2e1d3a', g:'f', desk:[-2.8,-0.3] },
   { id:'hossam',  name:'Hossam', role:'مدير أول',      color:'#e0a92d', hair:'#1a1514', g:'m', desk:[-1.0,-0.3] },
-  { id:'adel',    name:'Adel',   role:'الموارد البشرية', color:'#e07a3a', hair:'#2a2018', g:'m', desk:[ 0.9,-0.3] },
+  { id:'adel',    name:'Adel',   role:'HR · بيتابع تسليم الفريق والأخطاء، وبيحدد التوظيف من الدليل، وبيجري المقابلات · التعيين يحتاج موافقة المدير', color:'#e07a3a', hair:'#2a2018', g:'m', desk:[ 0.9,-0.3] },
 ];
 const STATE = {
   working:{c:'#2fbf71', f:'شغّالة', m:'شغّال'},
