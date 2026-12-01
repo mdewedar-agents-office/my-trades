@@ -18,6 +18,7 @@ const AGENTS = [
   { id:'fatima',  name:'Fatima', role:'الباك تست', color:'#ba68c8', hair:'#2e1d3a', g:'f', desk:[ 3.525,-0.85] },
   { id:'nour',   name:'Nour',   role:'الحوكمة', color:'#795548', hair:'#3a2a1e', g:'f', desk:[ 7.05,-0.85] },
   { id:'salma',  name:'Salma',  role:'تحسين تجربة التطبيق', color:'#e0538a', hair:'#3b2a22', g:'f', desk:[ 0,1.95] },
+  { id:'mariam', name:'Mariam', role:'أبحاث تطبيقات عالمية', color:'#00b8a9', hair:'#241c18', g:'f', desk:[-7.05,1.95] },
 ];
 const STATE = {
   working:{c:'#2fbf71', f:'شغّالة', m:'شغّال'},
@@ -28,7 +29,7 @@ const STATE = {
 };
 const STAGES = [['written','مكتوب'],['filmed','قيد المراجعة'],['published','اتسلّم']];
 let DATA = null;
-const DEPT={karim:'Data',mona:'News',tarek:'Analysis',dina:'Reports',hossam:'Manager',adel:'HR',fawzy:'Risk',nada:'Scanner',joe:'Alerts',fatima:'Backtest',nour:'Governance',salma:'UX'}; const ALIAS={}; const LINKSLUG={}; const slug=id=>id;
+const DEPT={karim:'Data',mona:'News',tarek:'Analysis',dina:'Reports',hossam:'Manager',adel:'HR',fawzy:'Risk',nada:'Scanner',joe:'Alerts',fatima:'Backtest',nour:'Governance',salma:'UX',mariam:'UX'}; const ALIAS={}; const LINKSLUG={}; const slug=id=>id;
 function norm(o){ if(Array.isArray(o)) return o.map(norm); if(o&&typeof o==='object'){ const r={}; for(const k in o){ const v=o[k]; r[k]=(['agent','from','proposed_by','by'].includes(k)&&typeof v==='string')?(ALIAS[v]||v):(k==='with'&&Array.isArray(v)?v.map(x=>ALIAS[x]||x):norm(v)); } return r; } return o; }
 
 async function loadData(){
@@ -254,7 +255,7 @@ function desk(p,x,z,accent){ const g=new THREE.Group(); g.position.set(x,0,z); p
   box(g,.22,.015,.3,'#ffffff',-.55,.76,.1,0).rotation.y=.25; box(g,.22,.015,.3,'#fff5c9',-.52,.775,.12,0).rotation.y=-.1;
   return g; }
 // open area desks
-const accents={karim:'#3a7be0',mona:'#ef6fa8',tarek:'#27b3a6',dina:'#8e5bd6',hossam:'#e0a92d',adel:'#e07a3a',fawzy:'#4fb3d6',nada:'#7cb342',joe:'#d6564f',fatima:'#ba68c8',nour:'#795548',salma:'#e0538a'};
+const accents={karim:'#3a7be0',mona:'#ef6fa8',tarek:'#27b3a6',dina:'#8e5bd6',hossam:'#e0a92d',adel:'#e07a3a',fawzy:'#4fb3d6',nada:'#7cb342',joe:'#d6564f',fatima:'#ba68c8',nour:'#795548',salma:'#e0538a',mariam:'#00b8a9'};
 for(const a of AGENTS){ desk(office,a.desk[0],a.desk[1],accents[a.id]); chair(office,a.desk[0],a.desk[1]+.78,Math.PI); a.seat=[a.desk[0],a.desk[1]+.78]; a.door=[a.desk[0], a.desk[1]<-2?-2.3:0.5]; }
 // glass offices: one closed room per department
 const ROOMS=[[-7.05,'A','داتا'],[-4.23,'A','أخبار'],[-1.41,'A','تحليل'],[1.41,'A','تقارير'],[4.23,'A','إدارة'],[7.05,'A','HR'],[-7.05,'B','مخاطر'],[-3.525,'B','سكانر'],[0,'B','تنبيهات'],[3.525,'B','باك تست'],[7.05,'B','حوكمة']];
