@@ -388,9 +388,8 @@ function renderRecs(){
   if(!ANALYSIS||!ANALYSIS.stocks){ el.innerHTML=emptyMsg('التوصيات بتتحدّث هنا يوميًا مع التقرير'); return; }
   const picks=ANALYSIS.stocks.filter(x=>x.role==='pick');
   const holds=ANALYSIS.stocks.filter(x=>x.role==='holding');
-  let h=`<div class="card" style="padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#f0cf7a;font-weight:700;font-size:13px">تقرير ${escH(ANALYSIS.report_date||'')}</span><span class="rl" style="font-size:12px">${picks.length} توصيات جديدة · ${holds.length} أسهم محفظة</span></div>`;
+  let h=`<div class="card" style="padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#f0cf7a;font-weight:700;font-size:13px">تقرير ${escH(ANALYSIS.report_date||'')}</span><span class="rl" style="font-size:12px">${picks.length} توصيات جديدة</span></div>`;
   h+=anlSec('التوصيات المختارة',picks.length)+picks.map(recCard).join('');
-  h+=anlSec('أسهم المحفظة',holds.length)+holds.map(recCard).join('');
   const tr=ANALYSIS.tracker_summary||[];
   if(tr.length){
     h+=anlSec('شيت التوصيات',tr.length);
