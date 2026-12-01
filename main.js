@@ -118,7 +118,7 @@ async function sendHire(role,candidate,name){
 }
 function renderPosWithHiring(){
   const el=document.getElementById('v-pos'); if(!el) return;
-  const pos=(DATA.positions||[]); const stl={proposed:['مقترح','#f0a92a'],approved:['اتوافق عليه','#2fbf71'],rejected:['اترفض','#e5534b']};
+  const pos=(DATA.positions||[]); const stl={proposed:['مقترح','#f0a92a'],approved:['اتوافق عليه','#2fbf71'],rejected:['اترفض','#e5534b'],hired:['اتعيّن ✅','#2fbf71']};
   const picks=myHires();
   let h='<div class="card" style="border-color:#f0a92a"><div class="nm">🤖 توظيف أيجنتس AI جديدة</div><div class="rl">المرشحين دول أيجنتس AI، وكل دور ليه مرشحين بأسلوبي شغل مختلفين. '+HIRE_HR+' (HR) قيّمهم من شغلهم الفعلي، والتوصية مكتوبة على كل دور. اختار اللي يناسبك، ولو حابب اكتب اسم للموظف الجديد.</div></div>';
   let open=0;
@@ -135,7 +135,7 @@ function renderPosWithHiring(){
   }
   if(!open) h+='<div class="card"><div class="rl">كل الأدوار اتملت. أي وظيفة جديدة هتظهر هنا أول ما HR يجهّز المرشحين.</div></div>';
   h+='<h3>الوظايف المقترحة من الفريق</h3>';
-  h+=pos.map(x=>{const t=stl[x.status]||stl.proposed; return `<div class="card"><div class="row"><div><div class="nm">${x.name||''}</div><div class="rl">${x.role||''}</div></div><span class="chip" style="border-color:${t[1]};color:${t[1]}">${t[0]}</span></div><div class="wk">${x.reason||''}</div><div class="pn">اقتراح من ${nm(x.proposed_by)}</div></div>`}).join('')||emptyMsg('مفيش وظايف مفتوحة. لما الشغل يزيد عن طاقة الفريق، المدير بيقترح أيجنت جديد هنا.');
+  h+=pos.map(x=>{const t=stl[x.status]||stl.proposed; return `<div class="card"><div class="row"><div><div class="nm">${x.status==='hired'&&x.hired_name?x.hired_name:(x.name||'')}</div><div class="rl">${x.role||''}</div></div><span class="chip" style="border-color:${t[1]};color:${t[1]}">${t[0]}</span></div><div class="wk">${x.reason||''}</div><div class="pn">اقتراح من ${nm(x.proposed_by)}</div></div>`}).join('')||emptyMsg('مفيش وظايف مفتوحة. لما الشغل يزيد عن طاقة الفريق، المدير بيقترح أيجنت جديد هنا.');
   el.innerHTML=h;
   el.querySelectorAll('[data-hire]').forEach(b=>b.onclick=async()=>{
     const parts=b.dataset.hire.split('|'); const rid=parts[0], c=parts[1]; const R=HIRE_ROLES.find(x=>x.id===rid);
