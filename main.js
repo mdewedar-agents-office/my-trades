@@ -604,6 +604,7 @@ const STK_TABS=[['dash','اللوحة'],['open','المراكز المفتوحة
 const fx=(v,d=2)=>v==null||v===''?'-':(typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:d}):v);
 const pc=v=>v==null||v===''?'-':(v*100).toFixed(1)+'%';
 const MASK='<span class="rl">مخفي للخصوصية</span>';
+const intra=()=>{ try{ const i=(typeof DATA!=="undefined"&&DATA.stocks&&DATA.stocks.intraday)||null; if(!i||!i.ts) return null; const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'}); if(i.date!==today) return null; return {t:i.ts.slice(11,16)}; }catch(e){ return null; } };
 const priceNote=()=>{ const d=(ANALYSIS&&ANALYSIS.report_date)||(typeof DATA!=="undefined"&&DATA.stocks&&DATA.stocks.prices_date)||''; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m?'إغلاق '+m[3]+'/'+m[2]+' · 2:30 م':''; };
 const chipPct=v=>v==null?'':`<div style="display:flex;justify-content:flex-end;margin:-1px 0 3px"><span dir="ltr" style="background:${v>0?'rgba(60,180,120,.16)':v<0?'rgba(200,80,80,.16)':'#1b3466'};color:${v>0?'#8ff0c2':v<0?'#ffb0a8':'#9fb0cf'};border-radius:99px;padding:1px 10px;font-size:11px;font-weight:700">${pc(v)}</span></div>`;
 const kv=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:13px"><span class="rl">${k}</span><b style="direction:ltr">${v}</b></div>`;
@@ -629,7 +630,7 @@ function stkOpen(st){
   let h='<h3>المراكز المفتوحة ('+st.open.length+')</h3>';
   for(const p of st.open){ const bad=/STOP HIT/.test(p.flag||'');
     h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${p.stock}</div><div class="rl">${p.type} · ${p.sector||''} · دخول ${p.entry_date} · ${p.days_open} يوم</div></div><span class="sb ${bad?'s-written':'s-published'}">${p.flag||'تمام'}</span></div>`
-    +kv('الدخول',fx(p.entry,3))+kv('الوقف',fx(p.stop,3))+kv('الهدف',fx(p.target,3))+kv('السعر الحالي',fx(p.current,3))+kv('R الآن',fx(p.r_now))+kv('وقف مقترح',fx(p.suggested_stop,3))+kv('% من رأس المال',pc(p.pct_equity))+kv('تنبيهات',p.alerts||'-');
+    +kv('الدخول',fx(p.entry,3))+kv('الوقف',fx(p.stop,3))+kv('الهدف',fx(p.target,3))+kv('السعر الحالي',fx(p.current,3)+(intra()?' <span class="rl" style="font-size:10px;font-weight:400">'+intra().t+' · متأخر ~١٥ د</span>':''))+kv('R الآن',fx(p.r_now))+kv('وقف مقترح',fx(p.suggested_stop,3))+kv('% من رأس المال',pc(p.pct_equity))+kv('تنبيهات',p.alerts||'-');
     if(STK_UNLOCK) h+=kv('التكلفة (ج)',fx(p.cost))+kv('ربح الهدف (ج)',fx(p.target_profit))+kv('المخاطرة (ج)',fx(p.risk_egp))+kv('ربح/خسارة الآن (ج)',fx(p.unreal_pl))+chipPct(p.unreal_pct); else h+=kv('التكلفة / الربح والخسارة',MASK)+chipPct(p.unreal_pct);
     { const an=(ANALYSIS&&ANALYSIS.stocks||[]).find(s=>s.ticker===p.stock); if(an) h+=posAnalysis(an); }
     h+=`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px;margin-top:6px" data-close="${p.stock}">أقفل الصفقة</button>`;
@@ -684,7 +685,7 @@ function renderStocks(){
   const pend=myStockActs();
   let h='<div class="stkrow">'+STK_TABS.map(t=>`<button data-stk="${t[0]}" class="${t[0]===STK_TAB?'go':''}" style="flex:none;border:1px solid var(--navy3);background:${t[0]===STK_TAB?'':'var(--navy2)'};color:${t[0]===STK_TAB?'':'var(--mut)'};border-radius:99px;padding:7px 13px;font-size:12.5px;font-family:inherit;white-space:nowrap">${t[1]}</button>`).join('')+'</div>';
   if(DATA.priv||STK_UNLOCK) h+='<div style="margin-bottom:10px">'+(STK_UNLOCK?'<button id="stkl" class="go" style="border:0;padding:6px 16px;font-size:12.5px;background:#e5534b">اقفل الأرقام</button> <span class="rl">الأرقام الكاملة ظاهرة على جهازك بس</span>':'<button id="stku" class="go" style="border:0;padding:6px 16px;font-size:12.5px">افتح الأرقام الكاملة</button> <span class="rl">محتاجة كلمة السر</span>')+'</div><div id="stkpw"></div>';
-  if(st.prices_date) h+='<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار إقفال '+escH(st.prices_date)+' · بتتحدث تلقائيًا بعد التقرير اليومي</div>';
+  if(st.prices_date){ const ia=intra(); h+=ia?'<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار لحظية · آخر تحديث '+ia.t+' · متأخرة ~١٥ دقيقة عن السوق · بتتحدث كل ١٥ دقيقة أثناء الجلسة</div>':'<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار إقفال '+escH(st.prices_date)+' · بتتحدث تلقائيًا بعد التقرير اليومي</div>'; }
   if(STK_TAB==='dash') h+=stkDash(st); else if(STK_TAB==='open') h+=stkOpen(st); else if(STK_TAB==='hist') h+=stkHist(st); else if(STK_TAB==='watch') h+=stkWatch(st); else if(STK_TAB==='sizer') h+=stkSizer(st); else if(STK_TAB==='set') h+=stkSet(st);
   else {
   h+='<h3>محفظة الأسهم</h3>';
