@@ -724,7 +724,7 @@ function renderStocks(){
         const full=await stkDecrypt(priv,inp.value);
         if(!full||!Array.isArray(full.open)||!full.open.length||full.open.some(p=>p.cost==null||p.target_profit==null||p.risk_egp==null||p.unreal_pl==null)){ m.textContent='البيانات القديمة عندك مش كاملة — اقفل الصفحة وافتحها تاني، وبعدين افتح الأرقام'; inp.value=''; return; }
         DATA.priv=priv; DATA.stocksMasked=DATA.stocks; DATA.stocks=full;
-        { const m=DATA.stocksMasked; if(m){ const mp={}; (m.open||[]).forEach(x=>mp[x.stock]=x.current); (DATA.stocks.open||[]).forEach(x=>{ if(mp[x.stock]!=null) x.current=mp[x.stock]; }); const mw={}; (m.watchlist||[]).forEach(x=>mw[x.stock]=x); (DATA.stocks.watchlist||[]).forEach(x=>{ const w=mw[x.stock]; if(w&&w.current!=null){ x.current=w.current; x.change_pct=w.change_pct; } }); if(m.intraday) DATA.stocks.intraday=m.intraday; } }
+        { const m=DATA.stocksMasked; if(m){ const mp={}; (m.open||[]).forEach(x=>mp[x.stock]=x.current); (DATA.stocks.open||[]).forEach(x=>{ if(mp[x.stock]!=null) x.current=mp[x.stock]; }); const mw={}; (m.watchlist||[]).forEach(x=>mw[x.stock]=x); (DATA.stocks.watchlist||[]).forEach(x=>{ const w=mw[x.stock]; if(w&&w.current!=null){ x.current=w.current; x.change_pct=w.change_pct; } }); if(m.intraday) DATA.stocks.intraday=m.intraday; if(m.closes_60d) DATA.stocks.closes_60d=m.closes_60d; } }
         STK_UNLOCK=true; inp.value=''; renderStocks();
       }
       catch(e){ m.textContent='كلمة السر غلط. جرّب تاني'; inp.value=''; } };
