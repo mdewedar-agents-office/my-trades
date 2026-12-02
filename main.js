@@ -615,7 +615,7 @@ function stkDash(st){
   if(STK_UNLOCK){ const pct=d.open_pl_pct, pl=d.open_pl;
     h+='<div style="padding:2px 2px 10px"><div class="rl">الرصيد الحالي</div><div class="bignum" dir="ltr" style="text-align:right">'+fx(d.equity,0)+' ج</div>'+(pl!=null?'<div style="font-size:13px;margin-top:2px"><span dir="ltr" class="'+(pl>=0?'up':'down')+'">'+(pl>=0?'+':'')+fx(pl,0)+' ج'+(pct!=null?' ('+(pct>=0?'+':'')+(pct*100).toFixed(1)+'%)':'')+'</span> <span class="rl">المراكز المفتوحة</span></div>':'')+'</div>'; }
   h+='<h3>ملخص الأداء</h3><div class="card">'+kv('صفقات مقفولة',d.closed)+kv('نسبة الربح',pc(d.win_rate))+kv('العائد على رأس المال',pc(d.return_pct))+kv('صفقات مفتوحة',d.open_trades)+kv('محتاجة متابعة',d.attention);
-  if(STK_UNLOCK) h+=kv('صافي الربح (ج)',fx(d.net_pl))+kv('رأس المال (ج)',fx(d.capital,0))+kv('الرصيد الحالي (ج)',fx(d.equity))+kv('متوسط الربح (ج)',fx(d.avg_win))+kv('متوسط الخسارة (ج)',fx(d.avg_loss))+kv('أفضل صفقة (ج)',fx(d.best))+kv('أسوأ صفقة (ج)',fx(d.worst))+kv('أكبر هبوط (ج)',fx(d.max_dd))+kv('الرسوم الكلية (ج)',fx(d.fees))+kv('المستثمر حاليًا (ج)',fx(d.invested))+kv('ربح/خسارة المفتوح (ج)',fx(d.open_pl))+chipPct(d.open_pl_pct);
+  if(STK_UNLOCK) h+=kv('صافي الربح (ج)',fx(d.net_pl))+kv('رأس المال (ج)',fx(d.capital,0))+kv('الرصيد الحالي (ج)',fx(d.equity))+kv('الرصيد المتاح دلوقتي (ج)',fx(d.equity-d.invested,0))+kv('الرسوم الكلية (ج)',fx(d.fees))+kv('المستثمر حاليًا (ج)',fx(d.invested))+kv('ربح/خسارة المفتوح (ج)',fx(d.open_pl))+chipPct(d.open_pl_pct);
   else h+=kv('صافي الربح / الرصيد / الرسوم',MASK);
   h+='</div>';
   const hist=(st.history||[]).filter(x=>x.cum_pl!=null);
@@ -711,7 +711,9 @@ function renderStocks(){
         try{ const rp=await fetch('https://my-trades.pages.dev/private.json?'+Date.now()); if(rp.ok) priv=await rp.json(); }catch(e){}
         const full=await stkDecrypt(priv,inp.value);
         if(!full||!Array.isArray(full.open)||!full.open.length||full.open.some(p=>p.cost==null||p.target_profit==null||p.risk_egp==null||p.unreal_pl==null)){ m.textContent='البيانات القديمة عندك مش كاملة — اقفل الصفحة وافتحها تاني، وبعدين افتح الأرقام'; inp.value=''; return; }
-        DATA.priv=priv; DATA.stocksMasked=DATA.stocks; DATA.stocks=full; STK_UNLOCK=true; inp.value=''; renderStocks();
+        DATA.priv=priv; DATA.stocksMasked=DATA.stocks; DATA.stocks=full;
+        { const m=DATA.stocksMasked; if(m){ const mp={}; (m.open||[]).forEach(x=>mp[x.stock]=x.current); (DATA.stocks.open||[]).forEach(x=>{ if(mp[x.stock]!=null) x.current=mp[x.stock]; }); const mw={}; (m.watchlist||[]).forEach(x=>mw[x.stock]=x); (DATA.stocks.watchlist||[]).forEach(x=>{ const w=mw[x.stock]; if(w&&w.current!=null){ x.current=w.current; x.change_pct=w.change_pct; } }); if(m.intraday) DATA.stocks.intraday=m.intraday; } }
+        STK_UNLOCK=true; inp.value=''; renderStocks();
       }
       catch(e){ m.textContent='كلمة السر غلط. جرّب تاني'; inp.value=''; } };
     el.querySelector('#stkgo').onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();}; };
