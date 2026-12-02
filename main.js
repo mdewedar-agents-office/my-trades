@@ -443,7 +443,7 @@ function stockCard(x){
   const stats=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div>${spark60(x.ticker)}</div>`
     +`</div>`;
   const grid=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px">`
     +indCell('RSI (14)', ind.RSI14??'-', rsiT, rsiC)
@@ -476,6 +476,15 @@ function trend7(t){
 function spark7(t){
   const arr=((DATA&&DATA.stocks&&DATA.stocks.closes_7d)||{})[t]||[];
   if(arr.length<2) return '';
+  const vs=arr.map(p=>p[1]);
+  const mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1;
+  const pts=vs.map((v,i)=>((i/(vs.length-1))*88).toFixed(1)+','+(20-((v-mn)/rg)*18).toFixed(1)).join(' ');
+  const up=vs[vs.length-1]>=vs[0];
+  return `<svg width="90" height="22" viewBox="0 0 90 22" style="display:block;margin:4px auto 0"><polyline points="${pts}" fill="none" stroke="${up?'#8ff0c2':'#ffb0a8'}" stroke-width="1.6"/></svg>`;
+}
+function spark60(t){
+  const arr=((DATA&&DATA.stocks&&DATA.stocks.closes_60d)||{})[t]||[];
+  if(arr.length<20) return '';
   const vs=arr.map(p=>p[1]);
   const mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1;
   const pts=vs.map((v,i)=>((i/(vs.length-1))*88).toFixed(1)+','+(20-((v-mn)/rg)*18).toFixed(1)).join(' ');
@@ -531,7 +540,7 @@ function posAnalysis(x){
     +`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div>${spark60(x.ticker)}</div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٧ أيام</div><div style="font-weight:700;font-size:13px;color:${t7.col};margin-top:2px">${t7.lbl}</div><div dir="ltr" style="color:#9fb0cf;font-size:9px;margin-top:2px">${t7.sub}</div>${spark7(x.ticker)}</div>`
     +`</div>`
     +`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px">`
@@ -558,7 +567,7 @@ function recCard(x){
     +`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div>${spark60(x.ticker)}</div>`
     +`</div></div>`;
 }
 function anlSec(t,n){ return `<div style="display:flex;align-items:center;gap:8px;margin:14px 2px 8px"><span style="color:#f0cf7a;font-weight:700;font-size:14px">${t}</span><span style="background:#1b3466;color:#9fb0cf;border-radius:99px;padding:1px 9px;font-size:11px">${n}</span><span style="flex:1;height:1px;background:#1b3466"></span></div>`; }
@@ -604,6 +613,9 @@ const STK_TABS=[['dash','اللوحة'],['open','المراكز المفتوحة
 const fx=(v,d=2)=>v==null||v===''?'-':(typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:d}):v);
 const pc=v=>v==null||v===''?'-':(v*100).toFixed(1)+'%';
 const MASK='<span class="rl">مخفي للخصوصية</span>';
+const ALERT_AR={'AT/BELOW STOP':'السعر عند/تحت الوقف','RISK>LIMIT':'المخاطرة أعلى من الحد','TIME STOP':'وقف زمني: صفقة أسبوعية مفتوحة أكتر من ١٤ يوم','CHECK TARGET':'راجع الهدف','LOW R:R':'العائد مقابل المخاطرة أقل من الحد'};
+const FLAG_AR={'OVERSIZED':'حجم أكبر من المسموح','TARGET HIT':'ضرب الهدف','NEAR TARGET':'قريب من الهدف','STOP HIT':'ضرب الوقف','NEAR STOP':'قريب من الوقف'};
+const arTok=(s,map)=>{ if(!s) return ''; const out=[]; let rest=' '+s+' '; for(const k of Object.keys(map).sort((a,b)=>b.length-a.length)){ if(rest.includes(' '+k+' ')){ out.push(map[k]); rest=rest.split(' '+k+' ').join('  '); } } return out.join(' · ')||s; };
 const intra=()=>{ try{ const i=(typeof DATA!=="undefined"&&DATA.stocks&&DATA.stocks.intraday)||null; if(!i||!i.ts) return null; const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'}); if(i.date!==today) return null; return {t:i.ts.slice(11,16)}; }catch(e){ return null; } };
 const priceNote=()=>{ const d=(ANALYSIS&&ANALYSIS.report_date)||(typeof DATA!=="undefined"&&DATA.stocks&&DATA.stocks.prices_date)||''; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m?'إغلاق '+m[3]+'/'+m[2]+' · 2:30 م':''; };
 const chipPct=v=>v==null?'':`<div style="display:flex;justify-content:flex-end;margin:-1px 0 3px"><span dir="ltr" style="background:${v>0?'rgba(60,180,120,.16)':v<0?'rgba(200,80,80,.16)':'#1b3466'};color:${v>0?'#8ff0c2':v<0?'#ffb0a8':'#9fb0cf'};border-radius:99px;padding:1px 10px;font-size:11px;font-weight:700">${pc(v)}</span></div>`;
@@ -629,8 +641,8 @@ function stkDash(st){
 function stkOpen(st){
   let h='<h3>المراكز المفتوحة ('+st.open.length+')</h3>';
   for(const p of st.open){ const bad=/STOP HIT/.test(p.flag||'');
-    h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${p.stock}</div><div class="rl">${p.type} · ${p.sector||''} · دخول ${p.entry_date} · ${p.days_open} يوم</div></div><span class="sb ${bad?'s-written':'s-published'}">${p.flag||'تمام'}</span></div>`
-    +kv('الدخول',fx(p.entry,3))+kv('الوقف',fx(p.stop,3))+kv('الهدف',fx(p.target,3))+kv('السعر الحالي',fx(p.current,3)+(intra()?' <span class="rl" style="font-size:10px;font-weight:400">'+intra().t+' · متأخر ~١٥ د</span>':''))+kv('R الآن',fx(p.r_now))+kv('وقف مقترح',fx(p.suggested_stop,3))+kv('% من رأس المال',pc(p.pct_equity))+kv('تنبيهات',p.alerts||'-');
+    h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${p.stock}</div><div class="rl">${p.type} · ${p.sector||''} · دخول ${p.entry_date} · ${p.days_open} يوم</div></div><span class="sb ${bad?'s-written':'s-published'}">${arTok(p.flag,FLAG_AR)||'تمام'}</span></div>`
+    +kv('الدخول',fx(p.entry,3))+kv('الوقف',fx(p.stop,3))+kv('الهدف',fx(p.target,3))+kv('السعر الحالي',fx(p.current,3)+(intra()?' <span class="rl" style="font-size:10px;font-weight:400">'+intra().t+' · متأخر ~١٥ د</span>':''))+kv('R الآن',fx(p.r_now))+kv('وقف مقترح',fx(p.suggested_stop,3))+kv('% من رأس المال',pc(p.pct_equity))+kv('تنبيهات',arTok(p.alerts,ALERT_AR)||'-');
     if(STK_UNLOCK) h+=kv('التكلفة (ج)',fx(p.cost))+kv('ربح الهدف (ج)',fx(p.target_profit))+kv('المخاطرة (ج)',fx(p.risk_egp))+kv('ربح/خسارة الآن (ج)',fx(p.unreal_pl))+chipPct(p.unreal_pct); else h+=kv('التكلفة / الربح والخسارة',MASK)+chipPct(p.unreal_pct);
     { const an=(ANALYSIS&&ANALYSIS.stocks||[]).find(s=>s.ticker===p.stock); if(an) h+=posAnalysis(an); }
     h+=`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px;margin-top:6px" data-close="${p.stock}">أقفل الصفقة</button>`;
