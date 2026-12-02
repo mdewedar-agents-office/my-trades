@@ -472,12 +472,32 @@ function trend7(t){
   r.sub=(pct>0?'+':'')+pct.toFixed(1)+'% · '+arr.length+' أيام';
   return r;
 }
+function takeaway(x){
+  const ind=x.indicators||{}; const rsi=ind.RSI14; const macdBull=!!(ind.MACD&&ind.MACD.dir==='bullish');
+  const k=ind.Stoch&&ind.Stoch.K; const close=x.close;
+  const sup=(x.support||[]).slice().sort((a,b)=>b-a);
+  const res=(x.resistance||[]).slice().sort((a,b)=>a-b);
+  const nearSup=close!=null&&sup.length&&close<=sup[0]*1.03;
+  const nearRes=close!=null&&res.length&&close>=res[0]*0.97;
+  if(rsi!=null&&rsi<=30) return ['تشبع بيعي'+(nearSup?' قرب دعم':'')+'، ممكن ارتداد','#8ff0c2'];
+  if(rsi!=null&&rsi>=70) return ['تشبع شرائي'+(nearRes?' قرب مقاومة':'')+'، حذر من جني أرباح','#ffb0a8'];
+  if(nearSup) return [macdBull?'زخم إيجابي قرب دعم قوي':'زخم ضعيف قرب دعم قوي', macdBull?'#8ff0c2':'#f0cf7a'];
+  if(nearRes) return [macdBull?'زخم إيجابي بيختبر مقاومة':'زخم ضعيف تحت مقاومة', macdBull?'#8ff0c2':'#ffb0a8'];
+  if(k!=null&&k<=20) return ['تشبع بيعي، ممكن ارتداد','#8ff0c2'];
+  if(k!=null&&k>=80) return ['تشبع شرائي، حذر من جني أرباح','#ffb0a8'];
+  if(macdBull) return ['زخم إيجابي، الاتجاه معاك','#8ff0c2'];
+  const sc=x.score||0;
+  if(sc>=5) return ['القراءة إيجابية إجمالًا','#8ff0c2'];
+  if(sc>=3.5) return ['محايد، متابعة فقط','#f0cf7a'];
+  return ['زخم ضعيف، الأفضل الحذر','#ffb0a8'];
+}
 function posAnalysis(x){
   const ind=x.indicators||{};
   const macdDir=ind.MACD?(ind.MACD.dir==='bullish'?['شرائي','#8ff0c2']:['هابط','#ffb0a8']):['','#9fb0cf'];
   const [rsiT,rsiC]=rsiStat(ind.RSI14);
   const trend=x.trend_60d==='up'?['صاعد','#8ff0c2']:x.trend_60d==='down'?['هابط','#ffb0a8']:['عرضي','#f0cf7a'];
   const t7=trend7(x.ticker);
+  const tw=takeaway(x);
   const scoreCol=(x.score||0)>=5?'#8ff0c2':(x.score||0)>=3.5?'#f0cf7a':'#ffb0a8';
   return `<div style="margin-top:10px;border-top:1px solid #1b3466;padding-top:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="color:#f0cf7a;font-weight:700;font-size:12.5px">التحليل الفني</span><span class="sb" style="${stanceStyle(x.stance)}">${escH((x.stance||'').replace(/\s*\(.*?\)\s*/g,''))}</span></div>`
     +`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">`
@@ -490,7 +510,7 @@ function posAnalysis(x){
     +indCell('RSI (14)', ind.RSI14??'-', rsiT, rsiC)
     +indCell('MACD', ind.MACD?ind.MACD.value:'-', macdDir[0], macdDir[1])
     +indCell('Stochastic %K/%D', ind.Stoch?(ind.Stoch.K+' / '+ind.Stoch.D):'-', ind.Stoch&&ind.Stoch.K>=80?'تشبع شرائي':'', ind.Stoch&&ind.Stoch.K>=80?'#ffb0a8':'#9fb0cf')
-    +indCell('ADX', ind.ADX?ind.ADX.adx:'-', ind.ADX?(ind.ADX.adx>=25?'ترند قوي':'ترند ضعيف'):'', ind.ADX&&ind.ADX.adx>=25?'#8ff0c2':'#9fb0cf')
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 8px"><div style="color:#9fb0cf;font-size:10.5px">الخلاصة</div><div style="font-weight:700;font-size:12px;margin-top:3px;line-height:1.5;color:${tw[1]}">${tw[0]}</div></div>`
     +`</div>`
     +`<div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">`
     +`<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span style="color:#9fb0cf;font-size:11px;min-width:46px">الدعم</span>${(x.support||[]).slice().sort((a,b)=>b-a).map(v=>chip(v,'sup')).join('')||'<span class="rl">-</span>'}</div>`
