@@ -1,0 +1,6 @@
+/office.json
+  Cache-Control: no-cache
+/private.json
+  Cache-Control: no-cache
+/analysis.json
+  Cache-Control: no-cache

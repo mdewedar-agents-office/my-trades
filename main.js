@@ -36,9 +36,9 @@ async function loadData(){
   const keepStocks = (typeof STK_UNLOCK!=='undefined' && STK_UNLOCK && DATA && DATA.stocks) ? DATA.stocks : null;
   try{ const r = await fetch('office.json?'+Date.now()); DATA = norm(await r.json()); }
   catch(e){ DATA = DATA || {meta:{status:'مفيش بيانات',sample:true},events:[],board:[]}; }
-  try{ const rs = await fetch('https://mdewedar-agents-office.github.io/stocks.json?'+Date.now()); if(rs.ok){ const sj = await rs.json(); DATA.stocks = sj; if(keepStocks) DATA.stocksMasked = sj; } }catch(e){}
+  try{ const rs = await fetch('https://borsa-bebasata.pages.dev/stocks.json?'+Date.now()); if(rs.ok){ const sj = await rs.json(); DATA.stocks = sj; if(keepStocks) DATA.stocksMasked = sj; } }catch(e){}
   if(keepStocks) DATA.stocks = keepStocks;
-  try{ const rp = await fetch('https://mdewedar-agents-office.github.io/my-trades/private.json?'+Date.now()); if(rp.ok){ DATA.priv = await rp.json(); } }catch(e){}
+  try{ const rp = await fetch('https://my-trades.pages.dev/private.json?'+Date.now()); if(rp.ok){ DATA.priv = await rp.json(); } }catch(e){}
   try{ const ra = await fetch('analysis.json?'+Date.now()); if(ra.ok) ANALYSIS = await ra.json(); }catch(e){}
 }
 function ageBadge(){ const u=DATA.meta&&DATA.meta.updated; if(!u) return ''; const mins=Math.round((Date.now()-new Date(u))/60000); let s; if(mins<2) s='الآن'; else if(mins<60) s='من '+mins+' د'; else if(mins<1440) s='من '+Math.round(mins/60)+' س'; else s='من '+Math.round(mins/1440)+' يوم'; return '<span class="badge '+(mins>180?'old':'live')+'">بيانات حقيقية · آخر تحديث '+s+'</span>'; }
@@ -645,7 +645,7 @@ function renderStocks(){
     const go=async()=>{ const m=el.querySelector('#stkm'); m.textContent='بيفك التشفير...';
       try{
         let priv=DATA.priv;
-        try{ const rp=await fetch('https://mdewedar-agents-office.github.io/my-trades/private.json?'+Date.now()); if(rp.ok) priv=await rp.json(); }catch(e){}
+        try{ const rp=await fetch('https://my-trades.pages.dev/private.json?'+Date.now()); if(rp.ok) priv=await rp.json(); }catch(e){}
         const full=await stkDecrypt(priv,inp.value);
         if(!full||!Array.isArray(full.open)||!full.open.length||full.open.some(p=>p.cost==null||p.target_profit==null||p.risk_egp==null||p.unreal_pl==null)){ m.textContent='البيانات القديمة عندك مش كاملة — اقفل الصفحة وافتحها تاني، وبعدين افتح الأرقام'; inp.value=''; return; }
         DATA.priv=priv; DATA.stocksMasked=DATA.stocks; DATA.stocks=full; STK_UNLOCK=true; inp.value=''; renderStocks();

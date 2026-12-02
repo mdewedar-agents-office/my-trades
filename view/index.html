@@ -20,8 +20,10 @@ canvas,main img{width:100%;max-width:820px;height:auto;border-radius:6px;box-sha
 <main id="m"><div id="st">بيحمّل التقرير...</div></main>
 <script type="module">
 const q=new URLSearchParams(location.search);
-const file=q.get('file'), title=q.get('t')||'التقرير';
-const base=q.get('base'), pages=parseInt(q.get('pages')||'0',10);
+const APP=new URL('../',location.href);
+const fix=u=>{ if(u&&u.startsWith('/my-trades/')) u=u.slice(11); return u?new URL(u,APP).href:u; };
+const file=fix(q.get('file')), title=q.get('t')||'التقرير';
+const base=fix(q.get('base')), pages=parseInt(q.get('pages')||'0',10);
 document.getElementById('t').textContent=title;
 document.getElementById('dl').href=file;
 const m=document.getElementById('m');
@@ -38,9 +40,9 @@ async function imgMode(){
   }
 }
 async function pdfMode(){
-  const pdfjsLib=await import('/my-trades/pdfjs/pdf.min.mjs');
-  pdfjsLib.GlobalWorkerOptions.workerSrc='/my-trades/pdfjs/pdf.worker.min.mjs';
-  const pdf=await pdfjsLib.getDocument({url:file,cMapUrl:'/my-trades/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'/my-trades/pdfjs/standard_fonts/'}).promise;
+  const pdfjsLib=await import(new URL('pdfjs/pdf.min.mjs',APP).href);
+  pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',APP).href;
+  const pdf=await pdfjsLib.getDocument({url:file,cMapUrl:new URL('pdfjs/cmaps/',APP).href,cMapPacked:true,standardFontDataUrl:new URL('pdfjs/standard_fonts/',APP).href}).promise;
   document.getElementById('st').remove();
   for(let n=1;n<=pdf.numPages;n++){
     const page=await pdf.getPage(n);
