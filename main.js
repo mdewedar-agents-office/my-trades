@@ -440,7 +440,7 @@ function stockCard(x){
   const trend=x.trend_60d==='up'?['صاعد','#8ff0c2']:x.trend_60d==='down'?['هابط','#ffb0a8']:['عرضي','#f0cf7a'];
   const scoreCol=(x.score||0)>=5?'#8ff0c2':(x.score||0)>=3.5?'#f0cf7a':'#ffb0a8';
   const stats=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
     +`</div>`;
@@ -470,7 +470,7 @@ function posAnalysis(x){
   const scoreCol=(x.score||0)>=5?'#8ff0c2':(x.score||0)>=3.5?'#f0cf7a':'#ffb0a8';
   return `<div style="margin-top:10px;border-top:1px solid #1b3466;padding-top:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="color:#f0cf7a;font-weight:700;font-size:12.5px">التحليل الفني</span><span class="sb" style="${stanceStyle(x.stance)}">${escH((x.stance||'').replace(/\s*\(.*?\)\s*/g,''))}</span></div>`
     +`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
     +`</div>`
@@ -496,7 +496,7 @@ function recCard(x){
     +`<div style="flex:1;min-width:110px"><b dir="ltr" style="font-size:15px">${escH(x.ticker)}</b> <span class="rl" style="font-size:12px">${escH(x.name_ar||'')}</span></div>`
     +`</div>`
     +`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
     +`</div></div>`;
@@ -520,7 +520,7 @@ function renderRecs(){
       const ch=parseFloat(r.change_pct||'0');
       const chCol=ch>0?'#8ff0c2':ch<0?'#ffb0a8':'#9fb0cf';
       const chTxt=(ch>0?'+':'')+(r.change_pct||'0')+'%';
-      h+=`<tr style="${bg}"><td dir="ltr" style="padding:6px;font-weight:700">${escH(r.ticker)}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.first_pick_date||'-')}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.first_pick_price||'-')}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.last_price||'-')}</td><td dir="ltr" style="padding:6px;text-align:right;color:${chCol};font-weight:700">${chTxt}</td><td dir="ltr" style="padding:6px;text-align:right">${(r.status||'')==='انتهى'?escH((r['سعر الخروج']||'-')+' · '+(r['تاريخ الخروج']||'')):'-'}</td><td style="padding:6px">${(r.status||'')==='انتهى'?'<span class="sb" style="background:#3a2430;color:#ffb0a8">انتهى</span>':'<span class="sb" style="'+stanceStyle(r.current_stance||r.status||'')+'">'+escH(r.current_stance||r.status||'')+'</span>'}</td></tr>`;
+      h+=`<tr style="${bg}"><td dir="ltr" style="padding:6px;font-weight:700">${escH(r.ticker)}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.first_pick_date||'-')}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.first_pick_price||'-')}</td><td dir="ltr" style="padding:6px;text-align:right">${escH(r.last_price||'-')}<div style="font-size:9px;color:#9fb0cf">${priceNote()}</div></td><td dir="ltr" style="padding:6px;text-align:right;color:${chCol};font-weight:700">${chTxt}</td><td dir="ltr" style="padding:6px;text-align:right">${(r.status||'')==='انتهى'?escH((r['سعر الخروج']||'-')+' · '+(r['تاريخ الخروج']||'')):'-'}</td><td style="padding:6px">${(r.status||'')==='انتهى'?'<span class="sb" style="background:#3a2430;color:#ffb0a8">انتهى</span>':'<span class="sb" style="'+stanceStyle(r.current_stance||r.status||'')+'">'+escH(r.current_stance||r.status||'')+'</span>'}</td></tr>`;
     }
     h+='</table></div>';
   }
@@ -544,6 +544,8 @@ const STK_TABS=[['dash','اللوحة'],['open','المراكز المفتوحة
 const fx=(v,d=2)=>v==null||v===''?'-':(typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:d}):v);
 const pc=v=>v==null||v===''?'-':(v*100).toFixed(1)+'%';
 const MASK='<span class="rl">مخفي للخصوصية</span>';
+const priceNote=()=>{ const d=(ANALYSIS&&ANALYSIS.report_date)||(typeof DATA!=="undefined"&&DATA.stocks&&DATA.stocks.prices_date)||''; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m?'إغلاق '+m[3]+'/'+m[2]+' · 2:30 م':''; };
+const chipPct=v=>v==null?'':`<div style="display:flex;justify-content:flex-end;margin:-1px 0 3px"><span dir="ltr" style="background:${v>0?'rgba(60,180,120,.16)':v<0?'rgba(200,80,80,.16)':'#1b3466'};color:${v>0?'#8ff0c2':v<0?'#ffb0a8':'#9fb0cf'};border-radius:99px;padding:1px 10px;font-size:11px;font-weight:700">${pc(v)}</span></div>`;
 const kv=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:13px"><span class="rl">${k}</span><b style="direction:ltr">${v}</b></div>`;
 const tbl=(rows,cols)=>'<div style="overflow-x:auto;direction:ltr"><table style="width:100%;border-collapse:collapse;font-size:12px;direction:ltr;text-align:left"><tr>'+cols.map(c=>`<th style="color:var(--mut);padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td style="padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table></div>';
 function stkDash(st){
@@ -552,7 +554,7 @@ function stkDash(st){
   if(STK_UNLOCK){ const pct=d.open_pl_pct, pl=d.open_pl;
     h+='<div style="padding:2px 2px 10px"><div class="rl">الرصيد الحالي</div><div class="bignum" dir="ltr" style="text-align:right">'+fx(d.equity,0)+' ج</div>'+(pl!=null?'<div style="font-size:13px;margin-top:2px"><span dir="ltr" class="'+(pl>=0?'up':'down')+'">'+(pl>=0?'+':'')+fx(pl,0)+' ج'+(pct!=null?' ('+(pct>=0?'+':'')+(pct*100).toFixed(1)+'%)':'')+'</span> <span class="rl">المراكز المفتوحة</span></div>':'')+'</div>'; }
   h+='<h3>ملخص الأداء</h3><div class="card">'+kv('صفقات مقفولة',d.closed)+kv('نسبة الربح',pc(d.win_rate))+kv('العائد على رأس المال',pc(d.return_pct))+kv('صفقات مفتوحة',d.open_trades)+kv('محتاجة متابعة',d.attention);
-  if(STK_UNLOCK) h+=kv('صافي الربح (ج)',fx(d.net_pl))+kv('رأس المال (ج)',fx(d.capital,0))+kv('الرصيد الحالي (ج)',fx(d.equity))+kv('متوسط الربح (ج)',fx(d.avg_win))+kv('متوسط الخسارة (ج)',fx(d.avg_loss))+kv('أفضل صفقة (ج)',fx(d.best))+kv('أسوأ صفقة (ج)',fx(d.worst))+kv('أكبر هبوط (ج)',fx(d.max_dd))+kv('الرسوم الكلية (ج)',fx(d.fees))+kv('المستثمر حاليًا (ج)',fx(d.invested))+kv('ربح/خسارة المفتوح (ج)',fx(d.open_pl)+(d.open_pl_pct!=null?' ('+pc(d.open_pl_pct)+')':''));
+  if(STK_UNLOCK) h+=kv('صافي الربح (ج)',fx(d.net_pl))+kv('رأس المال (ج)',fx(d.capital,0))+kv('الرصيد الحالي (ج)',fx(d.equity))+kv('متوسط الربح (ج)',fx(d.avg_win))+kv('متوسط الخسارة (ج)',fx(d.avg_loss))+kv('أفضل صفقة (ج)',fx(d.best))+kv('أسوأ صفقة (ج)',fx(d.worst))+kv('أكبر هبوط (ج)',fx(d.max_dd))+kv('الرسوم الكلية (ج)',fx(d.fees))+kv('المستثمر حاليًا (ج)',fx(d.invested))+kv('ربح/خسارة المفتوح (ج)',fx(d.open_pl))+chipPct(d.open_pl_pct);
   else h+=kv('صافي الربح / الرصيد / الرسوم',MASK);
   h+='</div>';
   const hist=(st.history||[]).filter(x=>x.cum_pl!=null);
@@ -568,7 +570,7 @@ function stkOpen(st){
   for(const p of st.open){ const bad=/STOP HIT/.test(p.flag||'');
     h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${p.stock}</div><div class="rl">${p.type} · ${p.sector||''} · دخول ${p.entry_date} · ${p.days_open} يوم</div></div><span class="sb ${bad?'s-written':'s-published'}">${p.flag||'تمام'}</span></div>`
     +kv('الدخول',fx(p.entry,3))+kv('الوقف',fx(p.stop,3))+kv('الهدف',fx(p.target,3))+kv('السعر الحالي',fx(p.current,3))+kv('R الآن',fx(p.r_now))+kv('وقف مقترح',fx(p.suggested_stop,3))+kv('% من رأس المال',pc(p.pct_equity))+kv('تنبيهات',p.alerts||'-');
-    if(STK_UNLOCK) h+=kv('التكلفة (ج)',fx(p.cost))+kv('ربح الهدف (ج)',fx(p.target_profit))+kv('المخاطرة (ج)',fx(p.risk_egp))+kv('ربح/خسارة الآن (ج)',fx(p.unreal_pl)+(p.unreal_pct!=null?' ('+pc(p.unreal_pct)+')':'')); else h+=kv('التكلفة / الربح والخسارة',MASK);
+    if(STK_UNLOCK) h+=kv('التكلفة (ج)',fx(p.cost))+kv('ربح الهدف (ج)',fx(p.target_profit))+kv('المخاطرة (ج)',fx(p.risk_egp))+kv('ربح/خسارة الآن (ج)',fx(p.unreal_pl))+chipPct(p.unreal_pct); else h+=kv('التكلفة / الربح والخسارة',MASK);
     { const an=(ANALYSIS&&ANALYSIS.stocks||[]).find(s=>s.ticker===p.stock); if(an) h+=posAnalysis(an); }
     h+=`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px;margin-top:6px" data-close="${p.stock}">أقفل الصفقة</button>`;
     h+='</div>'; }
