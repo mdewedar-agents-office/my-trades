@@ -473,6 +473,33 @@ function trend7(t){
   r.sub=(pct>0?'+':'')+pct.toFixed(1)+'% · '+arr.length+' أيام';
   return r;
 }
+function spark7(t){
+  const arr=((DATA&&DATA.stocks&&DATA.stocks.closes_7d)||{})[t]||[];
+  if(arr.length<2) return '';
+  const vs=arr.map(p=>p[1]);
+  const mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1;
+  const pts=vs.map((v,i)=>((i/(vs.length-1))*88).toFixed(1)+','+(20-((v-mn)/rg)*18).toFixed(1)).join(' ');
+  const up=vs[vs.length-1]>=vs[0];
+  return `<svg width="90" height="22" viewBox="0 0 90 22" style="display:block;margin:4px auto 0"><polyline points="${pts}" fill="none" stroke="${up?'#8ff0c2':'#ffb0a8'}" stroke-width="1.6"/></svg>`;
+}
+function watchCells(w){
+  const t7w=trend7(w.stock);
+  const an=((typeof ANALYSIS!=='undefined'&&ANALYSIS&&ANALYSIS.stocks)||[]).find(s=>s.ticker===w.stock);
+  let tw;
+  if(an&&typeof takeaway==='function') tw=takeaway(an);
+  else{
+    const arr=((DATA&&DATA.stocks&&DATA.stocks.closes_7d)||{})[w.stock]||[];
+    if(arr.length>=2){
+      const f=arr[0][1], l=arr[arr.length-1][1], p=(l-f)/f*100;
+      const dir=p>1?'صاعد ':p<-1?'هابط ':'عرضي ';
+      tw=[dir+Math.abs(p).toFixed(1)+'% في آخر '+arr.length+' جلسات', p>1?'#8ff0c2':p<-1?'#ffb0a8':'#f0cf7a'];
+    } else tw=['لسه بتتجمّع','#9fb0cf'];
+  }
+  return `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">`
+   +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٧ أيام</div><div style="font-weight:700;font-size:13px;color:${t7w.col};margin-top:2px">${t7w.lbl}</div><div dir="ltr" style="color:#9fb0cf;font-size:9px;margin-top:2px">${t7w.sub}</div>${spark7(w.stock)}</div>`
+   +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 8px"><div style="color:#9fb0cf;font-size:10.5px">الخلاصة</div><div style="font-weight:700;font-size:12px;margin-top:3px;line-height:1.5;color:${tw[1]}">${tw[0]}</div></div>`
+   +`</div>`;
+}
 function takeaway(x){
   const ind=x.indicators||{}; const rsi=ind.RSI14; const macdBull=!!(ind.MACD&&ind.MACD.dir==='bullish');
   const k=ind.Stoch&&ind.Stoch.K; const close=x.close;
@@ -505,7 +532,7 @@ function posAnalysis(x){
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٧ أيام</div><div style="font-weight:700;font-size:13px;color:${t7.col};margin-top:2px">${t7.lbl}</div><div dir="ltr" style="color:#9fb0cf;font-size:9px;margin-top:2px">${t7.sub}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٧ أيام</div><div style="font-weight:700;font-size:13px;color:${t7.col};margin-top:2px">${t7.lbl}</div><div dir="ltr" style="color:#9fb0cf;font-size:9px;margin-top:2px">${t7.sub}</div>${spark7(x.ticker)}</div>`
     +`</div>`
     +`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px">`
     +indCell('RSI (14)', ind.RSI14??'-', rsiT, rsiC)
@@ -603,7 +630,7 @@ function stkOpen(st){
   for(const p of st.open){ const bad=/STOP HIT/.test(p.flag||'');
     h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${p.stock}</div><div class="rl">${p.type} · ${p.sector||''} · دخول ${p.entry_date} · ${p.days_open} يوم</div></div><span class="sb ${bad?'s-written':'s-published'}">${p.flag||'تمام'}</span></div>`
     +kv('الدخول',fx(p.entry,3))+kv('الوقف',fx(p.stop,3))+kv('الهدف',fx(p.target,3))+kv('السعر الحالي',fx(p.current,3))+kv('R الآن',fx(p.r_now))+kv('وقف مقترح',fx(p.suggested_stop,3))+kv('% من رأس المال',pc(p.pct_equity))+kv('تنبيهات',p.alerts||'-');
-    if(STK_UNLOCK) h+=kv('التكلفة (ج)',fx(p.cost))+kv('ربح الهدف (ج)',fx(p.target_profit))+kv('المخاطرة (ج)',fx(p.risk_egp))+kv('ربح/خسارة الآن (ج)',fx(p.unreal_pl))+chipPct(p.unreal_pct); else h+=kv('التكلفة / الربح والخسارة',MASK);
+    if(STK_UNLOCK) h+=kv('التكلفة (ج)',fx(p.cost))+kv('ربح الهدف (ج)',fx(p.target_profit))+kv('المخاطرة (ج)',fx(p.risk_egp))+kv('ربح/خسارة الآن (ج)',fx(p.unreal_pl))+chipPct(p.unreal_pct); else h+=kv('التكلفة / الربح والخسارة',MASK)+chipPct(p.unreal_pct);
     { const an=(ANALYSIS&&ANALYSIS.stocks||[]).find(s=>s.ticker===p.stock); if(an) h+=posAnalysis(an); }
     h+=`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px;margin-top:6px" data-close="${p.stock}">أقفل الصفقة</button>`;
     h+='</div>'; }
@@ -614,7 +641,7 @@ function stkHist(st){
   return '<h3>سجل الصفقات ('+rows.length+' مقفولة)</h3><div class="card">'+tbl(rows,[['#',x=>x.n],['السهم',x=>x.stock],['النوع',x=>x.type],['دخول',x=>x.entry_date],['خروج',x=>x.exit_date||'-'],['سعر الدخول',x=>fx(x.entry,3)],['سعر الخروج',x=>fx(x.exit_price,3)],['الوقف',x=>fx(x.stop,3)],['الهدف',x=>fx(x.target,3)],['الأيام',x=>x.days??'-'],['العائد',x=>pc(x.ret)],['R',x=>fx(x.r)],['السبب',x=>x.exit_reason||'-'],['السيتاب',x=>x.setup||'-'],['ملاحظات',x=>x.notes||''],...XC])+'<div class="rl" style="margin-top:8px">'+(STK_UNLOCK?'':'عدد الأسهم والأرباح والخسائر بالجنيه مخفية للخصوصية (الموقع عام).')+'</div></div>'; }
 function stkWatch(st){
   let h='<h3>قايمة المراقبة ('+st.watchlist.length+')</h3>';
-  for(const w of st.watchlist) h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${w.stock}</div><div class="rl">${w.sector||''}${w.date_added?' · أضيف '+w.date_added:''}</div></div><span class="sb s-published">${w.status||''}</span></div>`+kv('الأولوية',w.priority??'-')+kv('السعر الحالي',w.current?fx(w.current,3)+(w.change_pct!=null?' ('+(w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%)':''):'-')+kv('الدخول',fx(w.entry,3))+kv('تنبيه',fx(w.alert,3))+kv('الوقف',fx(w.stop,3))+kv('الهدف',fx(w.target,3))+kv('التوقع',fx(w.expectation,3))+kv('R:R',fx(w.rr))+(STK_UNLOCK?kv('أسهم',fx(w.shares,0))+kv('المبلغ (ج)',fx(w.amount))+kv('ربح الهدف (ج)',fx(w.target_profit))+kv('المخاطرة (ج)',fx(w.risk))+kv('ربح التوقع (ج)',fx(w.expectation_profit))+kv('% سيولة',pc(w.pct_cash)):'')+(w.notes?kv('ملاحظات',w.notes):'')+'</div>';
+  for(const w of st.watchlist) h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${w.stock}</div><div class="rl">${w.sector||''}${w.date_added?' · أضيف '+w.date_added:''}</div></div><span class="sb s-published">${w.status||''}</span></div>`+kv('الأولوية',w.priority??'-')+kv('السعر الحالي',w.current?fx(w.current,3)+(w.change_pct!=null?' ('+(w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%)':''):'-')+kv('الدخول',fx(w.entry,3))+kv('تنبيه',fx(w.alert,3))+kv('الوقف',fx(w.stop,3))+kv('الهدف',fx(w.target,3))+kv('التوقع',fx(w.expectation,3))+kv('R:R',fx(w.rr))+(STK_UNLOCK?kv('أسهم',fx(w.shares,0))+kv('المبلغ (ج)',fx(w.amount))+kv('ربح الهدف (ج)',fx(w.target_profit))+kv('المخاطرة (ج)',fx(w.risk))+kv('ربح التوقع (ج)',fx(w.expectation_profit))+kv('% سيولة',pc(w.pct_cash)):'')+(w.notes?kv('ملاحظات',w.notes):'')+watchCells(w)+'</div>';
   return h; }
 function stkSizer(st){
   const s=st.settings||{};
