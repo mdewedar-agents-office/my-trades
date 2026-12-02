@@ -462,17 +462,29 @@ function stockCard(x){
     +`<div style="flex:1;min-width:110px"><b dir="ltr" style="font-size:15px">${escH(x.ticker)}</b> <span class="rl" style="font-size:12px">${escH(x.name_ar||'')}</span></div>`
     +`</div>${stats}${grid}${sr}${lines}${tv}</div>`;
 }
+function trend7(t){
+  const arr=((DATA&&DATA.stocks&&DATA.stocks.closes_7d)||{})[t]||[];
+  if(arr.length<2) return {lbl:'لسه بتتجمّع',col:'#9fb0cf',sub:arr.length+'/2 يوم'};
+  const first=arr[0][1], last=arr[arr.length-1][1];
+  if(!first||!last) return {lbl:'-',col:'#9fb0cf',sub:''};
+  const pct=(last-first)/first*100;
+  const r=pct>1?{lbl:'صاعد',col:'#8ff0c2'}:pct<-1?{lbl:'هابط',col:'#ffb0a8'}:{lbl:'عرضي',col:'#f0cf7a'};
+  r.sub=(pct>0?'+':'')+pct.toFixed(1)+'% · '+arr.length+' أيام';
+  return r;
+}
 function posAnalysis(x){
   const ind=x.indicators||{};
   const macdDir=ind.MACD?(ind.MACD.dir==='bullish'?['شرائي','#8ff0c2']:['هابط','#ffb0a8']):['','#9fb0cf'];
   const [rsiT,rsiC]=rsiStat(ind.RSI14);
   const trend=x.trend_60d==='up'?['صاعد','#8ff0c2']:x.trend_60d==='down'?['هابط','#ffb0a8']:['عرضي','#f0cf7a'];
+  const t7=trend7(x.ticker);
   const scoreCol=(x.score||0)>=5?'#8ff0c2':(x.score||0)>=3.5?'#f0cf7a':'#ffb0a8';
   return `<div style="margin-top:10px;border-top:1px solid #1b3466;padding-top:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="color:#f0cf7a;font-weight:700;font-size:12.5px">التحليل الفني</span><span class="sb" style="${stanceStyle(x.stance)}">${escH((x.stance||'').replace(/\s*\(.*?\)\s*/g,''))}</span></div>`
-    +`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
+    +`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
     +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div></div>`
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٧ أيام</div><div style="font-weight:700;font-size:13px;color:${t7.col};margin-top:2px">${t7.lbl}</div><div dir="ltr" style="color:#9fb0cf;font-size:9px;margin-top:2px">${t7.sub}</div></div>`
     +`</div>`
     +`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px">`
     +indCell('RSI (14)', ind.RSI14??'-', rsiT, rsiC)
