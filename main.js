@@ -437,6 +437,7 @@ function stockCard(x){
   const ind=x.indicators||{};
   const macdDir=ind.MACD?(ind.MACD.dir==='bullish'?['شرائي','#8ff0c2']:['هابط','#ffb0a8']):['','#9fb0cf'];
   const [rsiT,rsiC]=rsiStat(ind.RSI14);
+  const tw=takeaway(x);
   const trend=x.trend_60d==='up'?['صاعد','#8ff0c2']:x.trend_60d==='down'?['هابط','#ffb0a8']:['عرضي','#f0cf7a'];
   const scoreCol=(x.score||0)>=5?'#8ff0c2':(x.score||0)>=3.5?'#f0cf7a':'#ffb0a8';
   const stats=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
@@ -448,7 +449,7 @@ function stockCard(x){
     +indCell('RSI (14)', ind.RSI14??'-', rsiT, rsiC)
     +indCell('MACD', ind.MACD?ind.MACD.value:'-', macdDir[0], macdDir[1])
     +indCell('Stochastic %K/%D', ind.Stoch?(ind.Stoch.K+' / '+ind.Stoch.D):'-', ind.Stoch&&ind.Stoch.K>=80?'تشبع شرائي':'', ind.Stoch&&ind.Stoch.K>=80?'#ffb0a8':'#9fb0cf')
-    +indCell('ADX', ind.ADX?ind.ADX.adx:'-', ind.ADX?(ind.ADX.adx>=25?'ترند قوي':'ترند ضعيف'):'', ind.ADX&&ind.ADX.adx>=25?'#8ff0c2':'#9fb0cf')
+    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 8px"><div style="color:#9fb0cf;font-size:10.5px">الخلاصة</div><div style="font-weight:700;font-size:12px;margin-top:3px;line-height:1.5;color:${tw[1]}">${tw[0]}</div></div>`
     +`</div>`;
   const sr=`<div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">`
     +`<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span style="color:#9fb0cf;font-size:11px;min-width:46px">الدعم</span>${(x.support||[]).slice().sort((a,b)=>b-a).map(v=>chip(v,'sup')).join('')||'<span class="rl">-</span>'}</div>`
