@@ -90,6 +90,13 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 #bell{background:var(--navy2);border:0;border-radius:99px;color:var(--mut);padding:8px 12px;font-size:14px;font-family:inherit;display:flex;align-items:center;gap:6px;line-height:1}
 #bell b{background:var(--gold);color:#0A0E17;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px}
 #offBack{position:absolute;top:8px;inset-inline-start:10px;z-index:6;background:rgba(20,26,38,.86);color:var(--gold2);border:1px solid #2a3550;border-radius:99px;padding:6px 12px;font-family:inherit;font-size:12.5px}
+.hrow{display:grid;grid-template-columns:24px 1fr 72px 72px 54px;gap:4px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--navy3);font-size:11.5px}
+.hrow.hhead{color:var(--mut);font-size:10.5px}
+.hrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .hs{font-weight:700;font-size:12px}
+.hrow:active{background:var(--navy3)}
+.hdet{display:none;padding:6px 4px 10px;border-bottom:1px solid var(--navy3)}
+.hdet.on{display:block}
 .segrow{display:flex;gap:6px;margin-bottom:10px}
 .segrow button{flex:1;background:var(--navy2);color:var(--mut);border:0;border-radius:99px;padding:8px 0;font-size:12.5px;font-family:inherit;white-space:nowrap}
 .segrow button.on{background:var(--gold);color:#0A0E17;font-weight:700}
@@ -146,6 +153,6 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز المكتب...</span></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="./main.js?v=20261206a"></script>
+<script type="module" src="./main.js?v=20261206b"></script>
 </body>
 </html>

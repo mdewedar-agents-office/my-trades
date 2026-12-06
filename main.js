@@ -620,7 +620,7 @@ const intra=()=>{ try{ const i=(typeof DATA!=="undefined"&&DATA.stocks&&DATA.sto
 const priceNote=()=>{ const d=(ANALYSIS&&ANALYSIS.report_date)||(typeof DATA!=="undefined"&&DATA.stocks&&DATA.stocks.prices_date)||''; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m?'إغلاق '+m[3]+'/'+m[2]+' · 2:30 م':''; };
 const chipPct=v=>v==null?'':`<div style="display:flex;justify-content:flex-end;margin:-1px 0 3px"><span dir="ltr" style="background:${v>0?'rgba(60,180,120,.16)':v<0?'rgba(200,80,80,.16)':'#1b3466'};color:${v>0?'#8ff0c2':v<0?'#ffb0a8':'#9fb0cf'};border-radius:99px;padding:1px 10px;font-size:11px;font-weight:700">${pc(v)}</span></div>`;
 const kv=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:13px"><span class="rl">${k}</span><b style="direction:ltr">${v}</b></div>`;
-const tbl=(rows,cols)=>'<div style="overflow-x:auto;direction:ltr"><table style="width:100%;border-collapse:collapse;font-size:12px;direction:ltr;text-align:left"><tr>'+cols.map(c=>`<th style="color:var(--mut);padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td style="padding:4px 6px;white-space:nowrap;border-bottom:1px solid var(--navy3)">${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table></div>';
+const tbl=(rows,cols)=>'<div style="overflow-x:auto;direction:ltr"><table style="width:100%;border-collapse:collapse;font-size:11.5px;direction:ltr;text-align:left;table-layout:auto"><tr>'+cols.map(c=>`<th style="color:var(--mut);padding:4px 5px;border-bottom:1px solid var(--navy3);font-weight:400">${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td style="padding:4px 5px;border-bottom:1px solid var(--navy3)">${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table></div>';
 function stkDash(st){
   const d=st.dashboard; if(!d) return '<div class="card"><div class="rl">لسه مفيش بيانات.</div></div>';
   let h='';
@@ -655,8 +655,13 @@ function stkOpen(st){
   h+='<h3>التوزيع حسب القطاع</h3><div class="card">'+tbl(st.sectors.filter(x=>x.n),STK_UNLOCK?[['القطاع',x=>x.sector],['مراكز',x=>x.n],['% رأس المال',x=>pc(x.pct)],['التكلفة (ج)',x=>fx(x.cost)]]:[['القطاع',x=>x.sector],['مراكز',x=>x.n],['% رأس المال',x=>pc(x.pct)]])+'</div>';
   return h; }
 function stkHist(st){
-  const rows=st.history.slice().reverse(); const XC=STK_UNLOCK?[['أسهم',x=>fx(x.shares,0)],['رسوم (ج)',x=>fx(x.fees)],['صافي (ج)',x=>fx(x.net_pl)],['تراكمي (ج)',x=>fx(x.cum_pl)]]:[];
-  return '<h3>سجل الصفقات ('+rows.length+' مقفولة)</h3><div class="card">'+tbl(rows,[['#',x=>x.n],['السهم',x=>x.stock],['النوع',x=>x.type],['دخول',x=>x.entry_date],['خروج',x=>x.exit_date||'-'],['سعر الدخول',x=>fx(x.entry,3)],['سعر الخروج',x=>fx(x.exit_price,3)],['الوقف',x=>fx(x.stop,3)],['الهدف',x=>fx(x.target,3)],['الأيام',x=>x.days??'-'],['العائد',x=>pc(x.ret)],['R',x=>fx(x.r)],['السبب',x=>x.exit_reason||'-'],['السيتاب',x=>x.setup||'-'],['ملاحظات',x=>x.notes||''],...XC])+'<div class="rl" style="margin-top:8px">'+(STK_UNLOCK?'':'عدد الأسهم والأرباح والخسائر بالجنيه مخفية للخصوصية (الموقع عام).')+'</div></div>'; }
+  const rows=st.history.slice().reverse();
+  let h='<h3>سجل الصفقات ('+rows.length+' مقفولة)</h3><div class="card"><div class="hrow hhead"><span>#</span><span>السهم</span><span>دخول</span><span>خروج</span><span>العائد</span></div>';
+  for(const x of rows){ const ret=pc(x.ret), cls=(x.ret>0?'up':x.ret<0?'down':''); const money=STK_UNLOCK?kv('عدد الأسهم',fx(x.shares,0))+kv('الرسوم (ج)',fx(x.fees))+kv('صافي (ج)',fx(x.net_pl))+kv('تراكمي (ج)',fx(x.cum_pl)):'';
+    h+=`<div class="hrow" data-hd="${x.n}"><span>${x.n}</span><span class="hs" dir="ltr">${x.stock}</span><span dir="ltr">${x.entry_date||''}</span><span dir="ltr">${x.exit_date||'-'}</span><span dir="ltr" class="${cls}">${ret}</span></div>`
+     + `<div class="hdet" id="hdet-${x.n}">`+kv('النوع',x.type||'-')+kv('سعر الدخول',fx(x.entry,3))+kv('سعر الخروج',fx(x.exit_price,3))+kv('الوقف',fx(x.stop,3))+kv('الهدف',fx(x.target,3))+kv('الأيام',x.days??'-')+kv('R',fx(x.r))+kv('سبب الخروج',x.exit_reason||'-')+kv('السيتاب',x.setup||'-')+(x.notes?kv('ملاحظات',x.notes):'')+money+`</div>`; }
+  h+='<div class="rl" style="margin-top:8px">'+(STK_UNLOCK?'':'عدد الأسهم والأرباح والخسائر بالجنيه مخفية للخصوصية (الموقع العام). ')+'اضغط على أي صف تشوف تفاصيله كاملة.</div></div>';
+  return h; }
 function stkWatch(st){
   let h='<h3>قايمة المراقبة ('+st.watchlist.length+')</h3>';
   for(const w of st.watchlist) h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${w.stock}</div><div class="rl">${w.sector||''}${w.date_added?' · أضيف '+w.date_added:''}</div></div><span class="sb s-published">${w.status||''}</span></div>`+kv('الأولوية',w.priority??'-')+kv('السعر الحالي',w.current?fx(w.current,3)+(w.change_pct!=null?' <span dir="ltr" style="font-weight:700;color:'+(w.change_pct>0?'#5ee0a0':w.change_pct<0?'#ff8a8a':'inherit')+'">('+(w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%)</span>':''):'-')+kv('الدخول',fx(w.entry,3))+kv('تنبيه',fx(w.alert,3))+kv('الوقف',fx(w.stop,3))+kv('الهدف',fx(w.target,3))+kv('التوقع',fx(w.expectation,3))+kv('R:R',fx(w.rr))+(STK_UNLOCK?kv('أسهم',fx(w.shares,0))+kv('المبلغ (ج)',fx(w.amount))+kv('ربح الهدف (ج)',fx(w.target_profit))+kv('المخاطرة (ج)',fx(w.risk))+kv('ربح التوقع (ج)',fx(w.expectation_profit))+kv('% سيولة',pc(w.pct_cash)):'')+(w.notes?kv('ملاحظات',w.notes):'')+watchCells(w)+'</div>';
@@ -724,6 +729,7 @@ function renderStocks(){
   el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.stk; renderStocks();});
   el.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.seg; renderStocks();});
   el.querySelectorAll('[data-swt]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.swt; renderStocks();});
+  el.querySelectorAll('[data-hd]').forEach(r=>r.onclick=()=>{ const d=document.getElementById('hdet-'+r.dataset.hd); if(d) d.classList.toggle('on'); });
   const ub=el.querySelector('#stku');
   if(ub) ub.onclick=()=>{ el.querySelector('#stkpw').innerHTML='<div class="card"><input id="stkin" type="password" placeholder="كلمة السر" style="direction:ltr" autocomplete="off"><button id="stkgo" class="go" style="border:0;margin-top:8px">افتح</button><div id="stkm" class="rl" style="margin-top:6px"></div></div>';
     const inp=el.querySelector('#stkin'); inp.focus();
