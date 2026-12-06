@@ -741,8 +741,8 @@ function stkHist(st){
   const rows=f?all.filter(x=>(x.exit_reason||'')===f):all;
   let h='<h3>سجل الصفقات ('+rows.length+' مقفولة)</h3>';
   h+='<div class="card" style="padding:10px 12px;margin-bottom:-2px"><div style="display:flex;gap:5px;flex-wrap:wrap">'
-    +`<span class="sb ${f?'s-published':'s-filmed'}" style="cursor:pointer;font-size:11px;padding:4px 10px" data-hf="">الكل ${all.length}</span>`
-    +keys.map(k=>`<span class="sb ${f===k?'s-filmed':'s-published'}" style="cursor:pointer;font-size:11px;padding:4px 10px" data-hf="${escH(k)}">${escH(EXIT_AR[k]||k)} ${cnt[k]}</span>`).join('')
+    +`<span class="sb ${f?'s-written':'s-filmed'}" style="cursor:pointer;font-size:11px;padding:4px 10px" data-hf="">الكل ${all.length}</span>`
+    +keys.map(k=>`<span class="sb ${f===k?'s-filmed':'s-written'}" style="cursor:pointer;font-size:11px;padding:4px 10px" data-hf="${escH(k)}">${escH(EXIT_AR[k]||k)} ${cnt[k]}</span>`).join('')
     +'</div><div class="rl" style="font-size:10.5px;margin-top:6px">اضغط على أي سبب تشوف صفقاته لوحده</div></div>';
   h+='<div class="card"><div class="hrow hhead"><span>#</span><span>السهم</span><span>دخول</span><span>خروج</span><span>العائد</span></div>';
   for(const x of rows){ const ret=pc(x.ret), cls=(x.ret>0?'up':x.ret<0?'down':''); const money=STK_UNLOCK?kv('عدد الأسهم',fx(x.shares,0))+kv('الرسوم (ج)',fx(x.fees))+kv('صافي (ج)',fx(x.net_pl))+kv('تراكمي (ج)',fx(x.cum_pl)):'';
