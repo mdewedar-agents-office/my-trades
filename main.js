@@ -88,7 +88,7 @@ function renderTop(){
   // goals
   const gl=(DATA.goals||[]); document.getElementById('v-goal').innerHTML=(gl.map(x=>{const a=AGENTS.find(z=>z.id===x.agent)||{name:x.agent,color:'#888',role:''}; const p=x.progress; return `<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="rl">${a.role}</div></div></div><div class="wk">${x.goal||''}</div><div class="pr"><i style="width:${p==null?0:p}%"></i></div><div class="pn">${p==null?'التقدّم غير محدد':p+'%'}${x.week?' · '+x.week:''}</div></div>`}).join('')||emptyMsg('أهداف الأسبوع بتتحط هنا مع المراجعة الأسبوعية يوم الخميس'));
   renderAsk();
-  document.getElementById('tb-pend').dataset.n=pend.length+hires.length; document.getElementById('tb-pend').classList.toggle('has',pend.length+hires.length>0);
+  updateBell(pend.length+hires.length);
 }
 const DRAFT={};
 function myDec(){ try{return JSON.parse(localStorage.getItem('officeDec')||'{}')}catch(e){return {}} }
@@ -398,7 +398,7 @@ function applyState(initial){
     const L=c.label; L.querySelector('i').style.background=STATE[ev.state].c; L.querySelector('.n').textContent=a.name; L.querySelector('.dp').textContent=DEPT[a.id]||''; L.querySelector('small').textContent=ev.text||'';
   }
   document.getElementById('status').innerHTML=(DATA.meta.status||'')+(DATA.meta.sample?'<span class="badge">بيانات تجريبية</span>':ageBadge());
-  drawBoard(); renderTeam(); renderBoard(); renderLog(); renderTop(); renderStocks(); renderRecs(); renderAnalysis();
+  drawBoard(); renderTeam(); renderBoard(); renderLog(); renderTop(); renderStocks(); renderRecs(); renderAnalysis(); renderMore();
 }
 const clock=new THREE.Clock(); const SPEED=1.7; let time=0;
 function updateChars(dt){ time+=dt;
@@ -700,7 +700,10 @@ function renderStocks(){
   const st=DATA.stocks||{portfolio:[],history:[],open:[],watchlist:[],sectors:[]};
   st.open=st.open||[]; st.watchlist=st.watchlist||[]; st.sectors=st.sectors||[]; st.history=st.history||[];
   const pend=myStockActs();
-  let h='<div class="stkrow">'+STK_TABS.map(t=>`<button data-stk="${t[0]}" class="${t[0]===STK_TAB?'go':''}" style="flex:none;border:1px solid var(--navy3);background:${t[0]===STK_TAB?'':'var(--navy2)'};color:${t[0]===STK_TAB?'':'var(--mut)'};border-radius:99px;padding:7px 13px;font-size:12.5px;font-family:inherit;white-space:nowrap">${t[1]}</button>`).join('')+'</div>';
+  const SEG=[['dash','اللوحة'],['open','المراكز'],['watch','المراقبة'],['port','المحفظة']];
+  const segOn=(STK_TAB==='open'||STK_TAB==='hist')?'open':(['dash','watch','port'].includes(STK_TAB)?STK_TAB:'');
+  let h='<div class="segrow">'+SEG.map(x=>`<button data-seg="${x[0]}" class="${x[0]===segOn?'on':''}">${x[1]}</button>`).join('')+'</div>';
+  if(segOn==='open') h+='<div class="swrow"><button data-swt="open" class="'+(STK_TAB==='open'?'on':'')+'">مفتوح ('+st.open.length+')</button><button data-swt="hist" class="'+(STK_TAB==='hist'?'on':'')+'">مغلق ('+st.history.length+')</button></div>';
   if(DATA.priv||STK_UNLOCK) h+='<div style="margin-bottom:10px">'+(STK_UNLOCK?'<button id="stkl" class="go" style="border:0;padding:6px 16px;font-size:12.5px;background:#e5534b">اقفل الأرقام</button> <span class="rl">الأرقام الكاملة ظاهرة على جهازك بس</span>':'<button id="stku" class="go" style="border:0;padding:6px 16px;font-size:12.5px">افتح الأرقام الكاملة</button> <span class="rl">محتاجة كلمة السر</span>')+'</div><div id="stkpw"></div>';
   if(st.prices_date){ const ia=intra(); h+=ia?'<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار لحظية · آخر تحديث '+ia.t+' · متأخرة ~١٥ دقيقة عن السوق · بتتحدث كل ١٥ دقيقة أثناء الجلسة · أسعار إقفال '+escH(st.prices_date)+' للأرقام المالية</div>':'<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار إقفال '+escH(st.prices_date)+' · بتتحدث تلقائيًا بعد التقرير اليومي</div>'; }
   if(STK_TAB==='dash') h+=stkDash(st); else if(STK_TAB==='open') h+=stkOpen(st); else if(STK_TAB==='hist') h+=stkHist(st); else if(STK_TAB==='watch') h+=stkWatch(st); else if(STK_TAB==='sizer') h+=stkSizer(st); else if(STK_TAB==='set') h+=stkSet(st);
@@ -719,6 +722,8 @@ function renderStocks(){
   el.innerHTML=h;
   if(STK_TAB==='dash'){ drawEq(0); el.querySelectorAll('[data-eqf]').forEach(b=>b.onclick=()=>{ el.querySelectorAll('[data-eqf]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); drawEq(+b.dataset.eqf); }); }
   el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.stk; renderStocks();});
+  el.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.seg; renderStocks();});
+  el.querySelectorAll('[data-swt]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.swt; renderStocks();});
   const ub=el.querySelector('#stku');
   if(ub) ub.onclick=()=>{ el.querySelector('#stkpw').innerHTML='<div class="card"><input id="stkin" type="password" placeholder="كلمة السر" style="direction:ltr" autocomplete="off"><button id="stkgo" class="go" style="border:0;margin-top:8px">افتح</button><div id="stkm" class="rl" style="margin-top:6px"></div></div>';
     const inp=el.querySelector('#stkin'); inp.focus();
@@ -788,13 +793,25 @@ function renderStocks(){
     catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
 }
 
-function renderTeam(){ const el=document.getElementById('v-team'); el.innerHTML=''; for(const a of AGENTS){ const ev=latest(a.id); const s=STATE[ev.state]; el.insertAdjacentHTML('beforeend',`<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="rl">${a.role}</div></div></div><div class="stt"><span class="dot" style="background:${s.c}"></span><b>${a.g==='f'?s.f:s.m}</b> · ${ev.text||''}<span class="tm">${ev.t||''}${ev.approx?' تقريبًا':''}</span></div></div>`); } }
+function updateBell(n){ const b=document.getElementById('bellN'); if(!b) return; const c=n||0; b.textContent=c; b.style.display=c>0?'inline-block':'none'; }
+function tabFor(v){ if(v==='stocks'||v==='sizer'||v==='set') return 'stocks'; if(['work','board','goal','out'].includes(v)) return 'work'; if(['team','pos','meet','office'].includes(v)) return 'team'; return 'more'; }
+const SUBNAV={work:[['work','الحالي'],['board','البورد'],['goal','الأهداف'],['out','المخرجات']],team:[['team','الفريق'],['pos','الوظائف'],['meet','الاجتماعات']]};
+function renderSubnav(v){ const host=document.getElementById('subnav'); if(!host) return; const items=SUBNAV[tabFor(v)]||[]; if(!items.length){ host.innerHTML=''; host.style.display='none'; return; } host.style.display='flex'; host.innerHTML=items.map(x=>`<button data-sv="${x[0]}" class="${x[0]===v?'on':''}">${x[1]}</button>`).join(''); host.querySelectorAll('button').forEach(b=>b.onclick=()=>navGo(b.dataset.sv)); }
+function renderMore(){ const el=document.getElementById('v-more'); if(!el) return;
+  const g=[['أسهمك',[['recs','◎','التوصيات','ترشيحات التقرير اليومي'],['analysis','▤','التحليل','مؤشرات ودعم ومقاومة'],['sizer','⌗','حاسبة الصفقة','حجم المركز والوقف'],['set','⚙','إعدادات الأسهم','القواعد والقطاعات']]],
+    ['الشغل',[['out','↥','المخرجات','تقارير EGX اليومية'],['board','▥','البورد','تنظيم مهام الشغل'],['goal','⚑','أهداف الأسبوع','مستهدفات الفريق'],['idle','◌','الفاضيين','مين مش مشغول']]],
+    ['الفريق',[['pos','▣','وظائف مفتوحة','تعيينات مقترحة'],['meet','◍','الاجتماعات','مواعيد ومحاضر'],['idea','✦','أفكار','أفكار لتحسين التطبيق'],['pend','✓','مستني موافقتك','قرارات محتاجة ردك']]],
+    ['عام',[['ask','؟','اسأل المدير',''],['log','☰','السجل',''],['office','⌂','المكتب 3D','']]]];
+  el.innerHTML=g.map(x=>`<div class="mgh">${x[0]}</div><div class="tiles">`+x[1].map(y=>`<button data-m="${y[0]}"><span class="ic">${y[1]}</span><b>${y[2]}</b><span>${y[3]||''}</span></button>`).join('')+'</div>').join('');
+  el.querySelectorAll('button[data-m]').forEach(b=>b.onclick=()=>{ const id=b.dataset.m; if(id==='sizer'||id==='set'){ STK_TAB=id; navGo('stocks'); } else navGo(id); }); }
+function renderTeam(){ const el=document.getElementById('v-team'); el.innerHTML='<div class="card offcard" id="offcard"><div class="oth"></div><div class="otx"><b style="font-size:14px">المكتب</b><div class="rl">شوف الفريق شغال — اضغط للتكبير</div></div></div>'; for(const a of AGENTS){ const ev=latest(a.id); const s=STATE[ev.state]; el.insertAdjacentHTML('beforeend',`<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="rl">${a.role}</div></div></div><div class="stt"><span class="dot" style="background:${s.c}"></span><b>${a.g==='f'?s.f:s.m}</b> · ${ev.text||''}<span class="tm">${ev.t||''}${ev.approx?' تقريبًا':''}</span></div></div>`); } }
 function renderBoard(){ const el=document.getElementById('v-board'); el.innerHTML=''; for(const [k,lab] of [...STAGES].reverse()){ const items=(DATA.board||[]).filter(b=>b.stage===k); el.insertAdjacentHTML('beforeend',`<h3>${lab} (${items.length})</h3>`); items.forEach(b=>el.insertAdjacentHTML('beforeend',`<div class="card"><div class="t"><span>${b.title}</span><span class="sb s-${k}">${lab}</span></div></div>`)); } }
 document.querySelectorAll('#tbar button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button,.view,#tbar button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); b.scrollIntoView({inline:'center',block:'nearest'}); document.getElementById('v-'+b.dataset.v).classList.add('on'); });
-function navGo(v){ const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.body.classList.remove('sh-on'); document.querySelectorAll('#tbar button').forEach(x=>x.classList.remove('on')); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+v+'"]'); if(nb) nb.classList.add('on'); else { const ab=document.getElementById('allBtn'); if(ab) ab.classList.add('on'); } document.getElementById('v-'+v).classList.add('on'); onResize(); }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(b.id==='allBtn'){ const on=!document.getElementById('allSheet').classList.contains('on'); document.getElementById('allSheet').classList.toggle('on',on); document.body.classList.toggle('sh-on',on); return; } if(!b.dataset.v) return; navGo(b.dataset.v); });
-document.querySelectorAll('#allSheet button[data-v]').forEach(b=>b.onclick=()=>navGo(b.dataset.v));
-{ const bk=document.getElementById('allBk'); if(bk) bk.onclick=()=>{ document.getElementById('allSheet').classList.remove('on'); document.body.classList.remove('sh-on'); } }
+function navGo(v){ const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.body.classList.remove('sh-on'); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+tabFor(v)+'"]'); if(nb) nb.classList.add('on'); const el=document.getElementById('v-'+v); if(!el) return; el.classList.add('on'); renderSubnav(v); if(v==='stocks') renderStocks(); onResize(); }
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(b.id==='moreBtn'){ navGo('more'); return; } if(!b.dataset.v) return; navGo(b.dataset.v); });
+{ const bell=document.getElementById('bell'); if(bell) bell.onclick=()=>navGo('pend'); }
+{ const ob=document.getElementById('offBack'); if(ob) ob.onclick=()=>navGo('team'); }
+document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('#offcard'); if(c){ navGo('office'); } });
 let night=false;
 function setNight(n){ night=n; stage.classList.toggle('night',n); document.getElementById('mode').textContent=n?'☀️ نهار':'ليل';
   hemi.intensity=n?.35:1.0; hemi.color.set(n?0x5a6fb5:0xdff1ff); hemi.groundColor.set(n?0x1c2a3a:0xa9c98a); sun.intensity=n?.55:2.6; sun.color.set(n?0x8fa8ff:0xfff1d6); sun.position.set(n?-6:7,12,n?4:6); renderer.toneMappingExposure=n?1.15:1.05;
@@ -827,7 +844,7 @@ function loop(){ const dt=Math.min(clock.getDelta(),.05); controls.update(); upd
 
 (async()=>{ await loadData(); onResize(); applyState(true);
   const q=new URLSearchParams(location.search); if(q.get('night')==='1') setNight(true); if(q.get('dist')){ const k=+q.get('dist'); camera.position.sub(controls.target).multiplyScalar(k).add(controls.target); } if(q.get('look')){ const [x,z]=q.get('look').split(',').map(Number); controls.target.set(x,0.6,z); camera.position.x+=x; camera.position.z+=z; }
-  if(q.get('tab')){ const tb=document.querySelector(`nav button[data-v="${q.get('tab')}"], #tbar button[data-v="${q.get('tab')}"], #allSheet button[data-v="${q.get('tab')}"]`); if(tb) tb.click(); }
+  if(q.get('tab')){ navGo(q.get('tab')); }
   // Instant mode (screenshots): jump to destinations
   if(q.get('instant')==='1'){ for(const id in CH){ const c=CH[id]; if(c.path.length){ const l=c.path[c.path.length-1]; c.pos.copy(l); c.path=[]; arrive(c); c.g.rotation.y=c.dest.face; } } }
   loop(); const CURV=((document.querySelector('script[src*="main.js"]')||{}).src||'').split('v=')[1]||'';

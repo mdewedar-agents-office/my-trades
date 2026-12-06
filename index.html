@@ -83,6 +83,28 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 .eqf{display:flex;gap:6px;direction:ltr;justify-content:center;padding:8px 0 6px}
 .eqf button{flex:1;background:transparent;border:0;color:var(--mut);font-size:11.5px;font-family:inherit;padding:6px 0;border-radius:8px;direction:ltr}
 .eqf button.on{background:var(--navy3);color:var(--txt);font-weight:700}
+#subnav{display:none;gap:6px;padding:6px 14px 8px;overflow-x:auto;scrollbar-width:none;z-index:4}
+#subnav::-webkit-scrollbar{display:none}
+#subnav button{flex:1;background:var(--navy2);color:var(--mut);border:0;border-radius:99px;padding:8px 0;font-size:12.5px;font-family:inherit;white-space:nowrap}
+#subnav button.on{background:var(--gold);color:#0A0E17;font-weight:700}
+#bell{background:var(--navy2);border:0;border-radius:99px;color:var(--mut);padding:8px 12px;font-size:14px;font-family:inherit;display:flex;align-items:center;gap:6px;line-height:1}
+#bell b{background:var(--gold);color:#0A0E17;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px}
+#offBack{position:absolute;top:8px;inset-inline-start:10px;z-index:6;background:rgba(20,26,38,.86);color:var(--gold2);border:1px solid #2a3550;border-radius:99px;padding:6px 12px;font-family:inherit;font-size:12.5px}
+.segrow{display:flex;gap:6px;margin-bottom:10px}
+.segrow button{flex:1;background:var(--navy2);color:var(--mut);border:0;border-radius:99px;padding:8px 0;font-size:12.5px;font-family:inherit;white-space:nowrap}
+.segrow button.on{background:var(--gold);color:#0A0E17;font-weight:700}
+.swrow{display:flex;background:var(--navy2);border-radius:99px;padding:3px;margin:0 0 10px}
+.swrow button{flex:1;background:none;border:0;color:var(--mut);font-family:inherit;font-size:12.5px;padding:7px 0;border-radius:99px}
+.swrow button.on{background:var(--navy3);color:var(--txt);font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiles button{background:var(--navy2);border:0;border-radius:14px;padding:11px 10px;color:var(--txt);font-family:inherit;text-align:right;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.tiles button .ic{font-size:16px;color:var(--gold2)}
+.tiles button b{font-size:13px}
+.tiles button span{color:var(--mut);font-size:10.5px;font-weight:400}
+.mgh{color:#f0cf7a;font-size:12px;font-weight:700;margin:14px 4px 6px}
+.offcard{display:flex;align-items:center;gap:11px;padding:0;overflow:hidden;cursor:pointer}
+.offcard .oth{width:92px;height:66px;flex:none;background:#0b1a3a url('cards/office-thumb.jpg') center/cover no-repeat}
+.offcard .otx{padding:8px 0}
 #allSheet{position:fixed;inset:0;z-index:60;display:none}
 #allSheet.on{display:block}
 #allSheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.55)}
@@ -102,44 +124,28 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 <div id="app">
   <header>
     <div><h1 dir="ltr" style="text-align:right">My Trades</h1><div class="sub" id="status"></div></div>
-    <div style="display:flex;gap:8px"><button id="refresh" title="تحديث البيانات فورًا" onclick="location.reload()">تحديث</button><button id="mode">ليل</button></div>
+    <div style="display:flex;gap:8px;align-items:center"><button id="bell" aria-label="مستني موافقتك"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="bellN" style="display:none">0</b></button><button id="refresh" title="تحديث البيانات فورًا" onclick="location.reload()">تحديث</button><button id="mode">ليل</button></div>
   </header>
-  <div id="tbar"><button data-v="work">الشغل الحالي</button><button data-v="idle">الفاضيين</button><button data-v="out">المخرجات</button><button data-v="pend" id="tb-pend">مستني موافقتك</button><button data-v="pos">وظائف مفتوحة</button><button data-v="meet">الاجتماعات</button><button data-v="idea">أفكار</button><button data-v="goal">أهداف الأسبوع</button><button data-v="ask">اسأل المدير</button></div>
+  <div id="subnav"></div>
   <main>
-    <section class="view on" id="v-office">
-      <div id="stage"></div><div id="labels"></div><div id="hint">اسحب للدوران · اقرص للتكبير</div>
+    <section class="view" id="v-office">
+      <button id="offBack">‹ رجوع للفريق</button><div id="stage"></div><div id="labels"></div><div id="hint">اسحب للدوران · اقرص للتكبير</div>
     </section>
     <section class="view" id="v-team"></section>
     <section class="view" id="v-board"></section>
-    <section class="view" id="v-log"></section><section class="view" id="v-stocks"></section><section class="view" id="v-recs"></section><section class="view" id="v-analysis"></section>
+    <section class="view" id="v-log"></section><section class="view on" id="v-stocks"></section><section class="view" id="v-recs"></section><section class="view" id="v-analysis"></section>
     <section class="view" id="v-work"></section><section class="view" id="v-idle"></section><section class="view" id="v-out"></section><section class="view" id="v-pend"></section><section class="view" id="v-pos"></section><section class="view" id="v-meet"></section><section class="view" id="v-idea"></section><section class="view" id="v-goal"></section><section class="view" id="v-ask"></section>
+    <section class="view" id="v-more"></section>
   </main>
   <nav>
-    <button data-v="office" class="on"><span class="ic">⌂</span>المكتب</button>
-    <button id="allBtn"><span class="ic">▦</span>كل الأقسام</button>
-    <button data-v="idea"><span class="ic">✦</span>أفكار</button>
-    <button data-v="ask"><span class="ic">؟</span>اسأل</button>
-    <button data-v="log"><span class="ic">🧾</span>السجل</button>
+    <button data-v="stocks" class="on"><span class="ic">▲</span>الأسهم</button>
+    <button data-v="work"><span class="ic">⚙</span>الشغل</button>
+    <button data-v="team"><span class="ic">▦</span>الفريق</button>
+    <button id="moreBtn" data-v="more"><span class="ic">≡</span>المزيد</button>
   </nav>
-  <div id="allSheet"><div class="bk" id="allBk"></div><div class="sh"><h3 style="margin:0 2px 8px">كل الأقسام</h3><div class="grid">
-    <div class="gh">أسهمك</div>
-    <button data-v="stocks"><span class="ic">📈</span><span class="lb">الأسهم<span class="ds">أسعارك ومراكزك المفتوحة</span></span><span class="ar">‹</span></button>
-    <button data-v="recs"><span class="ic">🎯</span><span class="lb">التوصيات<span class="ds">ترشيحات التقرير اليومي</span></span><span class="ar">‹</span></button>
-    <button data-v="analysis"><span class="ic">📊</span><span class="lb">التحليل<span class="ds">مؤشرات ودعم ومقاومة كل سهم</span></span><span class="ar">‹</span></button>
-    <div class="gh">التقارير والشغل</div>
-    <button data-v="work"><span class="ic">⚙️</span><span class="lb">الشغل الحالي<span class="ds">اللي الفريق شغال عليه دلوقتي</span></span><span class="ar">‹</span></button>
-    <button data-v="out"><span class="ic">📤</span><span class="lb">المخرجات<span class="ds">تقارير EGX اليومية</span></span><span class="ar">‹</span></button>
-    <button data-v="pend"><span class="ic">✅</span><span class="lb">مستني موافقتك<span class="ds">قرارات محتاجة رد منك</span></span><span class="ar">‹</span></button>
-    <button data-v="goal"><span class="ic">🏁</span><span class="lb">أهداف الأسبوع<span class="ds">مستهدفات الفريق</span></span><span class="ar">‹</span></button>
-    <button data-v="board"><span class="ic">🗂</span><span class="lb">البورد<span class="ds">تنظيم مهام الشغل</span></span><span class="ar">‹</span></button>
-    <div class="gh">الفريق</div>
-    <button data-v="team"><span class="ic">👥</span><span class="lb">الفريق<span class="ds">الناس وأقسامهم</span></span><span class="ar">‹</span></button>
-    <button data-v="meet"><span class="ic">🤝</span><span class="lb">الاجتماعات<span class="ds">مواعيد ومحاضر</span></span><span class="ar">‹</span></button>
-    <button data-v="pos"><span class="ic">💼</span><span class="lb">وظائف مفتوحة<span class="ds">تعيينات مقترحة</span></span><span class="ar">‹</span></button>
-  </div></div></div>
   <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز المكتب...</span></div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="./main.js?v=20261205c"></script>
+<script type="module" src="./main.js?v=20261206a"></script>
 </body>
 </html>
