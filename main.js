@@ -680,10 +680,10 @@ function wtCard(st){
   const tot=rows.reduce((a,p)=>a+(+p.pct_equity),0); const cash=Math.max(0,1-tot);
   const over=rows.filter(p=>+p.pct_equity>maxS).length;
   const bar=(name,v,col,ltr)=>`<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><b dir="${ltr?'ltr':'rtl'}" style="width:52px;font-size:12px;${ltr?'':'color:var(--mut)'}">${name}</b><div style="flex:1;position:relative;height:9px;background:var(--navy3);border-radius:9px"><i style="display:block;height:100%;width:${Math.min(100,v/scale*100).toFixed(1)}%;background:${col};border-radius:9px"></i><span style="position:absolute;right:${(maxS/scale*100).toFixed(1)}%;top:-3px;bottom:-3px;width:2px;background:#EEF2FA;opacity:.45"></span></div><b dir="ltr" style="width:46px;text-align:left;font-size:12px;color:${col}">${pc(v)}</b></div>`;
-  let h=`<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px">الوزن في المحفظة</b><span class="rl" style="font-size:11px">الخط = حد المركز ${pc(maxS)}</span></div>`;
+  let h=`<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px">الوزن في المحفظة</b><span class="rl" style="font-size:11px">الخط = حد المركز <span dir="ltr">${pc(maxS)}</span></span></div>`;
   for(const p of rows) h+=bar(escH(p.stock),+p.pct_equity,(+p.pct_equity>maxS?'#FF5C5C':'#19D184'),true);
   h+=bar('كاش',cash,'#8A94A6',false);
-  if(over) h+=`<div style="margin-top:8px;font-size:11.5px;color:#ffb0a8">${over} من ${rows.length} مراكز فوق حد ${pc(maxS)}.</div>`;
+  if(over) h+=`<div style="margin-top:8px;font-size:11.5px;color:#ffb0a8">${over} من ${rows.length} مراكز فوق الحد · الحد <span dir="ltr">${pc(maxS)}</span></div>`;
   return h+'</div>';
 }
 /* ===== أشرطة أسباب الخروج ===== */
