@@ -5,35 +5,35 @@
    "ticker": "TANM",
    "role": "pick",
    "name_en": "Tanmiya for Real Estate Investment",
-   "name_ar": "",
+   "name_ar": "تنمية للاستثمار العقاري",
    "date": "2026-12-07",
    "close": 5.92,
    "stance": "شراء (قراءة فنية)",
    "stance_en": "BUY (technical stance)",
-   "score": 7.0,
+   "score": 5.9,
    "indicators": {
-    "RSI14": 57.53,
+    "RSI14": 57.5,
     "MACD": {
      "value": -0.0722,
      "signal": -0.114,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 51.72,
-     "D": 32.85
+     "K": 95.6,
+     "D": 51.7
     },
     "ADX": {
-     "adx": 21.03,
+     "adx": 21.0,
      "plusDI": 26.8,
-     "minusDI": 24.47
+     "minusDI": 24.5
     }
    },
    "moving_averages": {
     "SMA10": 5.359,
     "SMA20": 5.567,
-    "SMA50": 5.7222,
+    "SMA50": 5.722,
     "SMA100": 6.054,
-    "SMA200": 5.4408
+    "SMA200": 5.441
    },
    "price_above": [
     "SMA10",
@@ -45,19 +45,19 @@
     "SMA100"
    ],
    "support": [
-    2.5,
-    4.03,
-    4.74
+    4.281,
+    4.683,
+    5.002
    ],
    "resistance": [
-    6.27,
-    7.09,
-    8.62
+    5.967,
+    6.37,
+    6.93
    ],
-   "trend_60d": "sideways",
+   "trend_60d": "down",
    "analysis_ar": [
-    "RSI(14) عند 57.5؛ MACD -0.0722 مقابل الإشارة -0.114 (شرائي)؛ Stochastic %K 52 / %D 33؛ ADX 21 (+DI 27 / -DI 24)؛ CCI(20) 39.",
-    "منطقة دخول 5.92-5.97؛ وقف الخسارة تحت 5 (أقرب دعم)؛ الأهداف 5.97 ثم 9.7. التأكيد على TradingView: إغلاق يومي داخل منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+    "RSI(14) عند 57.5؛ MACD -0.072 مقابل الإشارة -0.114 (شرائي)؛ Stochastic %K 96 / %D 52؛ ADX 21 (+DI 27 / -DI 24)؛ CCI(20) 39؛ OBV صاعد.",
+    "منطقة دخول 5.92-5.97؛ وقف الخسارة تحت 5.00 (أقرب دعم)؛ الأهداف 5.97 ثم 9.70. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-TANM/"
   },
@@ -70,30 +70,30 @@
    "close": 90.25,
    "stance": "شراء (قراءة فنية)",
    "stance_en": "BUY (technical stance)",
-   "score": 6.8,
+   "score": 8.5,
    "indicators": {
-    "RSI14": 56.13,
+    "RSI14": 56.1,
     "MACD": {
      "value": 1.9011,
      "signal": 1.3055,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 61.8,
-     "D": 67.1
+     "K": 56.5,
+     "D": 61.8
     },
     "ADX": {
-     "adx": 35.56,
-     "plusDI": 29.93,
-     "minusDI": 9.33
+     "adx": 35.6,
+     "plusDI": 29.9,
+     "minusDI": 9.3
     }
    },
    "moving_averages": {
     "SMA10": 88.275,
-    "SMA20": 86.4275,
-    "SMA50": 85.1524,
-    "SMA100": 76.5067,
-    "SMA200": 59.2249
+    "SMA20": 86.427,
+    "SMA50": 85.152,
+    "SMA100": 76.507,
+    "SMA200": 59.225
    },
    "price_above": [
     "SMA10",
@@ -104,19 +104,19 @@
    ],
    "price_below": [],
    "support": [
-    63.53,
-    74.3,
-    79.15
+    75.01,
+    80.22,
+    82.25
    ],
    "resistance": [
-    89.92,
-    95.84,
-    106.61
+    90.92,
+    94.9,
+    97.96
    ],
    "trend_60d": "up",
    "analysis_ar": [
-    "RSI(14) عند 56.1؛ MACD 1.9011 مقابل الإشارة 1.3055 (شرائي)؛ Stochastic %K 62 / %D 67؛ ADX 36 (+DI 30 / -DI 9)؛ CCI(20) 93.",
-    "منطقة دخول 90.25-90.92؛ وقف الخسارة تحت 82.25 (أقرب دعم)؛ الأهداف 90.92 ثم 118.49. التأكيد على TradingView: إغلاق يومي داخل منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+    "RSI(14) عند 56.1؛ MACD 1.901 مقابل الإشارة 1.306 (شرائي)؛ Stochastic %K 57 / %D 62؛ ADX 36 (+DI 30 / -DI 9)؛ CCI(20) 93؛ OBV صاعد.",
+    "منطقة دخول 90.25-90.92؛ وقف الخسارة تحت 82.25 (أقرب دعم)؛ الأهداف 90.92 ثم 118.49. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-SDTI/"
   },
@@ -124,35 +124,35 @@
    "ticker": "ICFC",
    "role": "pick",
    "name_en": "International Co. for Fertilizers & Chemicals",
-   "name_ar": "",
+   "name_ar": "الدولية للأسمدة والكيماويات",
    "date": "2026-12-07",
    "close": 29.98,
    "stance": "شراء (قراءة فنية)",
    "stance_en": "BUY (technical stance)",
-   "score": 6.8,
+   "score": 7.4,
    "indicators": {
-    "RSI14": 65.67,
+    "RSI14": 65.7,
     "MACD": {
      "value": 1.1291,
      "signal": 1.076,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 77.64,
-     "D": 74.28
+     "K": 86.7,
+     "D": 77.6
     },
     "ADX": {
-     "adx": 17.52,
-     "plusDI": 30.13,
-     "minusDI": 23.95
+     "adx": 17.5,
+     "plusDI": 30.1,
+     "minusDI": 24.0
     }
    },
    "moving_averages": {
     "SMA10": 27.737,
-    "SMA20": 27.1495,
-    "SMA50": 24.2856,
-    "SMA100": 21.9261,
-    "SMA200": 18.6794
+    "SMA20": 27.149,
+    "SMA50": 24.286,
+    "SMA100": 21.926,
+    "SMA200": 18.679
    },
    "price_above": [
     "SMA10",
@@ -163,19 +163,17 @@
    ],
    "price_below": [],
    "support": [
-    14.05,
-    20.38,
-    24.53
+    20.77,
+    23.33,
+    24.1
    ],
    "resistance": [
-    30.86,
-    33.04,
-    39.37
+    31.0
    ],
    "trend_60d": "up",
    "analysis_ar": [
-    "RSI(14) عند 65.7؛ MACD 1.1291 مقابل الإشارة 1.076 (شرائي)؛ Stochastic %K 78 / %D 74؛ ADX 18 (+DI 30 / -DI 24)؛ CCI(20) 166.",
-    "منطقة دخول 29.98-31.00؛ وقف الخسارة تحت 24.1 (أقرب دعم)؛ الأهداف 31 ثم 35.76. التأكيد على TradingView: إغلاق يومي داخل منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+    "RSI(14) عند 65.7؛ MACD 1.129 مقابل الإشارة 1.076 (شرائي، تقاطع لأعلى حديث)؛ Stochastic %K 87 / %D 78؛ ADX 18 (+DI 30 / -DI 24)؛ CCI(20) 166؛ OBV صاعد.",
+    "منطقة دخول 29.98-31.00؛ وقف الخسارة تحت 24.10 (أقرب دعم)؛ الأهداف 31.00 ثم 35.76. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-ICFC/"
   },
@@ -183,35 +181,35 @@
    "ticker": "SNFC",
    "role": "pick",
    "name_en": "Sharkia National Food",
-   "name_ar": "",
+   "name_ar": "الشرقية الوطنية للأغذية",
    "date": "2026-12-07",
    "close": 11.75,
    "stance": "شراء (قراءة فنية)",
    "stance_en": "BUY (technical stance)",
-   "score": 6.8,
+   "score": 5.0,
    "indicators": {
-    "RSI14": 65.94,
+    "RSI14": 65.9,
     "MACD": {
      "value": 0.104,
      "signal": 0.0678,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 82.86,
-     "D": 71.44
+     "K": 100.0,
+     "D": 82.9
     },
     "ADX": {
-     "adx": 19.64,
-     "plusDI": 24.7,
-     "minusDI": 10.67
+     "adx": 19.6,
+     "plusDI": 24.8,
+     "minusDI": 10.7
     }
    },
    "moving_averages": {
     "SMA10": 11.371,
     "SMA20": 11.326,
-    "SMA50": 11.2084,
-    "SMA100": 11.1132,
-    "SMA200": 11.1778
+    "SMA50": 11.208,
+    "SMA100": 11.113,
+    "SMA200": 11.178
    },
    "price_above": [
     "SMA10",
@@ -222,19 +220,18 @@
    ],
    "price_below": [],
    "support": [
-    8.94,
-    10.0,
-    10.6
+    10.59,
+    11.13,
+    11.67
    ],
    "resistance": [
-    11.66,
-    12.12,
-    13.18
+    12.497,
+    12.99
    ],
-   "trend_60d": "up",
+   "trend_60d": "sideways",
    "analysis_ar": [
-    "RSI(14) عند 65.9؛ MACD 0.104 مقابل الإشارة 0.0678 (شرائي)؛ Stochastic %K 83 / %D 71؛ ADX 20 (+DI 25 / -DI 11)؛ CCI(20) 267.",
-    "منطقة دخول 11.75-12.50؛ وقف الخسارة تحت 11.67 (أقرب دعم)؛ الأهداف 12.5 ثم 14.09. التأكيد على TradingView: إغلاق يومي داخل منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+    "RSI(14) عند 65.9؛ MACD 0.104 مقابل الإشارة 0.068 (شرائي)؛ Stochastic %K 100 / %D 83؛ ADX 20 (+DI 25 / -DI 11)؛ CCI(20) 267؛ OBV صاعد.",
+    "منطقة دخول 11.75-12.50؛ وقف الخسارة تحت 11.67 (أقرب دعم)؛ الأهداف 12.50 ثم 14.09. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-SNFC/"
   },
@@ -242,35 +239,35 @@
    "ticker": "GTWL",
    "role": "pick",
    "name_en": "Golden Textiles & Clothes Wool",
-   "name_ar": "",
+   "name_ar": "جولدن تكس للأصواف",
    "date": "2026-12-07",
    "close": 54.31,
    "stance": "شراء (قراءة فنية)",
    "stance_en": "BUY (technical stance)",
-   "score": 6.7,
+   "score": 5.3,
    "indicators": {
-    "RSI14": 59.63,
+    "RSI14": 59.6,
     "MACD": {
      "value": -3.3429,
      "signal": -4.0966,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 61.98,
-     "D": 31.56
+     "K": 91.8,
+     "D": 62.0
     },
     "ADX": {
-     "adx": 26.86,
-     "plusDI": 48.43,
-     "minusDI": 29.48
+     "adx": 26.9,
+     "plusDI": 48.4,
+     "minusDI": 29.5
     }
    },
    "moving_averages": {
-    "SMA10": 33.7069,
-    "SMA20": 40.7351,
-    "SMA50": 43.5832,
+    "SMA10": 33.707,
+    "SMA20": 40.735,
+    "SMA50": 43.583,
     "SMA100": 52.136,
-    "SMA200": 35.1524
+    "SMA200": 35.152
    },
    "price_above": [
     "SMA10",
@@ -280,14 +277,141 @@
     "SMA200"
    ],
    "price_below": [],
-   "support": [],
-   "resistance": [],
-   "trend_60d": "up",
+   "support": [
+    32.535,
+    41.514,
+    42.978
+   ],
+   "resistance": [
+    54.884,
+    57.99,
+    85.9
+   ],
+   "trend_60d": "down",
    "analysis_ar": [
-    "RSI(14) عند 59.6؛ MACD -3.3429 مقابل الإشارة -4.0966 (شرائي)؛ Stochastic %K 62 / %D 32؛ ADX 27 (+DI 48 / -DI 29)؛ CCI(20) 81.",
-    "منطقة دخول 54.31-54.88؛ وقف الخسارة تحت 42.98 (أقرب دعم)؛ الأهداف 54.88 ثم 105.83. محاور TradingView غير صالحة على السهم بعد الإجراء الرأسمالي، فالمستويات هنا من التقرير نفسه. التأكيد على TradingView: إغلاق يومي داخل منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+    "RSI(14) عند 59.6؛ MACD -3.343 مقابل الإشارة -4.097 (شرائي، تقاطع لأعلى حديث)؛ Stochastic %K 92 / %D 62؛ ADX 27 (+DI 48 / -DI 29)؛ CCI(20) 81؛ OBV صاعد.",
+    "منطقة دخول 54.31-54.88؛ وقف الخسارة تحت 42.98 (أقرب دعم)؛ الأهداف 54.88 ثم 105.83. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-GTWL/"
+  },
+  {
+   "ticker": "ABUK",
+   "role": "holding",
+   "name_en": "Abu Qir Fertilizers",
+   "name_ar": "أبو قير للأسمدة",
+   "date": "2026-12-07",
+   "close": 70.83,
+   "stance": "احتفاظ / محايد (قراءة فنية)",
+   "stance_en": "HOLD / NEUTRAL (technical stance)",
+   "score": -2.1,
+   "indicators": {
+    "RSI14": 37.1,
+    "MACD": {
+     "value": -3.0797,
+     "signal": -3.1229,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 16.8,
+     "D": 15.9
+    },
+    "ADX": {
+     "adx": 27.7,
+     "plusDI": 23.8,
+     "minusDI": 20.0
+    }
+   },
+   "moving_averages": {
+    "SMA10": 71.955,
+    "SMA20": 74.17,
+    "SMA50": 81.432,
+    "SMA100": 81.254,
+    "SMA200": 80.28
+   },
+   "price_above": [],
+   "price_below": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "support": [
+    63.7,
+    67.907,
+    70.6
+   ],
+   "resistance": [
+    72.5,
+    75.59,
+    80.36
+   ],
+   "trend_60d": "down",
+   "analysis_ar": [
+    "RSI(14) عند 37.1؛ MACD -3.080 مقابل الإشارة -3.123 (شرائي، تقاطع لأعلى حديث)؛ Stochastic %K 17 / %D 16؛ ADX 28 (+DI 24 / -DI 20)؛ CCI(20) -109؛ OBV هابط.",
+    "محايد بين 70.60 و72.50؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 70.60/72.50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-ABUK/"
+  },
+  {
+   "ticker": "ETEL",
+   "role": "holding",
+   "name_en": "Telecom Egypt",
+   "name_ar": "المصرية للاتصالات",
+   "date": "2026-12-07",
+   "close": 132.7,
+   "stance": "احتفاظ / محايد (قراءة فنية)",
+   "stance_en": "HOLD / NEUTRAL (technical stance)",
+   "score": 1.6,
+   "indicators": {
+    "RSI14": 47.6,
+    "MACD": {
+     "value": -0.4104,
+     "signal": 0.5071,
+     "dir": "bearish"
+    },
+    "Stoch": {
+     "K": 25.4,
+     "D": 11.7
+    },
+    "ADX": {
+     "adx": 16.9,
+     "plusDI": 19.8,
+     "minusDI": 24.6
+    }
+   },
+   "moving_averages": {
+    "SMA10": 134.437,
+    "SMA20": 136.219,
+    "SMA50": 135.615,
+    "SMA100": 126.086,
+    "SMA200": 109.257
+   },
+   "price_above": [
+    "SMA100",
+    "SMA200"
+   ],
+   "price_below": [
+    "SMA10",
+    "SMA20",
+    "SMA50"
+   ],
+   "support": [
+    107.0,
+    113.75,
+    129.015
+   ],
+   "resistance": [
+    140.833,
+    147.0,
+    156.0
+   ],
+   "trend_60d": "sideways",
+   "analysis_ar": [
+    "RSI(14) عند 47.6؛ MACD -0.410 مقابل الإشارة 0.507 (بيعي)؛ Stochastic %K 25 / %D 12؛ ADX 17 (+DI 20 / -DI 25)؛ CCI(20) -105؛ OBV هابط.",
+    "محايد بين 129.01 و140.83؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 129.01/140.83."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-ETEL/"
   },
   {
    "ticker": "MASR",
@@ -300,28 +424,28 @@
    "stance_en": "HOLD / NEUTRAL (technical stance)",
    "score": -2.5,
    "indicators": {
-    "RSI14": 43.78,
+    "RSI14": 43.8,
     "MACD": {
      "value": -0.098,
      "signal": -0.1201,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 55.6,
-     "D": 61.58
+     "K": 52.5,
+     "D": 55.6
     },
     "ADX": {
-     "adx": 17.21,
-     "plusDI": 21.03,
+     "adx": 17.2,
+     "plusDI": 21.0,
      "minusDI": 32.1
     }
    },
    "moving_averages": {
     "SMA10": 6.504,
     "SMA20": 6.586,
-    "SMA50": 6.8606,
-    "SMA100": 7.3878,
-    "SMA200": 6.8628
+    "SMA50": 6.861,
+    "SMA100": 7.388,
+    "SMA200": 6.863
    },
    "price_above": [],
    "price_below": [
@@ -332,20 +456,19 @@
     "SMA200"
    ],
    "support": [
-    4.4,
-    5.51,
-    6.12
+    5.6,
+    5.955,
+    6.19
    ],
    "resistance": [
-    7.23,
-    7.73,
-    8.84
+    6.8,
+    7.155,
+    7.5
    ],
    "trend_60d": "down",
    "analysis_ar": [
-    "قراءة المحفظة من تقرير ٦ ديسمبر (ملفات إغلاق اليوم مش فيها قراءة فنية للمحفظة)؛ المؤشرات تحت لإغلاق 2026-12-07.",
-    "RSI(14) عند 43.8؛ MACD -0.098 مقابل الإشارة -0.1201 (شرائي)؛ Stochastic %K 56 / %D 62؛ ADX 17 (+DI 21 / -DI 32)؛ CCI(20) -50.",
-    "أقرب دعم 6.12 وأقرب مقاومة 7.23 (محاور كلاسيكية يومية من TradingView)؛ قراءة التقرير السابقة: احتفاظ / محايد."
+    "RSI(14) عند 43.8؛ MACD -0.098 مقابل الإشارة -0.120 (شرائي)؛ Stochastic %K 52 / %D 56؛ ADX 17 (+DI 21 / -DI 32)؛ CCI(20) -50؛ OBV هابط.",
+    "محايد بين 6.19 و6.80؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 6.19/6.80."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-MASR/"
   },
@@ -358,30 +481,30 @@
    "close": 19.98,
    "stance": "احتفاظ / محايد (قراءة فنية)",
    "stance_en": "HOLD / NEUTRAL (technical stance)",
-   "score": 2.1,
+   "score": 1.7,
    "indicators": {
-    "RSI14": 48.15,
+    "RSI14": 48.1,
     "MACD": {
      "value": 0.0071,
      "signal": 0.0526,
      "dir": "bearish"
     },
     "Stoch": {
-     "K": 48.07,
-     "D": 56.83
+     "K": 49.1,
+     "D": 48.1
     },
     "ADX": {
      "adx": 15.8,
-     "plusDI": 18.56,
-     "minusDI": 26.69
+     "plusDI": 18.6,
+     "minusDI": 26.7
     }
    },
    "moving_averages": {
     "SMA10": 20.162,
     "SMA20": 20.279,
-    "SMA50": 20.1504,
-    "SMA100": 19.4567,
-    "SMA200": 17.4745
+    "SMA50": 20.15,
+    "SMA100": 19.457,
+    "SMA200": 17.474
    },
    "price_above": [
     "SMA100",
@@ -393,143 +516,21 @@
     "SMA50"
    ],
    "support": [
-    12.68,
-    16.28,
-    18.25
+    18.71,
+    19.15,
+    19.55
    ],
    "resistance": [
-    21.85,
-    23.48,
-    27.08
+    20.737,
+    21.5,
+    23.5
    ],
    "trend_60d": "sideways",
    "analysis_ar": [
-    "قراءة المحفظة من تقرير ٦ ديسمبر (ملفات إغلاق اليوم مش فيها قراءة فنية للمحفظة)؛ المؤشرات تحت لإغلاق 2026-12-07.",
-    "RSI(14) عند 48.1؛ MACD 0.0071 مقابل الإشارة 0.0526 (بيعي)؛ Stochastic %K 48 / %D 57؛ ADX 16 (+DI 19 / -DI 27)؛ CCI(20) -99.",
-    "أقرب دعم 18.25 وأقرب مقاومة 21.85 (محاور كلاسيكية يومية من TradingView)؛ قراءة التقرير السابقة: احتفاظ / محايد."
+    "RSI(14) عند 48.1؛ MACD 0.007 مقابل الإشارة 0.053 (بيعي)؛ Stochastic %K 49 / %D 48؛ ADX 16 (+DI 19 / -DI 27)؛ CCI(20) -99؛ OBV هابط.",
+    "محايد بين 19.55 و20.74؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 19.55/20.74."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-TALM/"
-  },
-  {
-   "ticker": "ETEL",
-   "role": "holding",
-   "name_en": "Telecom Egypt",
-   "name_ar": "المصرية للاتصالات",
-   "date": "2026-12-07",
-   "close": 132.7,
-   "stance": "احتفاظ / محايد (قراءة فنية)",
-   "stance_en": "HOLD / NEUTRAL (technical stance)",
-   "score": 0.5,
-   "indicators": {
-    "RSI14": 47.61,
-    "MACD": {
-     "value": -0.4104,
-     "signal": 0.5071,
-     "dir": "bearish"
-    },
-    "Stoch": {
-     "K": 11.7,
-     "D": 11.12
-    },
-    "ADX": {
-     "adx": 16.93,
-     "plusDI": 19.78,
-     "minusDI": 24.59
-    }
-   },
-   "moving_averages": {
-    "SMA10": 134.437,
-    "SMA20": 136.219,
-    "SMA50": 135.6154,
-    "SMA100": 126.0863,
-    "SMA200": 109.2572
-   },
-   "price_above": [
-    "SMA100",
-    "SMA200"
-   ],
-   "price_below": [
-    "SMA10",
-    "SMA20",
-    "SMA50"
-   ],
-   "support": [
-    72.27,
-    102.44,
-    118.22
-   ],
-   "resistance": [
-    148.39,
-    162.78,
-    192.95
-   ],
-   "trend_60d": "sideways",
-   "analysis_ar": [
-    "قراءة المحفظة من تقرير ٦ ديسمبر (ملفات إغلاق اليوم مش فيها قراءة فنية للمحفظة)؛ المؤشرات تحت لإغلاق 2026-12-07.",
-    "RSI(14) عند 47.6؛ MACD -0.4104 مقابل الإشارة 0.5071 (بيعي)؛ Stochastic %K 12 / %D 11؛ ADX 17 (+DI 20 / -DI 25)؛ CCI(20) -105.",
-    "أقرب دعم 118.22 وأقرب مقاومة 148.39 (محاور كلاسيكية يومية من TradingView)؛ قراءة التقرير السابقة: احتفاظ / محايد."
-   ],
-   "tradingview": "https://www.tradingview.com/symbols/EGX-ETEL/"
-  },
-  {
-   "ticker": "ABUK",
-   "role": "holding",
-   "name_en": "Abu Qir Fertilizers",
-   "name_ar": "أبو قير للأسمدة",
-   "date": "2026-12-07",
-   "close": 70.83,
-   "stance": "بيع / تجنب (قراءة فنية)",
-   "stance_en": "SELL / AVOID (technical stance)",
-   "score": -3.1,
-   "indicators": {
-    "RSI14": 37.06,
-    "MACD": {
-     "value": -3.0797,
-     "signal": -3.1229,
-     "dir": "bullish"
-    },
-    "Stoch": {
-     "K": 15.87,
-     "D": 12.26
-    },
-    "ADX": {
-     "adx": 27.74,
-     "plusDI": 23.84,
-     "minusDI": 20.04
-    }
-   },
-   "moving_averages": {
-    "SMA10": 71.955,
-    "SMA20": 74.17,
-    "SMA50": 81.432,
-    "SMA100": 81.2545,
-    "SMA200": 80.2805
-   },
-   "price_above": [],
-   "price_below": [
-    "SMA10",
-    "SMA20",
-    "SMA50",
-    "SMA100",
-    "SMA200"
-   ],
-   "support": [
-    44.2,
-    60.88,
-    66.44
-   ],
-   "resistance": [
-    83.12,
-    94.24,
-    110.92
-   ],
-   "trend_60d": "down",
-   "analysis_ar": [
-    "قراءة المحفظة من تقرير ٦ ديسمبر (ملفات إغلاق اليوم مش فيها قراءة فنية للمحفظة)؛ المؤشرات تحت لإغلاق 2026-12-07.",
-    "RSI(14) عند 37.1؛ MACD -3.0797 مقابل الإشارة -3.1229 (شرائي)؛ Stochastic %K 16 / %D 12؛ ADX 28 (+DI 24 / -DI 20)؛ CCI(20) -109.",
-    "أقرب دعم 66.44 وأقرب مقاومة 83.12 (محاور كلاسيكية يومية من TradingView)؛ قراءة التقرير السابقة: بيع / تجنب."
-   ],
-   "tradingview": "https://www.tradingview.com/symbols/EGX-ABUK/"
   }
  ],
  "tracker_summary": [
