@@ -1068,13 +1068,13 @@ function renderMore(){ const el=document.getElementById('v-more'); if(!el) retur
   const g=[['أسهمك',[['recs','◎','التوصيات','ترشيحات التقرير اليومي'],['analysis','▤','التحليل','مؤشرات ودعم ومقاومة'],['sizer','⌗','حاسبة الصفقة','حجم المركز والوقف'],['set','⚙','إعدادات الأسهم','القواعد والقطاعات']]],
     ['الشغل',[['out','↥','المخرجات','تقارير EGX اليومية'],['board','▥','البورد','تنظيم مهام الشغل'],['goal','⚑','أهداف الأسبوع','مستهدفات الفريق'],['idle','◌','الفاضيين','مين مش مشغول']]],
     ['الفريق',[['pos','▣','وظائف مفتوحة','تعيينات مقترحة'],['meet','◍','الاجتماعات','مواعيد ومحاضر'],['idea','✦','أفكار','أفكار لتحسين التطبيق'],['pend','✓','مستني موافقتك','قرارات محتاجة ردك']]],
-    ['عام',[['ask','؟','اسأل المدير',''],['log','☰','السجل',''],['office','⌂','المكتب 3D','']]]];
+    ['عام',[['push','◉','تنبيهات الموبايل','إشعار لما سعر الدخول يوصل'],['ask','؟','اسأل المدير',''],['log','☰','السجل',''],['office','⌂','المكتب 3D','']]]];
   el.innerHTML=g.map(x=>`<div class="mgh">${x[0]}</div><div class="tiles">`+x[1].map(y=>`<button data-m="${y[0]}"><span class="ic">${y[1]}</span><b>${y[2]}</b><span>${y[3]||''}</span></button>`).join('')+'</div>').join('');
   el.querySelectorAll('button[data-m]').forEach(b=>b.onclick=()=>{ const id=b.dataset.m; if(id==='sizer'||id==='set'){ STK_TAB=id; navGo('stocks'); } else navGo(id); }); }
 function renderTeam(){ const el=document.getElementById('v-team'); el.innerHTML='<div class="card offcard" id="offcard"><div class="oth"></div><div class="otx"><b style="font-size:14px">المكتب</b><div class="rl">شوف الفريق شغال — اضغط للتكبير</div></div></div>'; for(const a of AGENTS){ const ev=latest(a.id); const s=STATE[ev.state]; el.insertAdjacentHTML('beforeend',`<div class="card"><div class="row"><div class="av" style="background:${a.color}"></div><div><div class="nm">${a.name}</div><div class="rl">${a.role}</div></div></div><div class="stt"><span class="dot" style="background:${s.c}"></span><b>${a.g==='f'?s.f:s.m}</b> · ${ev.text||''}<span class="tm">${ev.t||''}${ev.approx?' تقريبًا':''}</span></div></div>`); } }
 function renderBoard(){ const el=document.getElementById('v-board'); el.innerHTML=''; for(const [k,lab] of [...STAGES].reverse()){ const items=(DATA.board||[]).filter(b=>b.stage===k); el.insertAdjacentHTML('beforeend',`<h3>${lab} (${items.length})</h3>`); items.forEach(b=>el.insertAdjacentHTML('beforeend',`<div class="card"><div class="t"><span>${b.title}</span><span class="sb s-${k}">${lab}</span></div></div>`)); } }
 document.querySelectorAll('#tbar button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button,.view,#tbar button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); b.scrollIntoView({inline:'center',block:'nearest'}); document.getElementById('v-'+b.dataset.v).classList.add('on'); });
-function navGo(v){ const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.body.classList.remove('sh-on'); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+tabFor(v)+'"]'); if(nb) nb.classList.add('on'); const el=document.getElementById('v-'+v); if(!el) return; el.classList.add('on'); renderSubnav(v); if(v==='stocks') renderStocks(); onResize(); }
+function navGo(v){ const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.body.classList.remove('sh-on'); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+tabFor(v)+'"]'); if(nb) nb.classList.add('on'); const el=document.getElementById('v-'+v); if(!el) return; el.classList.add('on'); renderSubnav(v); if(v==='stocks') renderStocks(); if(v==='push'){ try{ renderPush(); }catch(e){} } onResize(); }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(b.id==='moreBtn'){ navGo('more'); return; } if(!b.dataset.v) return; navGo(b.dataset.v); });
 { const bell=document.getElementById('bell'); if(bell) bell.onclick=()=>navGo('pend'); }
 { const ob=document.getElementById('offBack'); if(ob) ob.onclick=()=>navGo('team'); }
@@ -1183,12 +1183,79 @@ function eaCheck(){
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ window.__eaAC=window.__eaAC||new AC(); if(window.__eaAC.state==='suspended') window.__eaAC.resume().catch(()=>{}); } }catch(e){}
 },{once:true,passive:true}); });
 
+// ===== تنبيهات الموبايل (Web Push) =====
+const PUSH_API='https://mt-alerts.mt-alerts-office.workers.dev';
+const VAPID_PUB='BDzOPwoD15d2J_hcepKBmhlJJxfwQLDkFsFJTAXwAPwYJ7femORdNaMd42jDsp6wQYlONTRUrqOzwPM7UE8_wdc';
+function urlB64ToUint8Array(b64){ const pad='='.repeat((4-b64.length%4)%4); const s=(b64+pad).replace(/-/g,'+').replace(/_/g,'/'); const raw=atob(s); const out=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i); return out; }
+function pushIsIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }
+function pushStandalone(){ try{ return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){ return false; } }
+function pushSupported(){ return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window); }
+function pushMsg(t){ const el=document.getElementById('pushMsg'); if(el) el.textContent=t||''; }
+async function pushCurrent(){ try{ if(!('serviceWorker' in navigator)) return null; const reg=await navigator.serviceWorker.getRegistration('./'); if(!reg) return null; return await reg.pushManager.getSubscription(); }catch(e){ return null; } }
+async function renderPush(){
+  const el=document.getElementById('v-push'); if(!el) return;
+  const ios=pushIsIOS(), stand=pushStandalone(), sup=pushSupported();
+  const sub=await pushCurrent();
+  const perm=(('Notification' in window)?Notification.permission:'denied');
+  let st,cls;
+  if(sub) st='شغال ✅ — التنبيهات مفعّلة على الجهاز ده';
+  else if(!sup) st='المتصفح ده مش بيدعم الإشعارات';
+  else if(perm==='denied') st='الإشعارات مقفولة من إعدادات المتصفح — افتحها واسمح';
+  else st='مقفولة — اضغط «تشغيل التنبيهات»';
+  const steps = (ios&&!stand)
+    ? '<div class="card"><div class="rl" style="margin-bottom:6px">على iPhone لازم تضيف التطبيق على الشاشة الرئيسية الأول:</div>'
+      + '<div class="rl">١. افتح الموقع في Safari → زر المشاركة ↑ → «إضافة إلى الشاشة الرئيسية» → «إضافة».</div>'
+      + '<div class="rl" style="margin-top:6px">٢. افتحه من الأيقونة على الشاشة الرئيسية، وبعدين اضغط «تشغيل التنبيهات» ووافق على السماح.</div></div>'
+    : '';
+  el.innerHTML='<h3>تنبيهات الموبايل</h3>'
+    + '<div class="card"><div class="rl">إشعار على الموبايل لما سعر الدخول يوصل، حتى والتطبيق مقفول.</div>'
+    + '<div class="rl" id="pushState" style="margin-top:8px;color:'+(sub?'var(--green)':'var(--mut)')+'">'+st+'</div>'
+    + '<button class="go" id="pushBtn" style="border:0;width:100%;margin-top:8px">'+(sub?'تحديث التسجيل':'تشغيل التنبيهات')+'</button>'
+    + '<button class="go" id="pushTest" style="border:0;width:100%;margin-top:6px;background:var(--navy3);color:var(--txt)">جرّب التنبيه</button>'
+    + '<div class="rl" id="pushMsg" style="margin-top:6px"></div></div>'
+    + steps;
+  const b=document.getElementById('pushBtn'), t=document.getElementById('pushTest');
+  if(b) b.onclick=pushEnable;
+  if(t) t.onclick=pushTest;
+}
+function pushTimeout(p,ms,label){ return Promise.race([p,new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('وقت أطول من اللازم في: '+label)); },ms); })]); }
+async function pushEnable(){
+  pushMsg('بنجهّز...');
+  try{
+    if(!pushSupported()){ pushMsg('المتصفح ده مش بيدعم الإشعارات. على iPhone محتاج iOS 16.4 أو أحدث ومن الأيقونة على الشاشة الرئيسية.'); return; }
+    pushMsg('بنسجّل خدمة الإشعارات...');
+    await pushTimeout(navigator.serviceWorker.register('./sw.js'),15000,'تسجيل الخدمة');
+    const reg=await pushTimeout(navigator.serviceWorker.ready,15000,'تجهيز الخدمة');
+    pushMsg('بنطلب السماح بالإشعارات...');
+    const perm=await pushTimeout(Notification.requestPermission(),20000,'طلب السماح');
+    if(perm!=='granted'){ pushMsg('لازم توافق على السماح بالإشعارات.'); renderPush(); return; }
+    pushMsg('بنربط الجهاز...');
+    let sub=await pushTimeout(reg.pushManager.getSubscription(),15000,'قراءة التسجيل');
+    if(!sub){ sub=await pushTimeout(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8Array(VAPID_PUB)}),25000,'ربط الجهاز بالسيرفر'); }
+    pushMsg('بنبعت التسجيل للسيرفر...');
+    const r=await pushTimeout(fetch(PUSH_API+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),ua:navigator.userAgent})}),20000,'إرسال التسجيل');
+    if(!r.ok) throw new Error('server '+r.status);
+    pushMsg('تم ✅ هتوصلك إشعارات على الجهاز ده.');
+    renderPush();
+  }catch(e){ pushMsg('ما نجحش: '+(e&&e.message?e.message:e)); }
+}
+async function pushTest(){
+  pushMsg('بنبعت تجربة...');
+  try{
+    const sub=await pushCurrent();
+    if(!sub){ pushMsg('شغّل التنبيهات الأول.'); return; }
+    const r=await fetch(PUSH_API+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});
+    pushMsg(r.ok?'اتبعتت — المفروض يوصلك إشعار دلوقتي.':'ما اتبعتتش ('+r.status+') — جرّب تاني.');
+  }catch(e){ pushMsg('ما اتبعتتش: '+(e&&e.message?e.message:e)); }
+}
+
 (async()=>{ await loadData(); onResize(); applyState(true);
   const q=new URLSearchParams(location.search); if(q.get('night')==='1') setNight(true); if(q.get('dist')){ const k=+q.get('dist'); camera.position.sub(controls.target).multiplyScalar(k).add(controls.target); } if(q.get('look')){ const [x,z]=q.get('look').split(',').map(Number); controls.target.set(x,0.6,z); camera.position.x+=x; camera.position.z+=z; }
   if(q.get('tab')){ navGo(q.get('tab')); }
   // Instant mode (screenshots): jump to destinations
   if(q.get('instant')==='1'){ for(const id in CH){ const c=CH[id]; if(c.path.length){ const l=c.path[c.path.length-1]; c.pos.copy(l); c.path=[]; arrive(c); c.g.rotation.y=c.dest.face; } } }
   try{ eaCheck(); }catch(e){}
+  try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){}
   loop(); const CURV=((document.querySelector('script[src*="main.js"]')||{}).src||'').split('v=')[1]||'';
   setInterval(async()=>{ await loadData(); applyState(false); try{ eaCheck(); }catch(e){}
     try{ const h=await (await fetch('index.html?'+Date.now())).text(); const m=h.match(/main\.js\?v=([0-9a-z]+)/); if(m&&CURV&&m[1]!==CURV){ location.reload(); } }catch(e){}
