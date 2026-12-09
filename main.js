@@ -433,7 +433,7 @@ function indCell(label,value,status,stColor){
   return `<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 8px"><div style="color:#9fb0cf;font-size:10.5px">${label}</div><div dir="ltr" style="font-weight:700;font-size:13px;margin-top:1px;text-align:right">${value}</div>${status?`<div style="font-size:10.5px;color:${stColor||'#9fb0cf'};margin-top:1px">${status}</div>`:''}</div>`;
 }
 function rsiStat(v){ if(v==null) return ['','#9fb0cf']; if(v>=70) return ['تشبع شرائي','#ffb0a8']; if(v<=30) return ['تشبع بيعي','#8ff0c2']; return ['محايد','#9fb0cf']; }
-function chip(x,kind){ const c=kind==='sup'?'background:#0f3a2c;color:#8ff0c2;border:1px solid #1d5c43':'background:#3d1a1e;color:#ffb0a8;border:1px solid #6b2a30'; return `<span dir="ltr" style="${c};border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:600">${isFinite(+x)&&x!==''&&x!=null?(+x).toFixed(2):x}</span>`; }
+function chip(x,kind){ const c=kind==='sup'?'background:#0f3a2c;color:#8ff0c2;border:1px solid #1d5c43':'background:#3d1a1e;color:#ffb0a8;border:1px solid #6b2a30'; return `<span dir="ltr" style="${c};border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:600">${x}</span>`; }
 function stockCard(x){
   const ind=x.indicators||{};
   const macdDir=ind.MACD?(ind.MACD.dir==='bullish'?['شرائي','#8ff0c2']:['هابط','#ffb0a8']):['','#9fb0cf'];
