@@ -571,20 +571,27 @@ function recLvls(x){
 function recCard(x){
   const trend=x.trend_60d==='up'?['صاعد','#8ff0c2']:x.trend_60d==='down'?['هابط','#ffb0a8']:['عرضي','#f0cf7a'];
   const scoreCol=(x.score||0)>=5?'#8ff0c2':(x.score||0)>=3.5?'#f0cf7a':'#ffb0a8';
+  const L=recLvls(x);
+  const rsi=(x.indicators&&x.indicators.RSI14!=null)?x.indicators.RSI14:null;
+  const box=(k,v,col)=>`<div style="background:#111725;border:1px solid #232B3A;border-radius:9px;padding:7px 4px;text-align:center"><div style="color:#8A94A6;font-size:9.5px">${k}</div><div dir="ltr" style="font-weight:800;font-size:13px;margin-top:2px${col?';color:'+col:''}">${v}</div></div>`;
+  const why=[trend[0]+' ٦٠ يوم',(x.score!=null?'تقييم '+x.score+'/10':''),(rsi!=null?'RSI '+rsi:'')].filter(Boolean).join(' · ');
+  let det='';
+  det+=mtbl('بيانات',[['الإقفال',x.close??'-'],['التقييم',x.score!=null?x.score+'/10':'-'],['الترند ٦٠ يوم',trend[0],'rtl']]);
+  if(L) det+=mtbl('المستويات',[['منطقة الدخول',L.e1+'–'+L.e2],['الوقف',L.stop],['هدف ١',L.t1||'-'],['هدف ٢',L.t2||'-']]);
+  const ar=(x.analysis_ar||[]).filter(Boolean);
+  if(ar.length) det+='<div class="mt"><div class="mt-h">التحليل</div><div style="padding:9px 10px;font-size:11.5px;line-height:1.6;color:#C9D2E2">'+ar.map(t=>escH(t)).join('<br><br>')+'</div></div>';
   return `<div class="card" style="padding:12px">`
-    +`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">`
-    +`<span class="sb" style="${stanceStyle(x.stance)};flex-shrink:0">${escH((x.stance||'').replace(/\s*\(.*?\)\s*/g,''))}</span>`
-    +`<div style="flex:1;min-width:110px"><b dir="ltr" style="font-size:15px">${escH(x.ticker)}</b> <span class="rl" style="font-size:12px">${escH(x.name_ar||'')}</span></div>`
+    +`<div data-rc="${escH(x.ticker)}" style="display:flex;align-items:center;justify-content:space-between;gap:8px">`
+    +`<div style="min-width:0"><b dir="ltr" style="font-size:17px">${escH(x.ticker)}</b><div class="rl" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(x.name_ar||'')}</div></div>`
+    +`<span class="sb" style="${stanceStyle(x.stance)};flex-shrink:0">${escH((x.stance||'').replace(/\s*\(.*?\)\s*/g,''))}${x.score!=null?' · '+x.score+'/10':''}</span>`
     +`</div>`
-    +`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الإقفال</div><div dir="ltr" style="font-weight:700;font-size:14px">${x.close??'-'}</div><div style="color:#9fb0cf;font-size:9px;margin-top:2px">${priceNote()}</div></div>`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">التقييم</div><div dir="ltr" style="font-weight:700;font-size:14px;color:${scoreCol}">${x.score!=null?x.score+'/10':'-'}</div></div>`
-    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٦٠ يوم</div><div style="font-weight:700;font-size:13px;color:${trend[1]};margin-top:2px">${trend[0]}</div>${spark60(x.ticker)}</div>`
+    +`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">`
+    +box('دخول',L?(L.e1+'–'+L.e2):(x.close??'-'),'')
+    +box('وقف',L?L.stop:'-','#ffb0a8')
+    +box('هدف',L?(L.t1||'-'):'-','#8ff0c2')
     +`</div>`
-    +(()=>{ const L=recLvls(x); if(!L) return ''; const cell=(t,v)=>`<div style="flex:1;text-align:center"><div style="color:#9fb0cf;font-size:10px">${t}</div><b dir="ltr" style="font-size:12.5px">${v}</b></div>`;
-      return `<div style="margin-top:6px;background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 6px 7px"><div style="color:#9fb0cf;font-size:10px;margin-bottom:4px">المستويات كما وردت في التحليل</div><div style="display:flex;align-items:center;gap:4px">`
-        +cell('دخول',L.e1+'–'+L.e2)+cell('وقف',L.stop)+cell('هدف ١',L.t1||'-')+cell('هدف ٢',L.t2||'-')
-        +`</div></div>`; })()
+    +`<div class="rl" style="font-size:11px;margin-top:8px">${escH(why)} · اضغط للتفاصيل</div>`
+    +`<div class="odet" id="rcd-${escH(x.ticker)}">${det}</div>`
     +`</div>`;
 }
 function anlSec(t,n){ return `<div style="display:flex;align-items:center;gap:8px;margin:14px 2px 8px"><span style="color:#f0cf7a;font-weight:700;font-size:14px">${t}</span><span style="background:#1b3466;color:#9fb0cf;border-radius:99px;padding:1px 9px;font-size:11px">${n}</span><span style="flex:1;height:1px;background:#1b3466"></span></div>`; }
@@ -612,6 +619,7 @@ function renderRecs(){
     h+='</table><div class="rl" style="font-size:11px;margin-top:8px;text-align:center">عمود «آخر سعر» = '+priceNote()+'</div></div>';
   }
   el.innerHTML=h;
+  el.querySelectorAll('[data-rc]').forEach(r=>r.onclick=()=>{ const d=document.getElementById('rcd-'+r.dataset.rc); if(d) d.classList.toggle('on'); });
 }
 function renderAnalysis(){
   const el=document.getElementById('v-analysis'); if(!el) return;
