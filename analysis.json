@@ -1,39 +1,39 @@
 {
- "report_date": "2026-12-08",
+ "report_date": "2026-12-09",
  "stocks": [
   {
    "ticker": "SNFC",
    "role": "pick",
    "name_en": "Sharkia National Food",
    "name_ar": "الشرقية الوطنية للأغذية",
-   "date": "2026-12-08",
-   "close": 11.79,
+   "date": "2026-12-09",
+   "close": 11.84,
    "stance": "شراء (قراءة فنية)",
    "stance_en": "BUY (technical stance)",
    "score": 6.0,
    "indicators": {
-    "RSI14": 66.8,
+    "RSI14": 68.0,
     "MACD": {
-     "value": 0.1286,
-     "signal": 0.0799,
+     "value": 0.1504,
+     "signal": 0.094,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 85.9,
-     "D": 87.1
+     "K": 91.3,
+     "D": 92.4
     },
     "ADX": {
-     "adx": 21.5,
-     "plusDI": 27.5,
-     "minusDI": 9.9
+     "adx": 23.3,
+     "plusDI": 26.4,
+     "minusDI": 9.5
     }
    },
    "moving_averages": {
-    "SMA10": 11.41,
-    "SMA20": 11.355,
-    "SMA50": 11.216,
-    "SMA100": 11.117,
-    "SMA200": 11.188
+    "SMA10": 11.463,
+    "SMA20": 11.386,
+    "SMA50": 11.224,
+    "SMA100": 11.121,
+    "SMA200": 11.197
    },
    "price_above": [
     "SMA10",
@@ -54,44 +54,44 @@
    ],
    "trend_60d": "sideways",
    "analysis_ar": [
-    "RSI(14) عند 66.8؛ MACD 0.129 مقابل الإشارة 0.080 (شرائي)؛ Stochastic %K 86 / %D 87؛ ADX 22 (+DI 28 / -DI 10)؛ CCI(20) 272؛ OBV صاعد.",
-    "منطقة دخول 11.79-12.50؛ وقف الخسارة تحت 11.67 (أقرب دعم)؛ الأهداف 12.50 ثم 14.08. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+    "RSI(14) عند 68.0؛ MACD 0.150 مقابل الإشارة 0.094 (شرائي)؛ Stochastic %K 91 / %D 92؛ ADX 23 (+DI 26 / -DI 10)؛ CCI(20) 224؛ OBV صاعد.",
+    "منطقة دخول 11.84-12.50؛ وقف الخسارة تحت 11.67 (أقرب دعم)؛ الأهداف 12.50 ثم 14.04. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-SNFC/"
   },
   {
-   "ticker": "SDTI",
+   "ticker": "ETRS",
    "role": "pick",
-   "name_en": "Sharm Dreams Co. for Tourism Investment",
-   "name_ar": "شارم دريمز للاستثمار السياحي",
-   "date": "2026-12-08",
-   "close": 88.75,
+   "name_en": "Egyptian Transport (EGYTRAN)",
+   "name_ar": "المصرية للنقل (إيجيترانس)",
+   "date": "2026-12-09",
+   "close": 11.31,
    "stance": "شراء (قراءة فنية)",
    "stance_en": "BUY (technical stance)",
-   "score": 8.4,
+   "score": 6.1,
    "indicators": {
-    "RSI14": 53.5,
+    "RSI14": 60.4,
     "MACD": {
-     "value": 1.7824,
-     "signal": 1.4009,
+     "value": 0.0938,
+     "signal": 0.0896,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 48.1,
-     "D": 51.6
+     "K": 56.0,
+     "D": 50.2
     },
     "ADX": {
-     "adx": 36.4,
-     "plusDI": 28.8,
-     "minusDI": 10.4
+     "adx": 15.5,
+     "plusDI": 26.2,
+     "minusDI": 12.7
     }
    },
    "moving_averages": {
-    "SMA10": 88.649,
-    "SMA20": 86.51,
-    "SMA50": 85.187,
-    "SMA100": 76.922,
-    "SMA200": 59.52
+    "SMA10": 11.035,
+    "SMA20": 11.028,
+    "SMA50": 10.745,
+    "SMA100": 10.819,
+    "SMA200": 9.607
    },
    "price_above": [
     "SMA10",
@@ -101,6 +101,123 @@
     "SMA200"
    ],
    "price_below": [],
+   "support": [
+    9.82,
+    10.21,
+    10.694
+   ],
+   "resistance": [
+    11.688
+   ],
+   "trend_60d": "sideways",
+   "analysis_ar": [
+    "RSI(14) عند 60.4؛ MACD 0.094 مقابل الإشارة 0.090 (شرائي، تقاطع لأعلى حديث)؛ Stochastic %K 56 / %D 50؛ ADX 15 (+DI 26 / -DI 13)؛ CCI(20) 221؛ OBV صاعد.",
+    "منطقة دخول 11.31-11.69؛ وقف الخسارة تحت 10.69 (أقرب دعم)؛ الأهداف 11.69 ثم 13.33. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-ETRS/"
+  },
+  {
+   "ticker": "MBEG",
+   "role": "pick",
+   "name_en": "MB for Engineering & Contracting",
+   "name_ar": "إم بي للهندسة والمقاولات",
+   "date": "2026-12-09",
+   "close": 6.29,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 5.9,
+   "indicators": {
+    "RSI14": 62.4,
+    "MACD": {
+     "value": 0.1747,
+     "signal": -0.0174,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 58.4,
+     "D": 75.5
+    },
+    "ADX": {
+     "adx": 20.5,
+     "plusDI": 42.4,
+     "minusDI": 17.2
+    }
+   },
+   "moving_averages": {
+    "SMA10": 5.552,
+    "SMA20": 5.347,
+    "SMA50": 5.613,
+    "SMA100": 5.86,
+    "SMA200": 4.86
+   },
+   "price_above": [
+    "SMA10",
+    "SMA20",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "price_below": [],
+   "support": [
+    4.66,
+    4.79,
+    5.72
+   ],
+   "resistance": [
+    7.0,
+    7.415,
+    7.74
+   ],
+   "trend_60d": "down",
+   "analysis_ar": [
+    "RSI(14) عند 62.4؛ MACD 0.175 مقابل الإشارة -0.017 (شرائي)؛ Stochastic %K 58 / %D 75؛ ADX 21 (+DI 42 / -DI 17)؛ CCI(20) 181؛ OBV صاعد.",
+    "منطقة دخول 6.29-7.00؛ وقف الخسارة تحت 5.72 (أقرب دعم)؛ الأهداف 7.00 ثم 9.65. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+   ],
+   "tradingview": "https://www.tradingview.com/symbols/EGX-MBEG/"
+  },
+  {
+   "ticker": "SDTI",
+   "role": "pick",
+   "name_en": "Sharm Dreams Co. for Tourism Investment",
+   "name_ar": "شارم دريمز للاستثمار السياحي",
+   "date": "2026-12-09",
+   "close": 88.37,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 8.4,
+   "indicators": {
+    "RSI14": 52.9,
+    "MACD": {
+     "value": 1.6388,
+     "signal": 1.4485,
+     "dir": "bullish"
+    },
+    "Stoch": {
+     "K": 45.9,
+     "D": 50.2
+    },
+    "ADX": {
+     "adx": 36.3,
+     "plusDI": 27.5,
+     "minusDI": 12.9
+    }
+   },
+   "moving_averages": {
+    "SMA10": 89.128,
+    "SMA20": 86.597,
+    "SMA50": 85.275,
+    "SMA100": 77.329,
+    "SMA200": 59.802
+   },
+   "price_above": [
+    "SMA20",
+    "SMA50",
+    "SMA100",
+    "SMA200"
+   ],
+   "price_below": [
+    "SMA10"
+   ],
    "support": [
     75.01,
     80.22,
@@ -113,134 +230,17 @@
    ],
    "trend_60d": "up",
    "analysis_ar": [
-    "RSI(14) عند 53.5؛ MACD 1.782 مقابل الإشارة 1.401 (شرائي)؛ Stochastic %K 48 / %D 52؛ ADX 36 (+DI 29 / -DI 10)؛ CCI(20) 57؛ OBV صاعد.",
-    "منطقة دخول 88.75-89.00؛ وقف الخسارة تحت 82.25 (أقرب دعم)؛ الأهداف 89.00 ثم 118.38. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
+    "RSI(14) عند 52.9؛ MACD 1.639 مقابل الإشارة 1.448 (شرائي)؛ Stochastic %K 46 / %D 50؛ ADX 36 (+DI 28 / -DI 13)؛ CCI(20) 29؛ OBV صاعد.",
+    "منطقة دخول 88.37-89.00؛ وقف الخسارة تحت 82.25 (أقرب دعم)؛ الأهداف 89.00 ثم 118.29. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-SDTI/"
-  },
-  {
-   "ticker": "TANM",
-   "role": "pick",
-   "name_en": "Tanmiya for Real Estate Investment",
-   "name_ar": "تنمية للاستثمار العقاري",
-   "date": "2026-12-08",
-   "close": 5.99,
-   "stance": "شراء (قراءة فنية)",
-   "stance_en": "BUY (technical stance)",
-   "score": 5.9,
-   "indicators": {
-    "RSI14": 58.7,
-    "MACD": {
-     "value": -0.0248,
-     "signal": -0.0962,
-     "dir": "bullish"
-    },
-    "Stoch": {
-     "K": 68.4,
-     "D": 70.9
-    },
-    "ADX": {
-     "adx": 20.9,
-     "plusDI": 32.7,
-     "minusDI": 21.8
-    }
-   },
-   "moving_averages": {
-    "SMA10": 5.432,
-    "SMA20": 5.559,
-    "SMA50": 5.702,
-    "SMA100": 6.057,
-    "SMA200": 5.446
-   },
-   "price_above": [
-    "SMA10",
-    "SMA20",
-    "SMA50",
-    "SMA200"
-   ],
-   "price_below": [
-    "SMA100"
-   ],
-   "support": [
-    4.281,
-    4.683,
-    5.002
-   ],
-   "resistance": [
-    6.395,
-    6.93,
-    7.19
-   ],
-   "trend_60d": "down",
-   "analysis_ar": [
-    "RSI(14) عند 58.7؛ MACD -0.025 مقابل الإشارة -0.096 (شرائي)؛ Stochastic %K 68 / %D 71؛ ADX 21 (+DI 33 / -DI 22)؛ CCI(20) 118؛ OBV صاعد.",
-    "منطقة دخول 5.99-6.39؛ وقف الخسارة تحت 5.00 (أقرب دعم)؛ الأهداف 6.39 ثم 9.70. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
-   ],
-   "tradingview": "https://www.tradingview.com/symbols/EGX-TANM/"
-  },
-  {
-   "ticker": "AJWA",
-   "role": "pick",
-   "name_en": "Ajwa for Food Industries",
-   "name_ar": "أجواء للصناعات الغذائية",
-   "date": "2026-12-08",
-   "close": 309.05,
-   "stance": "شراء (قراءة فنية)",
-   "stance_en": "BUY (technical stance)",
-   "score": 8.6,
-   "indicators": {
-    "RSI14": 67.7,
-    "MACD": {
-     "value": 22.4933,
-     "signal": 21.2373,
-     "dir": "bullish"
-    },
-    "Stoch": {
-     "K": 76.0,
-     "D": 83.4
-    },
-    "ADX": {
-     "adx": 24.0,
-     "plusDI": 28.2,
-     "minusDI": 18.4
-    }
-   },
-   "moving_averages": {
-    "SMA10": 304.955,
-    "SMA20": 286.225,
-    "SMA50": 241.662,
-    "SMA100": 212.564,
-    "SMA200": 173.981
-   },
-   "price_above": [
-    "SMA10",
-    "SMA20",
-    "SMA50",
-    "SMA100",
-    "SMA200"
-   ],
-   "price_below": [],
-   "support": [
-    206.4,
-    232.0,
-    259.0
-   ],
-   "resistance": [
-    327.7
-   ],
-   "trend_60d": "up",
-   "analysis_ar": [
-    "RSI(14) عند 67.7؛ MACD 22.493 مقابل الإشارة 21.237 (شرائي)؛ Stochastic %K 76 / %D 83؛ ADX 24 (+DI 28 / -DI 18)؛ CCI(20) 77؛ OBV صاعد.",
-    "منطقة دخول 309.05-327.70؛ وقف الخسارة تحت 259.00 (أقرب دعم)؛ الأهداف 327.70 ثم 391.66. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
-   ],
-   "tradingview": "https://www.tradingview.com/symbols/EGX-AJWA/"
   },
   {
    "ticker": "SAUD",
    "role": "pick",
    "name_en": "Al Baraka Bank Egypt",
    "name_ar": "بنك البركة مصر",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "close": 23.5,
    "stance": "شراء (قراءة فنية)",
    "stance_en": "BUY (technical stance)",
@@ -248,26 +248,26 @@
    "indicators": {
     "RSI14": 60.5,
     "MACD": {
-     "value": 0.1978,
-     "signal": 0.1603,
+     "value": 0.2644,
+     "signal": 0.1811,
      "dir": "bullish"
     },
     "Stoch": {
      "K": 78.6,
-     "D": 44.4
+     "D": 66.2
     },
     "ADX": {
-     "adx": 13.7,
-     "plusDI": 29.2,
-     "minusDI": 14.5
+     "adx": 15.1,
+     "plusDI": 27.8,
+     "minusDI": 13.8
     }
    },
    "moving_averages": {
-    "SMA10": 22.341,
-    "SMA20": 22.563,
-    "SMA50": 21.927,
-    "SMA100": 22.539,
-    "SMA200": 21.722
+    "SMA10": 22.496,
+    "SMA20": 22.628,
+    "SMA50": 21.955,
+    "SMA100": 22.558,
+    "SMA200": 21.751
    },
    "price_above": [
     "SMA10",
@@ -279,7 +279,7 @@
    "price_below": [],
    "support": [
     20.82,
-    21.64,
+    21.65,
     22.775
    ],
    "resistance": [
@@ -289,7 +289,7 @@
    ],
    "trend_60d": "sideways",
    "analysis_ar": [
-    "RSI(14) عند 60.5؛ MACD 0.198 مقابل الإشارة 0.160 (شرائي، تقاطع لأعلى حديث)؛ Stochastic %K 79 / %D 44؛ ADX 14 (+DI 29 / -DI 14)؛ CCI(20) 149؛ OBV صاعد.",
+    "RSI(14) عند 60.5؛ MACD 0.264 مقابل الإشارة 0.181 (شرائي)؛ Stochastic %K 79 / %D 66؛ ADX 15 (+DI 28 / -DI 14)؛ CCI(20) 150؛ OBV صاعد.",
     "منطقة دخول 23.50-24.13؛ وقف الخسارة تحت 22.77 (أقرب دعم)؛ الأهداف 24.13 ثم 29.46. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-SAUD/"
@@ -299,34 +299,34 @@
    "role": "holding",
    "name_en": "Abu Qir Fertilizers",
    "name_ar": "أبو قير للأسمدة",
-   "date": "2026-12-08",
-   "close": 68.25,
+   "date": "2026-12-09",
+   "close": 68.12,
    "stance": "بيع / تجنب (قراءة فنية)",
    "stance_en": "SELL / AVOID (technical stance)",
    "score": -6.1,
    "indicators": {
-    "RSI14": 32.7,
+    "RSI14": 32.5,
     "MACD": {
-     "value": -3.1927,
-     "signal": -3.1369,
+     "value": -3.2552,
+     "signal": -3.1606,
      "dir": "bearish"
     },
     "Stoch": {
-     "K": 1.2,
-     "D": 14.9
+     "K": 3.5,
+     "D": 7.2
     },
     "ADX": {
-     "adx": 26.0,
-     "plusDI": 22.3,
-     "minusDI": 23.8
+     "adx": 24.6,
+     "plusDI": 21.8,
+     "minusDI": 24.8
     }
    },
    "moving_averages": {
-    "SMA10": 71.409,
-    "SMA20": 73.87,
-    "SMA50": 81.017,
-    "SMA100": 81.2,
-    "SMA200": 80.275
+    "SMA10": 70.865,
+    "SMA20": 73.376,
+    "SMA50": 80.607,
+    "SMA100": 81.135,
+    "SMA200": 80.268
    },
    "price_above": [],
    "price_below": [
@@ -339,7 +339,7 @@
    "support": [
     62.01,
     63.7,
-    66.66
+    67.095
    ],
    "resistance": [
     72.5,
@@ -348,7 +348,7 @@
    ],
    "trend_60d": "down",
    "analysis_ar": [
-    "RSI(14) عند 32.7؛ MACD -3.193 مقابل الإشارة -3.137 (بيعي، تقاطع لأسفل حديث)؛ Stochastic %K 1 / %D 15؛ ADX 26 (+DI 22 / -DI 24)؛ CCI(20) -153؛ OBV هابط.",
+    "RSI(14) عند 32.5؛ MACD -3.255 مقابل الإشارة -3.161 (بيعي)؛ Stochastic %K 3 / %D 7؛ ADX 25 (+DI 22 / -DI 25)؛ CCI(20) -163؛ OBV هابط.",
     "الارتدادات نحو 72.50 مناطق بيع ما دام السعر تحتها؛ إغلاق يومي فوق 72.50 بحجم تداول مرتفع يلغي القراءة البيعية. التأكيد على TradingView: راجع إشارة MACD و+DI/-DI على الفريم اليومي."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-ABUK/"
@@ -358,58 +358,57 @@
    "role": "holding",
    "name_en": "Telecom Egypt",
    "name_ar": "المصرية للاتصالات",
-   "date": "2026-12-08",
-   "close": 134.75,
-   "stance": "احتفاظ / محايد (قراءة فنية)",
-   "stance_en": "HOLD / NEUTRAL (technical stance)",
-   "score": 1.6,
+   "date": "2026-12-09",
+   "close": 137.99,
+   "stance": "شراء (قراءة فنية)",
+   "stance_en": "BUY (technical stance)",
+   "score": 3.6,
    "indicators": {
-    "RSI14": 50.9,
+    "RSI14": 55.7,
     "MACD": {
-     "value": -0.3014,
-     "signal": 0.3454,
+     "value": 0.0459,
+     "signal": 0.2855,
      "dir": "bearish"
     },
     "Stoch": {
-     "K": 41.0,
-     "D": 23.0
+     "K": 66.5,
+     "D": 44.3
     },
     "ADX": {
-     "adx": 16.0,
-     "plusDI": 21.7,
-     "minusDI": 23.5
+     "adx": 15.4,
+     "plusDI": 25.5,
+     "minusDI": 22.1
     }
    },
    "moving_averages": {
-    "SMA10": 133.812,
-    "SMA20": 136.206,
-    "SMA50": 135.59,
-    "SMA100": 126.451,
-    "SMA200": 109.466
+    "SMA10": 133.691,
+    "SMA20": 136.356,
+    "SMA50": 135.655,
+    "SMA100": 126.843,
+    "SMA200": 109.691
    },
    "price_above": [
     "SMA10",
+    "SMA20",
+    "SMA50",
     "SMA100",
     "SMA200"
    ],
-   "price_below": [
-    "SMA20",
-    "SMA50"
-   ],
+   "price_below": [],
    "support": [
     107.0,
     113.75,
     129.015
    ],
    "resistance": [
-    140.427,
+    139.997,
     147.0,
     156.0
    ],
    "trend_60d": "sideways",
    "analysis_ar": [
-    "RSI(14) عند 50.9؛ MACD -0.301 مقابل الإشارة 0.345 (بيعي)؛ Stochastic %K 41 / %D 23؛ ADX 16 (+DI 22 / -DI 24)؛ CCI(20) -52؛ OBV هابط.",
-    "محايد بين 129.01 و140.43؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 129.01/140.43."
+    "RSI(14) عند 55.7؛ MACD 0.046 مقابل الإشارة 0.285 (بيعي)؛ Stochastic %K 67 / %D 44؛ ADX 15 (+DI 25 / -DI 22)؛ CCI(20) 5؛ OBV هابط.",
+    "منطقة دخول 137.99-140.00؛ وقف الخسارة تحت 129.01 (أقرب دعم)؛ الأهداف 140.00 ثم 181.97. التأكيد على TradingView: إغلاق يومي فوق منطقة الدخول بحجم تداول أعلى من متوسط 10 أيام، وRSI على فريم الساعة فوق 50."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-ETEL/"
   },
@@ -418,34 +417,34 @@
    "role": "holding",
    "name_en": "Madinet Masr",
    "name_ar": "مدينة مصر",
-   "date": "2026-12-08",
-   "close": 6.36,
-   "stance": "احتفاظ / محايد (قراءة فنية)",
-   "stance_en": "HOLD / NEUTRAL (technical stance)",
-   "score": -2.5,
+   "date": "2026-12-09",
+   "close": 6.25,
+   "stance": "بيع / تجنب (قراءة فنية)",
+   "stance_en": "SELL / AVOID (technical stance)",
+   "score": -3.6,
    "indicators": {
-    "RSI14": 42.3,
+    "RSI14": 39.7,
     "MACD": {
-     "value": -0.1044,
+     "value": -0.1169,
      "signal": -0.117,
      "dir": "bullish"
     },
     "Stoch": {
-     "K": 45.0,
-     "D": 51.3
+     "K": 31.3,
+     "D": 42.9
     },
     "ADX": {
-     "adx": 17.2,
-     "plusDI": 21.3,
-     "minusDI": 30.1
+     "adx": 17.6,
+     "plusDI": 19.8,
+     "minusDI": 31.5
     }
    },
    "moving_averages": {
-    "SMA10": 6.504,
-    "SMA20": 6.551,
-    "SMA50": 6.847,
-    "SMA100": 7.368,
-    "SMA200": 6.869
+    "SMA10": 6.506,
+    "SMA20": 6.517,
+    "SMA50": 6.826,
+    "SMA100": 7.346,
+    "SMA200": 6.873
    },
    "price_above": [],
    "price_below": [
@@ -467,8 +466,8 @@
    ],
    "trend_60d": "down",
    "analysis_ar": [
-    "RSI(14) عند 42.3؛ MACD -0.104 مقابل الإشارة -0.117 (شرائي)؛ Stochastic %K 45 / %D 51؛ ADX 17 (+DI 21 / -DI 30)؛ CCI(20) -48؛ OBV هابط.",
-    "محايد بين 6.19 و6.80؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 6.19/6.80."
+    "RSI(14) عند 39.7؛ MACD -0.117 مقابل الإشارة -0.117 (شرائي)؛ Stochastic %K 31 / %D 43؛ ADX 18 (+DI 20 / -DI 31)؛ CCI(20) -77؛ OBV هابط.",
+    "الارتدادات نحو 6.80 مناطق بيع ما دام السعر تحتها؛ إغلاق يومي فوق 6.80 بحجم تداول مرتفع يلغي القراءة البيعية. التأكيد على TradingView: راجع إشارة MACD و+DI/-DI على الفريم اليومي."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-MASR/"
   },
@@ -477,34 +476,34 @@
    "role": "holding",
    "name_en": "Taaleem Management Services",
    "name_ar": "تعليم لخدمات الإدارة",
-   "date": "2026-12-08",
-   "close": 20.01,
+   "date": "2026-12-09",
+   "close": 19.93,
    "stance": "احتفاظ / محايد (قراءة فنية)",
    "stance_en": "HOLD / NEUTRAL (technical stance)",
    "score": 2.2,
    "indicators": {
-    "RSI14": 48.6,
+    "RSI14": 47.5,
     "MACD": {
-     "value": -0.0028,
-     "signal": 0.0415,
+     "value": -0.0169,
+     "signal": 0.0298,
      "dir": "bearish"
     },
     "Stoch": {
-     "K": 50.9,
-     "D": 47.5
+     "K": 46.0,
+     "D": 48.7
     },
     "ADX": {
-     "adx": 15.8,
-     "plusDI": 18.7,
-     "minusDI": 26.0
+     "adx": 15.2,
+     "plusDI": 21.2,
+     "minusDI": 24.2
     }
    },
    "moving_averages": {
-    "SMA10": 20.111,
-    "SMA20": 20.239,
-    "SMA50": 20.165,
-    "SMA100": 19.499,
-    "SMA200": 17.498
+    "SMA10": 20.092,
+    "SMA20": 20.199,
+    "SMA50": 20.171,
+    "SMA100": 19.541,
+    "SMA200": 17.52
    },
    "price_above": [
     "SMA100",
@@ -516,9 +515,9 @@
     "SMA50"
    ],
    "support": [
-    17.61,
     18.71,
-    19.35
+    19.15,
+    19.55
    ],
    "resistance": [
     20.753,
@@ -527,8 +526,8 @@
    ],
    "trend_60d": "sideways",
    "analysis_ar": [
-    "RSI(14) عند 48.6؛ MACD -0.003 مقابل الإشارة 0.042 (بيعي)؛ Stochastic %K 51 / %D 47؛ ADX 16 (+DI 19 / -DI 26)؛ CCI(20) -64؛ OBV صاعد.",
-    "محايد بين 19.35 و20.75؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 19.35/20.75."
+    "RSI(14) عند 47.5؛ MACD -0.017 مقابل الإشارة 0.030 (بيعي)؛ Stochastic %K 46 / %D 49؛ ADX 15 (+DI 21 / -DI 24)؛ CCI(20) -40؛ OBV صاعد.",
+    "محايد بين 19.55 و20.75؛ إغلاق يومي خارج هذه المنطقة بحجم تداول أعلى من المتوسط يحسم الاتجاه. التأكيد على TradingView: راقب خط الانحدار لآخر 60 جلسة ومستويي 19.55/20.75."
    ],
    "tradingview": "https://www.tradingview.com/symbols/EGX-TALM/"
   }
@@ -537,17 +536,17 @@
   {
    "ticker": "AJWA",
    "name": "AJWA",
-   "status": "نشط",
+   "status": "انتهى",
    "first_pick_date": "2026-12-08",
    "first_pick_price": "309.05",
    "last_price": "309.05",
    "change_pct": "0",
-   "days_since_pick": "0",
-   "end_date": null,
+   "days_since_pick": "1",
+   "end_date": "2026-12-09",
    "days_picked": "1",
    "current_stance": "شراء",
-   "سعر الخروج": null,
-   "تاريخ الخروج": null
+   "سعر الخروج": "305.82",
+   "تاريخ الخروج": "2026-12-09"
   },
   {
    "ticker": "SDTI",
@@ -555,11 +554,11 @@
    "status": "نشط",
    "first_pick_date": "2026-12-01",
    "first_pick_price": "95",
-   "last_price": "88.75",
-   "change_pct": "-6.58",
-   "days_since_pick": "7",
+   "last_price": "88.37",
+   "change_pct": "-6.98",
+   "days_since_pick": "8",
    "end_date": null,
-   "days_picked": "6",
+   "days_picked": "7",
    "current_stance": "شراء",
    "سعر الخروج": null,
    "تاريخ الخروج": null
@@ -662,9 +661,9 @@
    "first_pick_price": "23.5",
    "last_price": "23.5",
    "change_pct": "0",
-   "days_since_pick": "0",
+   "days_since_pick": "1",
    "end_date": null,
-   "days_picked": "1",
+   "days_picked": "2",
    "current_stance": "شراء",
    "سعر الخروج": null,
    "تاريخ الخروج": null
@@ -765,9 +764,24 @@
    "status": "نشط",
    "first_pick_date": "2026-12-07",
    "first_pick_price": "11.75",
-   "last_price": "11.79",
-   "change_pct": "0.34",
-   "days_since_pick": "1",
+   "last_price": "11.84",
+   "change_pct": "0.77",
+   "days_since_pick": "2",
+   "end_date": null,
+   "days_picked": "3",
+   "current_stance": "شراء",
+   "سعر الخروج": null,
+   "تاريخ الخروج": null
+  },
+  {
+   "ticker": "ETRS",
+   "name": "إيجيترانس",
+   "status": "نشط",
+   "first_pick_date": "2026-11-29",
+   "first_pick_price": "11.1",
+   "last_price": "11.31",
+   "change_pct": "1.89",
+   "days_since_pick": "10",
    "end_date": null,
    "days_picked": "2",
    "current_stance": "شراء",
@@ -790,21 +804,6 @@
    "تاريخ الخروج": "2026-12-02"
   },
   {
-   "ticker": "ETRS",
-   "name": "إيجيترانس",
-   "status": "انتهى",
-   "first_pick_date": "2026-11-29",
-   "first_pick_price": "11.1",
-   "last_price": "11.1",
-   "change_pct": "0",
-   "days_since_pick": "1",
-   "end_date": "2026-11-30",
-   "days_picked": "1",
-   "current_stance": "شراء",
-   "سعر الخروج": "11",
-   "تاريخ الخروج": "2026-11-30"
-  },
-  {
    "ticker": "MENA",
    "name": "مينا للاستثمار السياحي والعقاري",
    "status": "انتهى",
@@ -820,19 +819,34 @@
    "تاريخ الخروج": "2026-11-29"
   },
   {
+   "ticker": "MBEG",
+   "name": "MBEG",
+   "status": "نشط",
+   "first_pick_date": "2026-12-09",
+   "first_pick_price": "6.29",
+   "last_price": "6.29",
+   "change_pct": "0",
+   "days_since_pick": "0",
+   "end_date": null,
+   "days_picked": "1",
+   "current_stance": "شراء",
+   "سعر الخروج": null,
+   "تاريخ الخروج": null
+  },
+  {
    "ticker": "TANM",
    "name": "TANM",
-   "status": "نشط",
+   "status": "انتهى",
    "first_pick_date": "2026-12-07",
    "first_pick_price": "5.92",
    "last_price": "5.99",
    "change_pct": "1.18",
-   "days_since_pick": "1",
-   "end_date": null,
+   "days_since_pick": "2",
+   "end_date": "2026-12-09",
    "days_picked": "2",
    "current_stance": "شراء",
-   "سعر الخروج": null,
-   "تاريخ الخروج": null
+   "سعر الخروج": "5.86",
+   "تاريخ الخروج": "2026-12-09"
   },
   {
    "ticker": "AIFI",
