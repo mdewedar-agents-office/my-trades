@@ -712,16 +712,34 @@ function exitBars(arr){
 function stkDash(st){
   const d=st.dashboard; if(!d) return '<div class="card"><div class="rl">لسه مفيش بيانات.</div></div>';
   let h='';
-  if(STK_UNLOCK){ const pct=d.open_pl_pct, pl=d.open_pl;
-    h+='<div style="padding:2px 2px 10px"><div class="rl">الرصيد الحالي</div><div class="bignum" dir="ltr" style="text-align:right">'+fx(d.equity,0)+' ج</div>'+(pl!=null?'<div style="font-size:13px;margin-top:2px"><span dir="ltr" class="'+(pl>=0?'up':'down')+'">'+(pl>=0?'+':'')+fx(pl,0)+' ج'+(pct!=null?' ('+(pct>=0?'+':'')+(pct*100).toFixed(1)+'%)':'')+'</span> <span class="rl">المراكز المفتوحة</span></div>':'')+'</div>'; }
-  h+='<h3>ملخص الأداء</h3><div class="card">'+kv('صفقات مقفولة',d.closed)+kv('نسبة الربح',pc(d.win_rate))+kv('العائد على رأس المال',pc(d.return_pct))+kv('صفقات مفتوحة',d.open_trades)+kv('محتاجة متابعة',d.attention);
-  if(STK_UNLOCK) h+=kv('صافي الربح (ج)',fx(d.net_pl))+kv('رأس المال (ج)',fx(d.capital,0))+kv('الرصيد الحالي (ج)',fx(d.equity))+kv('الرصيد المتاح دلوقتي (ج)',fx(d.equity-d.invested,0))+kv('الرسوم الكلية (ج)',fx(d.fees))+kv('المستثمر حاليًا (ج)',fx(d.invested))+kv('ربح/خسارة المفتوح (ج)',fx(d.open_pl))+chipPct(d.open_pl_pct);
-  else h+=kv('صافي الربح / الرصيد / الرسوم',MASK);
+  const row=(k,v,col)=>'<div class="mt-r"><span class="mt-k">'+k+'</span><b class="mt-v"'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
+  h+='<h3>ملخص الحساب</h3><div class="mt" style="margin-top:2px"><div class="mt-h">الأداء</div>';
+  if(STK_UNLOCK){
+    h+=row('صافي الربح المحقق',fx(d.net_pl),(d.net_pl>=0?'#19D184':'#FF5C5C'));
+    h+=row('غير المحقق الآن',fx(d.open_pl),(d.open_pl>=0?'#19D184':'#FF5C5C'));
+    h+=row('حقوق الملكية',fx(d.equity,0));
+    h+=row('رأس المال',fx(d.capital,0));
+    h+=row('الرصيد المتاح',fx(d.equity-d.invested,0));
+    h+=row('الرسوم الكلية',fx(d.fees));
+    h+=row('أقصى تراجع',fx(d.max_dd,0),(d.max_dd<0?'#FF5C5C':''));
+  } else { h+=row('صافي الربح / الرصيد / الرسوم',MASK); }
+  h+=row('نسبة الفوز',pc(d.win_rate));
+  h+=row('صفقات مقفولة',String(d.closed??'-'));
+  h+=row('صفقات مفتوحة',String(d.open_trades??'-'));
+  if(d.attention) h+=row('محتاجة متابعة',String(d.attention));
   h+='</div>';
   h+=decQueue(st);
   const hist=(st.history||[]).filter(x=>x.cum_pl!=null);
   if(STK_UNLOCK&&hist.length){
     h+='<h3>منحنى الربح التراكمي</h3><div class="card" style="padding:12px 8px 4px"><div id="eqc"></div><div class="eqf">'+[['7','1W'],['30','1M'],['90','3M'],['365','1Y'],['0','الكل']].map(a=>`<button data-eqf="${a[0]}"${a[0]==='0'?' class="on"':''}>${a[1]}</button>`).join('')+'</div></div>'; }
+  { const op=(st.open||[]);
+    if(op.length){ h+='<h3>المراكز المفتوحة ('+op.length+')</h3><div class="card" style="padding:0 10px"><div class="wrow whead" style="grid-template-columns:60px 1fr 1fr"><span>السهم</span><span>R</span><span>غير محقق</span></div>'
+      +op.map(p=>`<div class="wrow" style="grid-template-columns:60px 1fr 1fr" data-seg="open"><span class="hs" dir="ltr">${escH(p.stock)}</span><span dir="ltr" class="${+p.r_now>=0?'up':'down'}">${fx(p.r_now)}</span><span dir="ltr" class="${+p.unreal_pct>=0?'up':'down'}">${pc(p.unreal_pct)}</span></div>`).join('')
+      +'</div>'; }
+    const last=(st.history||[]).slice().sort((a,b)=>b.n-a.n).slice(0,5);
+    if(last.length){ h+='<h3>آخر 5 صفقات مقفولة</h3><div class="card" style="padding:0 10px"><div class="wrow whead" style="grid-template-columns:34px 1fr 84px"><span>#</span><span>السهم</span><span>العائد</span></div>'
+      +last.map(x=>`<div class="wrow" style="grid-template-columns:34px 1fr 84px"><span dir="ltr">${x.n}</span><span class="hs" dir="ltr">${escH(x.stock)}</span><span dir="ltr" class="${+x.ret>=0?'up':'down'}">${pc(x.ret)}</span></div>`).join('')
+      +'</div>'; } }
   const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const mname=v=>{ const m=/^(\d{4})-(\d{2})-01$/.exec(String(v||'')); return m?MN[+m[2]-1]+' '+m[1]:v; };
   const sec=(t,arr)=>{ const cols=[['',x=>mname(x.name)],['صفقات',x=>x.trades],['ربح %',x=>pc(x.win_pct)],['Avg R',x=>fx(x.avg_r)]]; if(STK_UNLOCK) cols.push(['صافي (ج)',x=>fx(x.net_pl)],['متوسط (ج)',x=>fx(x.avg_pl)]); h+='<h3>'+t+'</h3><div class="card">'+tbl(arr.filter(x=>x.trades),cols)+'</div>'; };
@@ -897,14 +915,24 @@ function renderStocks(){
   if(STK_TAB==='dash') h+=stkDash(st); else if(STK_TAB==='open') h+=stkOpen(st); else if(STK_TAB==='hist') h+=stkHist(st); else if(STK_TAB==='watch') h+=stkWatch(st); else if(STK_TAB==='sizer') h+=stkSizer(st); else if(STK_TAB==='set') h+=stkSet(st);
   else {
   h+='<h3>محفظة الأسهم</h3>'+wtCard(st);
+  h+='<div class="card" style="padding:0 10px"><div class="wrow whead" style="grid-template-columns:56px 1fr 1fr 1fr 62px"><span>السهم</span><span>آخر</span><span>R</span><span>غير محقق</span><span>الحالة</span></div>';
   for(const p of st.portfolio){
     const pd=pend.find(x=>x.ticker===p.ticker && x.action==='sold');
     const sold=p.status==='sold';
-    const badge= sold?'<span class="sb s-written">مُباع</span>'
-      : pd?'<span class="rl">اتبعت طلب البيع · مستني التأكيد</span>'
-      : '<span class="sb s-published">محتفظ بيه</span>';
-    const btn= (!sold&&!pd)?`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px" data-sold="${p.ticker}">بيعته</button>`:'';
-    h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${p.ticker}</div><div class="rl">${badge}</div></div>${btn}</div></div>`; }
+    const o=(st.open||[]).find(x=>x.stock===p.ticker);
+    const badge= sold?'<span class="st bad">مُباع</span>'
+      : pd?'<span class="st warn">مستني التأكيد</span>'
+      : '<span class="st ok">محتفظ بيه</span>';
+    h+=`<div class="wrow" style="grid-template-columns:56px 1fr 1fr 1fr 62px"><span class="hs" dir="ltr">${escH(p.ticker)}</span>`
+      +`<span dir="ltr">${o?fx(o.current,3):'-'}</span>`
+      +`<span dir="ltr" class="${o&&+o.r_now>=0?'up':'down'}">${o?fx(o.r_now):'-'}</span>`
+      +`<span dir="ltr" class="${o&&+o.unreal_pct>=0?'up':'down'}">${o?pc(o.unreal_pct):'-'}</span>`
+      +`<span>${badge}</span></div>`;
+    if(!sold&&!pd) h+=`<div class="odet" id="odet-pf-${escH(p.ticker)}"></div>`;
+  }
+  h+='</div>';
+  { const openPf=st.portfolio.filter(p=>p.status!=='sold'&&!pend.some(x=>x.ticker===p.ticker&&x.action==='sold'));
+    if(openPf.length) h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+openPf.map(p=>`<button class="go" style="border:0;padding:6px 14px;font-size:12px;background:var(--navy3);color:#ffb0a8" data-sold="${escH(p.ticker)}">بيعته · ${escH(p.ticker)}</button>`).join('')+'</div>'; }
   h+=`<h3>اشتريت سهم جديد؟</h3><div class="card"><form id="buyf"><div class="rl" style="margin:2px 2px 8px">اكتب كود السهم وعدد الأسهم وسعر الشراء — السهم هيضاف للمراكز المفتوحة تلقائيًا بعد التأكيد.</div><input id="buyt" type="text" placeholder="TICKER" style="direction:ltr;text-transform:uppercase" maxlength="10"><input id="buysh" type="number" placeholder="عدد الأسهم" min="1" step="1" style="direction:ltr"><input id="buypx" type="number" placeholder="سعر الشراء" min="0" step="any" style="direction:ltr"><input id="buyfe" type="number" placeholder="الرسوم (اختياري)" min="0" step="any" style="direction:ltr"><button type="submit" class="go" style="border:0;margin-top:8px">أضف للمراكز المفتوحة</button><div id="buym" class="rl" style="margin-top:6px"></div></form></div>`;
   }
   el.innerHTML=h;
