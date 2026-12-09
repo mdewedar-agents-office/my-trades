@@ -857,7 +857,7 @@ function stkWatch(st){
       ['R:R',fx(w.rr)],['السعر الحالي',isFinite(cur)?fx(cur,3):'-'],
       ['التغيير',w.change_pct!=null?((w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%'):'-']]);
     const det=[['الأولوية',String(w.priority??'-')],['تاريخ الإضافة',escH(w.date_added||'-'),'rtl'],
-      ['القطاع',escH(w.sector||'-'),'rtl'],['المستويات',(w.levels_src==='auto'?'آلية 2%/8%':'من التقرير'),'rtl']];
+      ['القطاع',escH(w.sector||'-'),'rtl'],['المستويات',(w.levels_src==='auto'?'آلية 3%/'+Math.round((+(((st||{}).settings||{}).target_pct)||0.08)*100)+'%':'من التقرير'),'rtl']];
     if(STK_UNLOCK) det.push(['أسهم',fx(w.shares,0)],['المبلغ (ج)',fx(w.amount)],['ربح الهدف (ج)',fx(w.target_profit)],['المخاطرة (ج)',fx(w.risk)]);
     h+=mtbl('التفاصيل',det);
     h+='<div class="mt"><div class="mt-h">الترند والخلاصة</div><div style="padding:8px 10px">'+watchCells(w)+'</div></div>';
@@ -1018,28 +1018,40 @@ function renderStocks(){
     const box=el.querySelector('#waddbox'); if(box.dataset.on){ box.innerHTML=''; delete box.dataset.on; return; }
     box.dataset.on='1';
     box.innerHTML='<div class="card" style="background:var(--navy3);margin-bottom:10px">'
-      +'<div class="rl" style="margin-bottom:6px">اكتب كود السهم — لو موجود في بيانات التحليل الأرقام بتتعبّى لوحدها</div>'
+      +'<div class="rl" style="margin-bottom:6px">اكتب كود السهم وسعر الدخول بس — الوقف والهدف بيتحسبوا لوحدهم.</div>'
       +'<input id="wa-t" type="text" placeholder="TICKER" style="direction:ltr;text-transform:uppercase" maxlength="10">'
-      +'<label class="rl" style="display:block;margin-top:6px">الدخول</label><input id="wa-e" type="number" inputmode="decimal" step="any" style="direction:ltr">'
-      +'<label class="rl" style="display:block;margin-top:6px">الوقف</label><input id="wa-s" type="number" inputmode="decimal" step="any" style="direction:ltr">'
-      +'<label class="rl" style="display:block;margin-top:6px">الهدف</label><input id="wa-g" type="number" inputmode="decimal" step="any" style="direction:ltr">'
+      +'<label class="rl" style="display:block;margin-top:6px">سعر الدخول</label><input id="wa-e" type="number" inputmode="decimal" step="any" style="direction:ltr">'
+      +'<div id="wa-lv" style="margin-top:8px"></div>'
       +'<button class="go" id="wa-go" style="border:0;margin-top:8px">أضف للمراقبة</button><div class="rl" id="wa-m" style="margin-top:6px"></div></div>';
     const q=id=>box.querySelector('#'+id);
+    const wlv=()=>{
+      const e=parseFloat(q('wa-e').value);
+      const tp=+(((DATA.stocks||{}).settings||{}).target_pct)||0.08;
+      const host=q('wa-lv');
+      if(!(e>0)){ host.innerHTML='<div class="rl">اكتب سعر الدخول عشان يتحسب الوقف والهدف.</div>'; return null; }
+      const st=e*0.97, tg=e*(1+tp);
+      host.innerHTML=mtbl('المستويات المحسوبة',[['الوقف (٣٪ تحت الدخول)',fx(st,3)],['الهدف ('+Math.round(tp*100)+'٪ فوق الدخول)',fx(tg,3)]]);
+      return {e:e,st:st,tg:tg};
+    };
+    q('wa-e').oninput=wlv;
     q('wa-t').onchange=()=>{
       const t=q('wa-t').value.trim().toUpperCase(); if(!t) return;
       const an=(ANALYSIS&&ANALYSIS.stocks||[]).find(s=>s.ticker===t);
       let px=an&&an.close?+an.close:null;
       if(!(px>0)){ const arr=((DATA.stocks&&DATA.stocks.closes_7d)||{})[t]; if(arr&&arr.length) px=+arr[arr.length-1][1]; }
-      if(px>0){ q('wa-e').value=px.toFixed(3); q('wa-s').value=(px*0.97).toFixed(3); q('wa-g').value=(px*(1+((((DATA.stocks||{}).settings||{}).target_pct)||0.08))).toFixed(3); q('wa-m').textContent='الأرقام اتملت من '+(an?'بيانات التحليل':'آخر إقفال')+' — وقف 3% وهدف 8% زي إعدادات التطبيق.'; }
-      else q('wa-m').textContent='السهم مش في البيانات — اكتب الأرقام بإيدك.';
+      if(px>0){ q('wa-e').value=px.toFixed(3); wlv(); q('wa-m').textContent='سعر الدخول اتملى من '+(an?'بيانات التحليل':'آخر إقفال')+' — عدّله لو عايز.'; }
+      else { wlv(); q('wa-m').textContent='السهم مش في البيانات — اكتب سعر الدخول بنفسك.'; }
     };
+    wlv();
     q('wa-go').onclick=async()=>{
-      const t=q('wa-t').value.trim().toUpperCase(), e=parseFloat(q('wa-e').value), s2=parseFloat(q('wa-s').value), g=parseFloat(q('wa-g').value), m=q('wa-m');
-      if(!t||!(e>0)||!(s2>0)||!(g>0)){ m.textContent='اكتب الكود والدخول والوقف والهدف'; return; }
-      if(!(g>e)||!(s2<e)){ m.textContent='الهدف لازم يكون فوق الدخول والوقف تحته'; return; }
+      const t=q('wa-t').value.trim().toUpperCase(), m=q('wa-m'), lv=wlv();
+      if(!t||!lv){ m.textContent='اكتب كود السهم وسعر الدخول'; return; }
       m.textContent='بيتبعت...';
-      try{ await sendStock('watch_add',t,{entry:e,stop:s2,target:g}); const a=myStockActs(); a.push({ticker:t,action:'watch_add'}); localStorage.setItem('stockActs',JSON.stringify(a)); m.textContent='اتبعت. السهم هيظهر في القايمة بعد التأكيد.'; }
-      catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
+      try{
+        await sendStock('watch_add',t,{entry:lv.e,stop:lv.st,target:lv.tg});
+        const a=myStockActs(); a.push({ticker:t,action:'watch_add'}); localStorage.setItem('stockActs',JSON.stringify(a));
+        m.textContent='اتبعت — وقف '+fx(lv.st,3)+' وهدف '+fx(lv.tg,3)+'. السهم هيظهر في القايمة بعد التأكيد.';
+      }catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
   };
   const lb=el.querySelector('#stkl');
   if(lb) lb.onclick=()=>{ if(DATA.stocksMasked) DATA.stocks=DATA.stocksMasked; STK_UNLOCK=false; renderStocks(); };
