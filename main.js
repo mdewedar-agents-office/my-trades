@@ -812,24 +812,34 @@ function stkWatch(st){
   h+='<button class="go" id="wadd" style="border:0;padding:6px 16px;font-size:12.5px;margin:0 0 10px">أضف سهم للمراقبة</button><div id="waddbox"></div>';
   const pd=st.prices_date||'';
   const pends=myStockActs();
+  if(!st.watchlist.length){ h+='<div class="card"><div class="rl">القايمة فاضية. اضغط «أضف سهم للمراقبة».</div></div>'; return h; }
+  h+='<div class="card" style="padding:0 10px"><div class="wrow whead"><span>السهم</span><span>آخر</span><span>دخول</span><span>وقف</span><span>هدف</span><span>الحالة</span></div>';
   for(const w of st.watchlist){
-    const stt=wStatus(w,st); const held=((st.portfolio||[]).some(p=>p.ticker===w.stock&&p.status!=='sold'));
+    const held=((st.portfolio||[]).some(p=>p.ticker===w.stock&&p.status!=='sold'));
     const pendDel=pends.some(a=>a.ticker===w.stock&&a.action==='watch_remove');
-    const old=!!(w.current_date&&pd&&w.current_date!==pd); let tc=null;
-    const priceTxt=(w.current!=null?fx(w.current,3)+(w.change_pct!=null?' <span dir="ltr" style="font-weight:700;color:'+(w.change_pct>0?'#5ee0a0':w.change_pct<0?'#ff8a8a':'inherit')+'">('+(w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%)</span>':''):'-')
-      +(w.current_date?' <span class="rl" style="font-size:10px;font-weight:400;'+(old?'color:#ffb0a8':'')+'">· '+(old?'آخر سعر ':'')+d2s(w.current_date)+'</span>':'');
-    h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${w.stock}</div><div class="rl">${w.sector||''}${w.date_added?' · أضيف '+w.date_added:''}</div></div><span class="sb ${old?'s-written':stt[1]}">${old?'سعر قديم':stt[0]}</span></div>`
-      +((tc=thesisChip(w,st))?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 4px"><span class="sb" style="background:${tc[1]};color:${tc[2]};font-size:10.5px">${tc[0]}</span></div>`:'')
-      +((w.levels_src==='auto')?`<div style="margin:2px 0 4px"><span class="sb" style="background:#2a2418;color:#e8c98a;font-size:10.5px">مستويات آلية 2%/8%</span></div>`:'')
-      +kv('الأولوية',w.priority??'-')+kv('السعر الحالي',priceTxt)+kv('الدخول',fx(w.entry,3))+kv('الوقف',fx(w.stop,3))+kv('الهدف',fx(w.target,3))+kv('R:R',fx(w.rr))
-      +(STK_UNLOCK?kv('أسهم',fx(w.shares,0))+kv('المبلغ (ج)',fx(w.amount))+kv('ربح الهدف (ج)',fx(w.target_profit))+kv('المخاطرة (ج)',fx(w.risk))+kv('% سيولة',pc(w.pct_cash)):'')
-      +(w.notes?kv('ملاحظات',w.notes):'')+watchCells(w)
-      +`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">`
-        +(!held?`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px" data-wbuy="${escH(w.stock)}" data-wpx="${w.current!=null?w.current:(w.entry!=null?w.entry:'')}">أضف للمراكز</button>`:'')
-        +(pendDel?`<span class="rl" style="font-size:11.5px">مستني التأكيد · طلب الحذف اتبعت</span>`:`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px;background:var(--navy3);color:#ffb0a8" data-wdel="${escH(w.stock)}">احذف من المراقبة</button>`)
-      +`</div>`
-      +'</div>';
+    const old=!!(w.current_date&&pd&&w.current_date!==pd);
+    const cur=+w.current, bad=isFinite(cur)&&+w.stop>0&&cur<+w.stop;
+    const chip=old?'سعر قديم':(bad?'تحت الوقف':'في النطاق'), cls=old?'warn':(bad?'bad':'ok');
+    h+=`<div class="wrow" data-wt="${escH(w.stock)}"><span class="hs" dir="ltr">${escH(w.stock)}</span>`
+      +`<span dir="ltr">${isFinite(cur)?fx(cur,3):'-'}</span><span dir="ltr">${fx(w.entry,3)}</span>`
+      +`<span dir="ltr">${fx(w.stop,3)}</span><span dir="ltr">${fx(w.target,3)}</span>`
+      +`<span class="st ${cls}">${chip}</span></div>`;
+    h+=`<div class="odet" id="odet-w-${escH(w.stock)}">`;
+    h+=(pendDel?'<div class="rl" style="margin:2px 0 8px">مستني التأكيد · طلب الحذف اتبعت</div>'
+      :`<button class="go" style="border:0;padding:10px 0;font-size:13px;width:100%;margin:2px 0 10px;background:var(--navy3);color:#ffb0a8" data-wdel="${escH(w.stock)}">احذف من المراقبة</button>`);
+    h+=mtbl('المستويات',[['الدخول',fx(w.entry,3)],['الوقف',fx(w.stop,3)],['الهدف',fx(w.target,3)],
+      ['R:R',fx(w.rr)],['السعر الحالي',isFinite(cur)?fx(cur,3):'-'],
+      ['التغيير',w.change_pct!=null?((w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%'):'-']]);
+    const det=[['الأولوية',String(w.priority??'-')],['تاريخ الإضافة',escH(w.date_added||'-'),'rtl'],
+      ['القطاع',escH(w.sector||'-'),'rtl'],['المستويات',(w.levels_src==='auto'?'آلية 2%/8%':'من التقرير'),'rtl']];
+    if(STK_UNLOCK) det.push(['أسهم',fx(w.shares,0)],['المبلغ (ج)',fx(w.amount)],['ربح الهدف (ج)',fx(w.target_profit)],['المخاطرة (ج)',fx(w.risk)]);
+    h+=mtbl('التفاصيل',det);
+    h+='<div class="mt"><div class="mt-h">الترند والخلاصة</div><div style="padding:8px 10px">'+watchCells(w)+'</div></div>';
+    if(w.notes) h+=mtbl('ملاحظات',[['ملاحظات',escH(w.notes),'rtl']]);
+    if(!held) h+=`<button class="go" style="border:0;padding:10px 0;font-size:13px;width:100%;margin-top:8px" data-wbuy="${escH(w.stock)}" data-wpx="${isFinite(cur)?cur:(w.entry!=null?w.entry:'')}">أضف للمراكز</button>`;
+    h+='</div>';
   }
+  h+='</div>';
   return h; }
 function stkSizer(st){
   const s=st.settings||{};
@@ -897,6 +907,7 @@ function renderStocks(){
   el.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{ HIST_FILTER=b.dataset.hf||''; renderStocks(); });
   el.querySelectorAll('[data-hd]').forEach(r=>r.onclick=()=>{ const d=document.getElementById('hdet-'+r.dataset.hd); if(d) d.classList.toggle('on'); });
   el.querySelectorAll('[data-op]').forEach(r=>r.onclick=e=>{ if(e.target.closest('[data-close]')) return; const d=document.getElementById('odet-'+r.dataset.op); if(d) d.classList.toggle('on'); });
+  el.querySelectorAll('[data-wt]').forEach(r=>r.onclick=e=>{ if(e.target.closest('[data-wdel]')||e.target.closest('[data-wbuy]')) return; const d=document.getElementById('odet-w-'+r.dataset.wt); if(d) d.classList.toggle('on'); });
   const ub=el.querySelector('#stku');
   if(ub) ub.onclick=()=>{ el.querySelector('#stkpw').innerHTML='<div class="card"><input id="stkin" type="password" placeholder="كلمة السر" style="direction:ltr" autocomplete="off"><button id="stkgo" class="go" style="border:0;margin-top:8px">افتح</button><div id="stkm" class="rl" style="margin-top:6px"></div></div>';
     const inp=el.querySelector('#stkin'); inp.focus();
