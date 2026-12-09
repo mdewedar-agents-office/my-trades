@@ -727,15 +727,44 @@ const stopBar=p=>{ const st=+p.stop, tg=+p.target, cu=+p.current, en=+p.entry; i
 const sugStopOf=(p,st)=>{ try{ const c=((st||{}).closes_60d||{})[p.stock]||[]; const ed=p.entry_date||''; const tr=+(((st||{}).settings||{}).trailing_dist)||0; let hi=0; for(const r of c){ const d=r[0], v=+r[1]; if(ed&&d<ed) continue; if(v>hi) hi=v; } if(!hi||!tr) return +p.stop; return Math.max(+p.stop, hi*(1-tr)); }catch(e){ return +p.stop; } };
 const sugStopRow=(p,st)=>{ const s=sugStopOf(p,st), base=+p.stop; if(!isFinite(s)||!isFinite(base)||s<=base*(1+0.0005)) return ''; const tr=Math.round((+(((st||{}).settings||{}).trailing_dist)||0)*100); return kv('وقف مقترح',fx(s,3)+' <span class="rl" style="font-size:10px;font-weight:400">تتبّع '+tr+'% من أعلى إغلاق من يوم الدخول</span>'); };
 const alertTxt=(p,st)=>{ const raw=p.alerts||''; if(!raw) return '-'; const lim=+(((st||{}).settings||{}).weekly_time_stop)||14; let out=arTok(raw,ALERT_AR)||'-'; if(raw.indexOf('TIME STOP')>=0){ const d=+p.days_open||0, od=d-lim; out=out.split(ALERT_AR['TIME STOP']).join('وقف زمني: مفتوحة '+d+' يوم (الحد '+lim+(od>0?' · متأخر '+od+' يوم':'')+')'); } return out; };
+const mtbl=(title,rows)=>{ if(!rows||!rows.length) return '';
+  return '<div class="mt"><div class="mt-h">'+title+'</div>'
+    +rows.map(r=>'<div class="mt-r"><span class="mt-k">'+escH(r[0])+'</span><b class="mt-v"'+(r[2]==='rtl'?' style="direction:rtl;font-weight:600"':'')+'>'+r[1]+'</b></div>').join('')
+    +'</div>'; };
 function stkOpen(st){
   let h='<h3>المراكز المفتوحة ('+st.open.length+')</h3>';
-  for(const p of st.open){ const bad=/STOP HIT/.test(p.flag||'');
-    h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><div class="nm" style="direction:ltr;text-align:left">${p.stock}</div><div class="rl">${p.type} · ${p.sector||''} · دخول ${p.entry_date} · ${p.days_open} يوم</div></div><span class="sb ${bad?'s-written':'s-published'}">${arTok(p.flag,FLAG_AR)||'تمام'}</span></div>`
-    +stopBar(p)+kv('الدخول',fx(p.entry,3))+kv('الوقف',fx(p.stop,3))+kv('الهدف',fx(p.target,3))+kv('السعر الحالي',fx(p.current,3)+(intra()?' <span class="rl" style="font-size:10px;font-weight:400">'+intra().t+' · متأخر ~١٥ د</span>':''))+kv('R الآن',fx(p.r_now))+sugStopRow(p,st)+kv('% من رأس المال',pc(p.pct_equity))+kv('تنبيهات',alertTxt(p,st));
-    if(STK_UNLOCK) h+=kv('عدد الأسهم',fx(p.shares,0))+kv('التكلفة (ج)',fx(p.cost))+kv('ربح الهدف (ج)',fx(p.target_profit))+kv('المخاطرة (ج)',fx(p.risk_egp))+kv('ربح/خسارة الآن (ج)',fx(p.unreal_pl))+chipPct(p.unreal_pct); else h+=kv('التكلفة / الربح والخسارة',MASK)+chipPct(p.unreal_pct);
-    { const an=(ANALYSIS&&ANALYSIS.stocks||[]).find(s=>s.ticker===p.stock); if(an) h+=posAnalysis(an); }
-    h+=`<button class="go" style="border:0;padding:6px 16px;font-size:12.5px;margin-top:6px" data-close="${p.stock}">أقفل الصفقة</button>`;
-    h+='</div>'; }
+  if(!st.open.length) h+='<div class="card"><div class="rl">مفيش مراكز مفتوحة.</div></div>';
+  else{
+    h+='<div class="card" style="padding:0 10px"><div class="orow ohead"><span>السهم</span><span>دخول</span><span>وقف</span><span>هدف</span><span>آخر</span><span>R</span><span>الحالة</span><span></span></div>';
+    for(const p of st.open){
+      const bad=+p.current<=+p.stop;
+      h+=`<div class="orow" data-op="${escH(p.stock)}"><span class="hs" dir="ltr">${escH(p.stock)}</span>`
+        +`<span dir="ltr">${fx(p.entry,3)}</span><span dir="ltr">${fx(p.stop,3)}</span><span dir="ltr">${fx(p.target,3)}</span>`
+        +`<span dir="ltr">${fx(p.current,3)}</span>`
+        +`<span dir="ltr" class="${+p.r_now>=0?'up':'down'}">${fx(p.r_now)}</span>`
+        +`<span class="st ${bad?'bad':'ok'}">${bad?'تحت الوقف':'في النطاق'}</span>`
+        +`<button class="xclose" data-close="${escH(p.stock)}">إقفال</button></div>`;
+      h+=`<div class="odet" id="odet-${escH(p.stock)}">`;
+      h+=`<button class="go" style="border:0;padding:10px 0;font-size:13px;width:100%;margin:2px 0 10px" data-close="${escH(p.stock)}">أقفل الصفقة</button>`;
+      h+=stopBar(p);
+      const _sug=sugStopOf(p,st), _base=+p.stop;
+      const numRows=[['الدخول',fx(p.entry,3)],['الوقف',fx(p.stop,3)],['الهدف',fx(p.target,3)],
+        ['السعر الحالي',fx(p.current,3)],['R الآن',fx(p.r_now)],['% من رأس المال',pc(p.pct_equity)]];
+      if(_sug>_base*(1.0005)) numRows.push(['وقف مقترح',fx(_sug,3)]);
+      h+=mtbl('الأرقام',numRows);
+      const dealRows=[['النوع',escH(p.type||'-'),'rtl'],['القطاع',escH(p.sector||'-'),'rtl'],
+        ['تاريخ الدخول',escH(p.entry_date||'-')],['المدة',(p.days_open||0)+' يوم']];
+      if(STK_UNLOCK) dealRows.push(['عدد الأسهم',fx(p.shares,0)],['التكلفة (ج)',fx(p.cost)],['ربح الهدف (ج)',fx(p.target_profit)],['المخاطرة (ج)',fx(p.risk_egp)],['غير المحقق (ج)',fx(p.unreal_pl)],['غير المحقق %',pc(p.unreal_pct)]);
+      else dealRows.push(['التكلفة / الربح والخسارة',MASK]);
+      h+=mtbl('الصفقة',dealRows);
+      const al=String(alertTxt(p,st)||'').split(' · ').filter(Boolean);
+      h+=mtbl('التنبيهات',al.length?al.map((a,i)=>['تنبيه '+(i+1),escH(a),'rtl']):[['الحالة','مفيش تنبيه','rtl']]);
+      const an=(ANALYSIS&&ANALYSIS.stocks||[]).find(s=>s.ticker===p.stock);
+      if(an) h+='<div class="mt"><div class="mt-h">التحليل الفني</div><div style="padding:8px 10px">'+posAnalysis(an)+'</div></div>';
+      h+='</div>';
+    }
+    h+='</div><div class="rl" style="margin-top:6px;font-size:10.5px">اضغط على أي مركز يفتح تفاصيله وزرار الإقفال.</div>';
+  }
   h+='<h3>التوزيع حسب القطاع</h3><div class="card">'+tbl(st.sectors.filter(x=>x.n),STK_UNLOCK?[['القطاع',x=>x.sector],['مراكز',x=>x.n],['% رأس المال',x=>pc(x.pct)],['التكلفة (ج)',x=>fx(x.cost)]]:[['القطاع',x=>x.sector],['مراكز',x=>x.n],['% رأس المال',x=>pc(x.pct)]])+'</div>';
   return h; }
 function stkHist(st){
@@ -744,16 +773,23 @@ function stkHist(st){
   const keys=Object.keys(cnt).filter(k=>k).sort((a,b)=>cnt[b]-cnt[a]);
   const f=HIST_FILTER&&cnt[HIST_FILTER]?HIST_FILTER:'';
   const rows=f?all.filter(x=>(x.exit_reason||'')===f):all;
+  const wins=rows.filter(x=>+x.ret>0).length, wr=rows.length?Math.round(wins/rows.length*100):0;
+  const netSum=STK_UNLOCK?rows.reduce((a,x)=>a+(+x.net_pl||0),0):null;
   let h='<h3>سجل الصفقات ('+rows.length+' مقفولة)</h3>';
+  const sumLine='<div class="hsum"><span><span class="rl">فوز </span><b>'+wr+'%</b></span>'
+    +'<span><span class="rl">رابحة </span><b>'+wins+'</b></span>'
+    +'<span><span class="rl">خاسرة </span><b>'+(rows.length-wins)+'</b></span>'
+    +(netSum!=null?'<span><span class="rl">صافي </span><b dir="ltr" class="'+(netSum>=0?'up':'down')+'">'+fx(netSum,0)+'</b></span>':'')
+    +'</div>';
   h+='<div class="card" style="padding:10px 12px;margin-bottom:-2px"><div style="display:flex;gap:5px;flex-wrap:wrap">'
     +`<span class="sb ${f?'s-written':'s-filmed'}" style="cursor:pointer;font-size:11px;padding:4px 10px" data-hf="">الكل ${all.length}</span>`
     +keys.map(k=>`<span class="sb ${f===k?'s-filmed':'s-written'}" style="cursor:pointer;font-size:11px;padding:4px 10px" data-hf="${escH(k)}">${escH(EXIT_AR[k]||k)} ${cnt[k]}</span>`).join('')
-    +'</div><div class="rl" style="font-size:10.5px;margin-top:6px">اضغط على أي سبب تشوف صفقاته لوحده</div></div>';
-  h+='<div class="card"><div class="hrow hhead"><span>#</span><span>السهم</span><span>دخول</span><span>العائد</span></div>';
+    +'</div></div>';
+  h+='<div class="card" style="padding:0 10px">'+sumLine+'<div class="hrow hhead"><span>#</span><span>السهم</span><span>دخول</span><span>العائد</span></div>';
   for(const x of rows){ const ret=pc(x.ret), cls=(x.ret>0?'up':x.ret<0?'down':''); const money=STK_UNLOCK?kv('عدد الأسهم',fx(x.shares,0))+kv('الرسوم (ج)',fx(x.fees))+kv('صافي (ج)',fx(x.net_pl))+kv('تراكمي (ج)',fx(x.cum_pl)):'';
     h+=`<div class="hrow" data-hd="${x.n}"><span>${x.n}</span><span class="hs" dir="ltr">${x.stock}</span><span dir="ltr">${x.entry_date||''}</span><span dir="ltr" class="${cls}">${ret}</span></div>`
      + `<div class="hdet" id="hdet-${x.n}">`+kv('النوع',x.type||'-')+kv('سعر الدخول',fx(x.entry,3))+kv('سعر الخروج',fx(x.exit_price,3))+kv('الوقف',fx(x.stop,3))+kv('الهدف',fx(x.target,3))+kv('R',fx(x.r))+kv('سبب الخروج',x.exit_reason||'-')+kv('السيتاب',x.setup||'-')+(x.notes?kv('ملاحظات',x.notes):'')+money+`</div>`; }
-  h+='<div class="rl" style="margin-top:8px">'+(STK_UNLOCK?'':'عدد الأسهم والأرباح والخسائر بالجنيه مخفية للخصوصية (الموقع العام). ')+'اضغط على أي صف تشوف تفاصيله كاملة.</div></div>';
+  h+=(STK_UNLOCK?'':'<div class="rl" style="margin-top:8px">عدد الأسهم والأرباح والخسائر بالجنيه مخفية للخصوصية (الموقع العام).</div>')+'</div>';
   return h; }
 function wStatus(w,st){
   const s=String(w.status||'').trim();
@@ -860,6 +896,7 @@ function renderStocks(){
   el.querySelectorAll('[data-swt]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.swt; renderStocks();});
   el.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{ HIST_FILTER=b.dataset.hf||''; renderStocks(); });
   el.querySelectorAll('[data-hd]').forEach(r=>r.onclick=()=>{ const d=document.getElementById('hdet-'+r.dataset.hd); if(d) d.classList.toggle('on'); });
+  el.querySelectorAll('[data-op]').forEach(r=>r.onclick=e=>{ if(e.target.closest('[data-close]')) return; const d=document.getElementById('odet-'+r.dataset.op); if(d) d.classList.toggle('on'); });
   const ub=el.querySelector('#stku');
   if(ub) ub.onclick=()=>{ el.querySelector('#stkpw').innerHTML='<div class="card"><input id="stkin" type="password" placeholder="كلمة السر" style="direction:ltr" autocomplete="off"><button id="stkgo" class="go" style="border:0;margin-top:8px">افتح</button><div id="stkm" class="rl" style="margin-top:6px"></div></div>';
     const inp=el.querySelector('#stkin'); inp.focus();
