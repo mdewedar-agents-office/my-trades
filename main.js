@@ -1109,13 +1109,88 @@ function loop(){ const dt=Math.min(clock.getDelta(),.05); controls.update(); upd
   window.addEventListener('touchend',async()=>{ if(!pulling) return; pulling=false; if(ind.dataset.go==='1'){ ind.textContent='بيحدّث...'; try{ await loadData(); applyState(false); ind.textContent='تم التحديث ✅'; }catch(err){ ind.textContent='ما اتحدّثش، جرّب تاني'; } setTimeout(()=>ind.classList.remove('on'),900); } else ind.classList.remove('on'); ind.dataset.go=''; });
 })();
 
+// ===== تنبيه سعر الدخول (جوه الصفحة) =====
+const EA_KEY='mt_entry_alert_v1', EA_SOUND='mt_entry_sound_v1';
+const EA_BAND=0.0015, EA_REARM=0.005, EA_COOL=30*60*1000;
+function eaState(){ try{ return JSON.parse(localStorage.getItem(EA_KEY)||'{}')||{} }catch(e){ return {} } }
+function eaSave(o){ try{ localStorage.setItem(EA_KEY,JSON.stringify(o)) }catch(e){} }
+function eaMuted(){ try{ return localStorage.getItem(EA_SOUND)==='0' }catch(e){ return false } }
+function eaCands(){
+  const st=DATA.stocks||{}, out=[];
+  for(const p of (st.open||[])){ const e=+p.entry, c=+p.current; if(isFinite(e)&&e>0&&isFinite(c)&&c>0) out.push({t:p.stock,entry:e,cur:c,kind:'open'}); }
+  for(const w of (st.watchlist||[])){ const e=+w.entry, c=+w.current; if(isFinite(e)&&e>0&&isFinite(c)&&c>0) out.push({t:w.stock,entry:e,cur:c,kind:'watch'}); }
+  return out;
+}
+function eaBeep(){
+  if(eaMuted()) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    window.__eaAC=window.__eaAC||new AC(); const ac=window.__eaAC;
+    if(ac.state==='suspended'){ ac.resume().catch(()=>{}); }
+    const t0=ac.currentTime;
+    [880,1174].forEach((f,i)=>{ const o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001, t0+i*0.19);
+      g.gain.exponentialRampToValueAtTime(0.10, t0+i*0.19+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+i*0.19+0.17);
+      o.connect(g); g.connect(ac.destination); o.start(t0+i*0.19); o.stop(t0+i*0.19+0.19);
+    });
+  }catch(e){}
+}
+function eaTitle(items){
+  const base=(window.__eaBaseTitle||document.title).replace(/^🔔\s*/,'');
+  window.__eaBaseTitle=base;
+  document.title='🔔 '+items.map(x=>x.t).join(' · ')+' عند سعر الدخول';
+  clearTimeout(window.__eaTT);
+  window.__eaTT=setTimeout(()=>{ document.title=base; },180000);
+}
+function eaBanner(items){
+  let el=document.getElementById('eabanner');
+  if(!el){
+    el=document.createElement('div'); el.id='eabanner';
+    const nav=document.getElementById('subnav');
+    if(nav&&nav.parentNode) nav.parentNode.insertBefore(el, nav.nextSibling); else document.body.appendChild(el);
+  }
+  const bell='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="2" stroke-linecap="round" style="display:inline-block;vertical-align:-2px;margin-inline-end:5px"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  const rows=items.map(x=>{
+    const lbl=x.kind==='open'?(x.cur<x.entry?'مركز مفتوح · رجع لنقطة الدخول':'مركز مفتوح · فوق الدخول شوية'):'قايمة المراقبة · عند مستوى الدخول';
+    return '<div class="ei"><div><b dir="ltr">'+escH(x.t)+'</b> <span>'+lbl+'</span></div>'
+      +'<div style="text-align:left;white-space:nowrap"><b dir="ltr">'+fx(x.cur,3)+'</b> <span>الدخول <span dir="ltr">'+fx(x.entry,3)+'</span></span></div></div>';
+  }).join('');
+  el.innerHTML='<div class="eh"><b>'+bell+'وصل سعر الدخول</b><div style="display:flex;gap:6px">'
+    +'<button class="eb" id="eaSnd">'+(eaMuted()?'الصوت مقفول':'الصوت شغال')+'</button>'
+    +'<button class="eb" id="eaX">تمام</button></div></div>'+rows;
+  el.classList.add('on');
+  el.querySelector('#eaX').onclick=function(){ el.classList.remove('on'); document.title=(window.__eaBaseTitle||'My Trades'); };
+  el.querySelector('#eaSnd').onclick=function(e){
+    const m=!eaMuted(); try{ localStorage.setItem(EA_SOUND,m?'0':'1') }catch(err){}
+    e.target.textContent=m?'الصوت مقفول':'الصوت شغال';
+  };
+}
+function eaCheck(){
+  const st=DATA.stocks||{}; if(!(st.open||st.watchlist)) return;
+  const s=eaState(), now=Date.now(), fired=[];
+  for(const c of eaCands()){
+    const k=c.t+'|'+c.kind, dist=(c.cur-c.entry)/c.entry, rec=s[k]||{armed:true,last:0};
+    if(Math.abs(dist)>EA_REARM) rec.armed=true;
+    if(rec.armed && Math.abs(dist)<=EA_BAND && (now-(rec.last||0))>EA_COOL){ rec.armed=false; rec.last=now; fired.push(c); }
+    s[k]=rec;
+  }
+  eaSave(s);
+  if(fired.length){ eaBanner(fired); eaTitle(fired); eaBeep(); }
+}
+['pointerdown','touchstart','keydown'].forEach(function(ev){ window.addEventListener(ev,function(){
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ window.__eaAC=window.__eaAC||new AC(); if(window.__eaAC.state==='suspended') window.__eaAC.resume().catch(()=>{}); } }catch(e){}
+},{once:true,passive:true}); });
+
 (async()=>{ await loadData(); onResize(); applyState(true);
   const q=new URLSearchParams(location.search); if(q.get('night')==='1') setNight(true); if(q.get('dist')){ const k=+q.get('dist'); camera.position.sub(controls.target).multiplyScalar(k).add(controls.target); } if(q.get('look')){ const [x,z]=q.get('look').split(',').map(Number); controls.target.set(x,0.6,z); camera.position.x+=x; camera.position.z+=z; }
   if(q.get('tab')){ navGo(q.get('tab')); }
   // Instant mode (screenshots): jump to destinations
   if(q.get('instant')==='1'){ for(const id in CH){ const c=CH[id]; if(c.path.length){ const l=c.path[c.path.length-1]; c.pos.copy(l); c.path=[]; arrive(c); c.g.rotation.y=c.dest.face; } } }
+  try{ eaCheck(); }catch(e){}
   loop(); const CURV=((document.querySelector('script[src*="main.js"]')||{}).src||'').split('v=')[1]||'';
-  setInterval(async()=>{ await loadData(); applyState(false);
+  setInterval(async()=>{ await loadData(); applyState(false); try{ eaCheck(); }catch(e){}
     try{ const h=await (await fetch('index.html?'+Date.now())).text(); const m=h.match(/main\.js\?v=([0-9a-z]+)/); if(m&&CURV&&m[1]!==CURV){ location.reload(); } }catch(e){}
   },60000);
   setTimeout(()=>{ const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),600); },900);
