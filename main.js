@@ -590,6 +590,7 @@ function recCard(x){
     +box('وقف',L?L.stop:'-','#ffb0a8')
     +box('هدف',L?(L.t1||'-'):'-','#8ff0c2')
     +`</div>`
+    +(L?`<button data-rcsz="${escH(x.ticker)}" style="border:0;margin-top:8px;padding:6px 14px;font-size:12px;font-weight:700;border-radius:9px;background:#1b3466;color:#f0cf7a">حاسبة الصفقة</button>`:'')
     +`<div class="rl" style="font-size:11px;margin-top:8px">${escH(why)} · اضغط للتفاصيل</div>`
     +`<div class="odet" id="rcd-${escH(x.ticker)}">${det}</div>`
     +`</div>`;
@@ -619,6 +620,7 @@ function renderRecs(){
     h+='</table><div class="rl" style="font-size:11px;margin-top:8px;text-align:center">عمود «آخر سعر» = '+priceNote()+'</div></div>';
   }
   el.innerHTML=h;
+  el.querySelectorAll('[data-rcsz]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const x=(ANALYSIS.stocks||[]).find(s=>s.ticker===b.dataset.rcsz); const L=x&&recLvls(x); if(!L) return; SZ_PREFILL={t:x.ticker,e1:L.e1,stop:L.stop,t1:L.t1,close:x.close}; STK_TAB='sizer'; navGo('stocks'); });
   el.querySelectorAll('[data-rc]').forEach(r=>r.onclick=()=>{ const d=document.getElementById('rcd-'+r.dataset.rc); if(d) d.classList.toggle('on'); });
 }
 function renderAnalysis(){
@@ -631,7 +633,7 @@ function renderAnalysis(){
   h+=anlSec('أسهم المحفظة',holds.length)+holds.map(stockCard).join('');
   el.innerHTML=h;
 }
-let STK_TAB='dash'; let STK_UNLOCK=false;
+let STK_TAB='dash'; let STK_UNLOCK=false; let SZ_PREFILL=null;
 const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function stkKey(pw,salt,iter){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);}
 async function stkDecrypt(p,pw){const key=await stkKey(pw,b64d(p.salt),p.iter);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(p.iv)},key,b64d(p.ct));return JSON.parse(new TextDecoder().decode(pt));}
@@ -976,6 +978,11 @@ function renderStocks(){
         q('sz-h').value=sh; q('sz-a').value=av.toFixed(5); q('sz-held').innerHTML='<div class="rl" style="margin:4px 0">اتملى تلقائي من مراكزك المفتوحة.</div>'; }
       else q('sz-held').innerHTML=STK_UNLOCK?'<div class="rl" style="margin:4px 0">مش من مراكزك المفتوحة - اكتب الأرقام بنفسك.</div>':'<div class="rl" style="margin:4px 0">افتح الأرقام الكاملة عشان الحقول دي تتملى تلقائي من مراكزك، أو اكتبها بنفسك.</div>';
       calc(); };
+    if(SZ_PREFILL){ const P=SZ_PREFILL; SZ_PREFILL=null;
+      q('sz-t').value=P.t; q('sz-e').value=P.e1; if(P.close!=null) q('sz-c').value=P.close;
+      if(P.t1){ const tp=((parseFloat(P.t1)/parseFloat(P.e1))-1)*100; if(isFinite(tp)) q('sz-tp').value=tp.toFixed(1); }
+      const rk=(+(st.settings||{}).risk_per_trade||0)*100;
+      q('sz-held').innerHTML='<div class="rl" style="margin:4px 0">اتملى من ترشيح '+escH(P.t)+' · الوقف '+escH(String(P.stop))+' · مخاطرة الصفقة من الإعدادات '+rk.toFixed(2)+'%</div>'; }
     calc(); }
   el.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{
     const t=b.dataset.close, box=b.parentElement;
