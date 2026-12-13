@@ -284,6 +284,12 @@
  "outputs": [
   {
    "agent": "dina",
+   "title": "تقرير الأحد 13 ديسمبر",
+   "link": "view/?base=reports/egx-2026-12-13/p&pages=8&file=reports/EGX_Daily_Technical_Report_AR_2026-12-13.pdf&t=%D8%AA%D9%82%D8%B1%D9%8A%D8%B1%20%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%2013%20%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1",
+   "ts": "2026-12-13T14:47:39+02:00"
+  },
+  {
+   "agent": "dina",
    "title": "تقرير الخميس 10 ديسمبر",
    "link": "view/?base=reports/egx-2026-12-10/p&pages=8&file=reports/EGX_Daily_Technical_Report_AR_2026-12-10.pdf&t=%D8%AA%D9%82%D8%B1%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3%2010%20%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1",
    "ts": "2026-12-10T14:46:39+02:00"
