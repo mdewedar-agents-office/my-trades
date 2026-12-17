@@ -24,14 +24,13 @@ header{padding:calc(var(--st) + 10px) 16px 10px;display:flex;align-items:center;
 header h1{font-size:20px;margin:0;color:var(--gold2)}
 .sub{font-size:11.5px;color:var(--mut);margin-top:2px;max-width:230px;line-height:1.35}
 .badge{display:inline-block;background:#231d10;color:var(--gold2);border-radius:99px;font-size:10px;padding:2px 8px;margin-inline-start:6px}
-#mode,#refresh{background:var(--navy2);color:var(--mut);border:0;border-radius:99px;padding:8px 14px;font-size:12.5px;font-family:inherit}
+#refresh{background:var(--navy2);color:var(--mut);border:0;border-radius:99px;padding:8px 14px;font-size:12.5px;font-family:inherit}
 main{flex:1;position:relative;overflow:hidden}
 .view{position:absolute;inset:0;overflow-y:auto;padding:12px 14px 20px;display:none}
 .view.on{display:block}
 #v-office{padding:0;overflow:hidden}
 #stage{position:absolute;inset:0;background:linear-gradient(#9fd8ff 0%,#d9f0ff 55%,#eaf6e3 100%);transition:background .6s}
 #stage.night{background:linear-gradient(#0A0E17 0%,#131B2E 60%,#1a2434 100%)}
-canvas{display:block;width:100%;height:100%;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pill{pointer-events:auto;cursor:pointer;text-decoration:none;position:absolute;left:0;top:0;white-space:nowrap;background:rgba(255,255,255,.96);color:#14233f;border-radius:12px;padding:3px 9px 4px 9px;font-size:11px;font-weight:700;display:grid;grid-template-columns:auto auto;column-gap:5px;align-items:center;justify-content:center;line-height:1.25;box-shadow:0 2px 8px rgba(10,25,60,.28);will-change:transform;direction:rtl}
 .pill i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.06)}
@@ -174,7 +173,7 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 <div id="app">
   <header>
     <div><h1 dir="ltr" style="text-align:right">My Trades</h1><div class="sub" id="status"></div></div>
-    <div style="display:flex;gap:8px;align-items:center"><button id="bell" aria-label="مستني موافقتك"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="bellN" style="display:none">0</b></button><button id="refresh" title="تحديث البيانات فورًا" onclick="location.reload()">تحديث</button><button id="mode">ليل</button></div>
+    <div style="display:flex;gap:8px;align-items:center"><button id="bell" aria-label="مستني موافقتك"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="bellN" style="display:none">0</b></button><button id="refresh" title="تحديث البيانات فورًا" onclick="location.reload()">تحديث</button></div>
   </header>
   <div id="subnav"></div>
   <main>
@@ -194,7 +193,6 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   </nav>
   <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز التطبيق...</span></div>
 </div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="./main.js?v=20261218"></script>
+<script type="module" src="./main.js?v=20261219"></script>
 </body>
 </html>
