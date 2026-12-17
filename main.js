@@ -647,6 +647,113 @@ function drawEq(days){
   const up=pts[pts.length-1][1]>=pts[0][1], col=up?'#19D184':'#FF5C5C';
   elc.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" preserveAspectRatio="none"><defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#eqg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(pts.length-1)}" cy="${Y(pts[pts.length-1][1])}" r="3.5" fill="${col}"/></svg>`;
 }
+
+/* ===== بحث + شيت السهم ===== */
+let STK_QUERY='';
+function fmtP(v){ if(v==null||v==='') return null; const n=+v; if(!isFinite(n)) return String(v);
+  const dd=Math.abs(n)>=1?2:3;
+  return n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:dd}); }
+function stkPool(){
+  const st=DATA.stocks||{}, m={};
+  const put=(t,o)=>m[t]=Object.assign(m[t]||{t:t},o);
+  (st.open||[]).forEach(o=>put(o.stock,{o:o}));
+  (st.watchlist||[]).forEach(o=>put(o.stock,{w:o}));
+  (st.history||[]).forEach(o=>{ if(!m[o.stock]) put(o.stock,{h:o}); });
+  ((ANALYSIS&&ANALYSIS.stocks)||[]).forEach(x=>put(x.ticker,{a:x,nm:x.name_ar||'',ne:x.name_en||''}));
+  (st.portfolio||[]).forEach(p=>{ if(m[p.ticker]) m[p.ticker].pf=p; });
+  return Object.keys(m).map(k=>m[k]);
+}
+function stkPrice(x){
+  if(x.o&&x.o.current!=null) return x.o.current;
+  if(x.w&&x.w.current!=null) return x.w.current;
+  if(x.a&&x.a.close!=null) return x.a.close;
+  if(x.h&&x.h.exit_price!=null) return x.h.exit_price;
+  if(x.h&&x.h.entry!=null) return x.h.entry;
+  return null;
+}
+function stkKind(x){
+  const k=[];
+  if(x.o) k.push('مركز مفتوح');
+  if(x.w) k.push('مراقبة');
+  if(x.a) k.push('توصية');
+  if(x.h) k.push('مقفول');
+  return k.join(' · ');
+}
+function stkDay(t){
+  const c7=(DATA.stocks||{}).closes_7d||{}, s=c7[t];
+  if(!s||s.length<2||!s[s.length-2][1]) return null;
+  return (s[s.length-1][1]-s[s.length-2][1])/s[s.length-2][1];
+}
+function stkSearch(v,host){
+  if(!host) return;
+  const raw=String(v||'').trim(), q=raw.toLowerCase();
+  const bar=host.previousElementSibling;
+  if(bar&&bar.classList) bar.classList.toggle('has', raw.length>0);
+  if(!q){ host.innerHTML=''; return; }
+  const rank=x=>x.o?0:x.w?1:x.a?2:3;
+  const hits=stkPool().filter(x=>x.t.toLowerCase().indexOf(q)>=0
+      ||(x.nm||'').toLowerCase().indexOf(q)>=0
+      ||(x.ne||'').toLowerCase().indexOf(q)>=0)
+    .sort((a,b)=>rank(a)-rank(b)||a.t.localeCompare(b.t)).slice(0,6);
+  if(!hits.length){ host.innerHTML='<div class="rl" style="text-align:center;padding:12px">مفيش سهم بالكود أو الاسم ده</div>'; return; }
+  host.innerHTML=hits.map(x=>{ const p=stkPrice(x), dc=stkDay(x.t);
+    return '<div class="qrow" data-stkopen="'+escH(x.t)+'"><b dir="ltr">'+escH(x.t)+'</b><span class="k">'+escH(stkKind(x))+'</span>'
+      +'<span class="p" dir="ltr">'+(p!=null?fmtP(p):'-')+'</span>'
+      +'<span class="c" dir="ltr" style="color:'+(dc==null?'#8A94A6':dc>=0?'#19D184':'#FF5C5C')+'">'+(dc==null?'-':((dc>=0?'+':'')+(dc*100).toFixed(1)+'%'))+'</span></div>'; }).join('');
+  host.querySelectorAll('[data-stkopen]').forEach(r=>r.onclick=()=>openStock(r.dataset.stkopen));
+}
+function openStock(t){
+  const x=stkPool().find(y=>y.t===t); if(!x) return;
+  const sh=document.getElementById('stkSheet'); if(!sh) return;
+  const p=stkPrice(x), dc=stkDay(t);
+  const col=dc==null?'#8A94A6':dc>=0?'#19D184':'#FF5C5C';
+  const c7=((DATA.stocks||{}).closes_7d||{})[t]||[];
+  let spark='';
+  if(c7.length>1){ const vs=c7.map(z=>z[1]), mn=Math.min.apply(null,vs), mx=Math.max.apply(null,vs), rg=(mx-mn)||1;
+    const pts=vs.map((v,i)=>((8+i*(284/Math.max(vs.length-1,1))).toFixed(1)+','+(40-((v-mn)/rg)*30).toFixed(1))).join(' ');
+    spark='<svg viewBox="0 0 300 46" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
+  let b='<div class="shh"><b dir="ltr">'+escH(t)+'</b><span>'+escH(x.nm||x.ne||'')+'</span><button id="shX">✕</button></div>'
+    +'<div class="shp"><b dir="ltr">'+(p!=null?fmtP(p):'-')+'</b><span class="c" dir="ltr" style="color:'+col+'">'+(dc==null?'':'('+(dc>=0?'+':'')+(dc*100).toFixed(1)+'%)')+'</span></div>'
+    +spark
+    +((!x.o&&!x.w&&x.h)?'<div class="rl" style="font-size:11px;margin-top:-2px">سعر الخروج</div>':'');
+  if(x.o){ const o=x.o;
+    b+='<div class="sec">مركزي</div>'
+      +'<div class="kv"><span>الدخول</span><b dir="ltr">'+fmtP(o.entry)+'</b></div>'
+      +'<div class="kv"><span>الوقف</span><b dir="ltr" style="color:#FF5C5C">'+fmtP(o.stop)+'</b></div>'
+      +'<div class="kv"><span>الهدف</span><b dir="ltr" style="color:#19D184">'+fmtP(o.target)+'</b></div>'
+      +'<div class="kv"><span>R الحالي</span><b dir="ltr" style="color:'+(o.r_now>=0?'#19D184':'#FF5C5C')+'">'+(o.r_now!=null?(+o.r_now).toFixed(2):'-')+'</b></div>'
+      +'<div class="kv"><span>غير محقق</span><b dir="ltr" style="color:'+(o.unreal_pct>=0?'#19D184':'#FF5C5C')+'">'+(o.unreal_pct!=null?((o.unreal_pct*100).toFixed(1)+'%'):'-')+'</b></div>';
+  } else if(x.w){ const o=x.w;
+    b+='<div class="sec">في المراقبة</div>'
+      +'<div class="kv"><span>سعر الدخول</span><b dir="ltr">'+fmtP(o.entry)+'</b></div>'
+      +'<div class="kv"><span>الوقف</span><b dir="ltr" style="color:#FF5C5C">'+fmtP(o.stop)+'</b></div>'
+      +'<div class="kv"><span>الهدف</span><b dir="ltr" style="color:#19D184">'+fmtP(o.target)+'</b></div>';
+  } else {
+    b+='<div class="sec">مركزي</div><div class="kv"><span>مش من مراكزي ولا المراقبة</span><b>—</b></div>';
+  }
+  if(x.a){ const L=recLvls(x.a);
+    b+='<div class="sec">التوصية · '+escH((x.a.stance||'').replace(/\s*\(.*?\)\s*/g,''))+(x.a.score!=null?' · <span dir="ltr">'+x.a.score+'/10</span>':'')+'</div>';
+    if(L) b+='<div class="kv"><span>دخول</span><b dir="ltr">'+fmtP(L.e1)+'–'+fmtP(L.e2)+'</b></div>'
+      +'<div class="kv"><span>وقف</span><b dir="ltr" style="color:#FF5C5C">'+fmtP(L.stop)+'</b></div>'
+      +'<div class="kv"><span>هدف</span><b dir="ltr" style="color:#19D184">'+(L.t1?fmtP(L.t1):'-')+'</b></div>';
+  }
+  if(c7.length){ b+='<div class="sec">آخر الإغلاقات</div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">'
+    +c7.slice(-5).map(z=>'<div style="flex:none;background:#0F141F;border-radius:9px;padding:6px 9px;text-align:center"><div style="font-size:9.5px;color:#8A94A6" dir="ltr">'+escH(String(z[0]).slice(5))+'</div><div dir="ltr" style="font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums">'+fmtP(z[1])+'</div></div>').join('')+'</div>'; }
+  b+='<a class="go" style="display:block;text-align:center;margin-top:14px" href="https://www.tradingview.com/symbols/EGX-'+escH(t)+'/" target="_blank" rel="noopener">الشارت على TradingView</a>';
+  document.getElementById('shBody').innerHTML=b;
+  sh.classList.add('on');
+  document.getElementById('shX').onclick=()=>sh.classList.remove('on');
+  sh.querySelector('.bk').onclick=()=>sh.classList.remove('on');
+}
+function wireStkSearch(el){
+  const qi=el.querySelector('#stkq'); if(!qi) return;
+  const host=el.querySelector('#stkqres');
+  const clr=el.querySelector('.clr');
+  if(STK_QUERY){ qi.value=STK_QUERY; stkSearch(STK_QUERY,host); }
+  qi.oninput=()=>{ STK_QUERY=qi.value; stkSearch(qi.value,host); };
+  if(clr) clr.onclick=()=>{ STK_QUERY=''; qi.value=''; stkSearch('',host); qi.focus(); };
+}
+
 function renderStocks(){
   const el=document.getElementById('v-stocks'); if(!el) return;
   const st=DATA.stocks||{portfolio:[],history:[],open:[],watchlist:[],sectors:[]};
@@ -654,7 +761,7 @@ function renderStocks(){
   const pend=myStockActs();
   const SEG=[['dash','اللوحة'],['open','المراكز'],['watch','المراقبة'],['port','المحفظة'],['recs','التوصيات'],['analysis','التحليل']];
   const segOn=(STK_TAB==='open'||STK_TAB==='hist')?'open':(['dash','watch','port','recs','analysis'].includes(STK_TAB)?STK_TAB:'');
-  let h='<div class="segrow">'+SEG.map(x=>`<button data-seg="${x[0]}" class="${x[0]===segOn?'on':''}">${x[1]}</button>`).join('')+'</div>';
+  let h='<div class="sbar"><input id="stkq" type="text" placeholder="دوّر على سهم — كود أو اسم الشركة" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="clr" aria-label="مسح">✕</button></div><div id="stkqres"></div><div class="segrow">'+SEG.map(x=>`<button data-seg="${x[0]}" class="${x[0]===segOn?'on':''}">${x[1]}</button>`).join('')+'</div>';
   if(segOn==='open') h+='<div class="swrow"><button data-swt="open" class="'+(STK_TAB==='open'?'on':'')+'">مفتوح ('+st.open.length+')</button><button data-swt="hist" class="'+(STK_TAB==='hist'?'on':'')+'">مغلق ('+st.history.length+')</button></div>';
   if(DATA.priv||STK_UNLOCK) h+='<div style="margin-bottom:10px">'+(STK_UNLOCK?'<button id="stkl" class="go" style="border:0;padding:6px 16px;font-size:12.5px;background:#e5534b">اقفل الأرقام</button> <span class="rl">الأرقام الكاملة ظاهرة على جهازك بس</span>':'<button id="stku" class="go" style="border:0;padding:6px 16px;font-size:12.5px">افتح الأرقام الكاملة</button> <span class="rl">محتاجة كلمة السر</span>')+'</div><div id="stkpw"></div>';
   if(st.prices_date){ const ia=intra(); h+=ia?'<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار لحظية · آخر تحديث '+ia.t+' · متأخرة ~١٥ دقيقة عن السوق · بتتحدث كل ١٥ دقيقة أثناء الجلسة · أسعار إقفال '+escH(st.prices_date)+' للأرقام المالية</div>':'<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار إقفال '+escH(st.prices_date)+' · بتتحدث تلقائيًا بعد التقرير اليومي</div>'; }
@@ -683,6 +790,7 @@ function renderStocks(){
   }
   if(STK_TAB==='recs'||STK_TAB==='analysis'){ h+='<div id="stkHost"></div>'; el.innerHTML=h;
     el.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.seg; renderStocks();});
+    wireStkSearch(el);
     if(STK_TAB==='recs') renderRecs(el.querySelector('#stkHost')); else renderAnalysis(el.querySelector('#stkHost'));
     return; }
   el.innerHTML=h;
@@ -694,6 +802,7 @@ function renderStocks(){
   el.querySelectorAll('[data-hd]').forEach(r=>r.onclick=()=>{ const d=document.getElementById('hdet-'+r.dataset.hd); if(d) d.classList.toggle('on'); });
   el.querySelectorAll('[data-op]').forEach(r=>r.onclick=e=>{ if(e.target.closest('[data-close]')) return; const d=document.getElementById('odet-'+r.dataset.op); if(d) d.classList.toggle('on'); });
   el.querySelectorAll('[data-wt]').forEach(r=>r.onclick=e=>{ if(e.target.closest('[data-wdel]')||e.target.closest('[data-wbuy]')) return; const d=document.getElementById('odet-w-'+r.dataset.wt); if(d) d.classList.toggle('on'); });
+  wireStkSearch(el);
   const ub=el.querySelector('#stku');
   if(ub) ub.onclick=()=>{ el.querySelector('#stkpw').innerHTML='<div class="card"><input id="stkin" type="password" placeholder="كلمة السر" style="direction:ltr" autocomplete="off"><button id="stkgo" class="go" style="border:0;margin-top:8px">افتح</button><div id="stkm" class="rl" style="margin-top:6px"></div></div>';
     const inp=el.querySelector('#stkin'); inp.focus();
