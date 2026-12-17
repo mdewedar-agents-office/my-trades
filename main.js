@@ -1129,7 +1129,7 @@ function loop(){ const dt=Math.min(clock.getDelta(),.05); controls.update(); upd
 })();
 
 // ===== تنبيه سعر الدخول (جوه الصفحة) =====
-const EA_KEY='mt_entry_alert_v1', EA_SOUND='mt_entry_sound_v1';
+const EA_KEY='mt_entry_alert_v1', EA_SOUND='mt_entry_sound_v1', EA_STOP_KEY='mt_stop_alert_v1';
 const EA_BAND=0.0015, EA_REARM=0.005, EA_COOL=30*60*1000;
 function eaState(){ try{ return JSON.parse(localStorage.getItem(EA_KEY)||'{}')||{} }catch(e){ return {} } }
 function eaSave(o){ try{ localStorage.setItem(EA_KEY,JSON.stringify(o)) }catch(e){} }
@@ -1197,6 +1197,48 @@ function eaCheck(){
   }
   eaSave(s);
   if(fired.length){ eaBanner(fired); eaTitle(fired); eaBeep(); }
+}
+/* ===== تنبيه الوقف ===== */
+function eaStopState(){ try{ return JSON.parse(localStorage.getItem(EA_STOP_KEY)||'{}')||{} }catch(e){ return {} } }
+function eaStopSave(o){ try{ localStorage.setItem(EA_STOP_KEY,JSON.stringify(o)) }catch(e){} }
+function eaStopCands(){ const st=DATA.stocks||{}, out=[]; for(const p of (st.open||[])){ const s=+p.stop, c=+p.current; if(isFinite(s)&&s>0&&isFinite(c)&&c>0) out.push({t:p.stock,stop:s,cur:c}); } return out; }
+function eaStopTitle(items){
+  const base=(window.__eaBaseTitle||document.title).replace(/^\u{1F514}\s*/u,'');
+  window.__eaBaseTitle=base;
+  document.title='\u{1F514} وقف '+items.map(x=>x.t).join(' · ');
+  clearTimeout(window.__eaTT);
+  window.__eaTT=setTimeout(()=>{ document.title=base; },180000);
+}
+function eaStopBanner(items){
+  let el=document.getElementById('eabanner');
+  if(!el){ el=document.createElement('div'); el.id='eabanner'; const nav=document.getElementById('subnav'); if(nav&&nav.parentNode) nav.parentNode.insertBefore(el, nav.nextSibling); else document.body.appendChild(el); }
+  const bell='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="2" stroke-linecap="round" style="display:inline-block;vertical-align:-2px;margin-inline-end:5px"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  const rows=items.map(x=>'<div class="ei"><div><b dir="ltr">'+escH(x.t)+'</b> <span>مركز مفتوح · تحت الوقف</span></div>'
+      +'<div style="text-align:left;white-space:nowrap"><b dir="ltr">'+fx(x.cur,3)+'</b> <span>الوقف <span dir="ltr">'+fx(x.stop,3)+'</span></span></div></div>').join('');
+  const ttl='تنبيه وقف'+(items.length===1?' · '+escH(items[0].t):' · '+items.length+' مراكز');
+  el.innerHTML='<div class="eh"><b style="white-space:nowrap">'+bell+ttl+'</b><div style="display:flex;gap:6px;flex-shrink:0">'
+    +'<button class="eb" id="eaSnd" style="white-space:nowrap">'+(eaMuted()?'الصوت مقفول':'الصوت شغال')+'</button>'
+    +'<button class="eb" id="eaX" style="white-space:nowrap">تمام</button></div></div>'+rows;
+  el.classList.add('on');
+  el.querySelector('#eaX').onclick=function(){ el.classList.remove('on'); document.title=(window.__eaBaseTitle||'My Trades'); };
+  el.querySelector('#eaSnd').onclick=function(e){
+    const m=!eaMuted(); try{ localStorage.setItem(EA_SOUND,m?'0':'1') }catch(err){}
+    e.target.textContent=m?'الصوت مقفول':'الصوت شغال';
+  };
+}
+function eaStopCheck(){
+  const st=DATA.stocks||{}; if(!(st.open||[]).length) return;
+  const s=eaStopState(), day=todayKey(), fired=[];
+  for(const c of eaStopCands()){
+    const rec=s[c.t]||{};
+    if(c.cur>c.stop){ if(rec.day){ rec.day=null; } }
+    else if(rec.day!==day){ rec.day=day; fired.push(c); }
+    s[c.t]=rec;
+  }
+  eaStopSave(s);
+  if(!fired.length) return;
+  eaStopBanner(fired); eaStopTitle(fired); eaBeep();
+  try{ if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistration('./').then(function(reg){ if(reg&&reg.showNotification){ reg.showNotification('تنبيه وقف · '+fired.map(x=>x.t).join(' · '),{body:fired.map(x=>x.t+' '+fx(x.cur,3)+' تحت الوقف '+fx(x.stop,3)).join(' — '),tag:'mt-stop',dir:'rtl',lang:'ar',icon:'./icon-192.png',badge:'./icon-192.png',vibrate:[90,60,90]}); } }).catch(function(){}); } }catch(e){}
 }
 ['pointerdown','touchstart','keydown'].forEach(function(ev){ window.addEventListener(ev,function(){
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ window.__eaAC=window.__eaAC||new AC(); if(window.__eaAC.state==='suspended') window.__eaAC.resume().catch(()=>{}); } }catch(e){}
@@ -1274,9 +1316,11 @@ async function pushTest(){
   // Instant mode (screenshots): jump to destinations
   if(q.get('instant')==='1'){ for(const id in CH){ const c=CH[id]; if(c.path.length){ const l=c.path[c.path.length-1]; c.pos.copy(l); c.path=[]; arrive(c); c.g.rotation.y=c.dest.face; } } }
   try{ eaCheck(); }catch(e){}
+  try{ eaStopCheck(); }catch(e){}
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){}
   loop(); const CURV=((document.querySelector('script[src*="main.js"]')||{}).src||'').split('v=')[1]||'';
   setInterval(async()=>{ await loadData(); applyState(false); try{ eaCheck(); }catch(e){}
+    try{ eaStopCheck(); }catch(e){}
     try{ const h=await (await fetch('index.html?'+Date.now())).text(); const m=h.match(/main\.js\?v=([0-9a-z]+)/); if(m&&CURV&&m[1]!==CURV){ location.reload(); } }catch(e){}
   },60000);
   setTimeout(()=>{ const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),600); },900);
