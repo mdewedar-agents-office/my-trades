@@ -31,12 +31,21 @@ function norm(o){ if(Array.isArray(o)) return o.map(norm); if(o&&typeof o==='obj
 
 async function loadData(){
   const keepStocks = (typeof STK_UNLOCK!=='undefined' && STK_UNLOCK && DATA && DATA.stocks) ? DATA.stocks : null;
-  try{ const r = await fetch('office.json?'+Date.now()); DATA = norm(await r.json()); }
-  catch(e){ DATA = DATA || {meta:{status:'مفيش بيانات',sample:true},events:[],board:[]}; }
-  try{ const rs = await fetch('https://borsa-bebasata.pages.dev/stocks.json?'+Date.now()); if(rs.ok){ const sj = await rs.json(); DATA.stocks = sj; if(keepStocks) DATA.stocksMasked = sj; } }catch(e){}
+  const FB=()=>({meta:{status:'مفيش بيانات',sample:true},events:[],board:[]});
+  const R=await Promise.allSettled([
+    fetch('office.json?'+Date.now()),
+    fetch('https://borsa-bebasata.pages.dev/stocks.json?'+Date.now()),
+    fetch('https://my-trades.pages.dev/private.json?'+Date.now(),{method:'HEAD'}),
+    fetch('analysis.json?'+Date.now())
+  ]);
+  const ro=R[0], rs=R[1], rp=R[2], ra=R[3];
+  if(ro.status==='fulfilled'&&ro.value.ok){ try{ DATA=norm(await ro.value.json()); }catch(e){ DATA = DATA || FB(); } }
+  else DATA = DATA || FB();
+  if(rs.status==='fulfilled'&&rs.value.ok){ try{ const sj=await rs.value.json(); DATA.stocks=sj; if(keepStocks) DATA.stocksMasked=sj; }catch(e){} }
   if(keepStocks) DATA.stocks = keepStocks;
-  try{ const rp = await fetch('https://my-trades.pages.dev/private.json?'+Date.now()); if(rp.ok){ DATA.priv = await rp.json(); } }catch(e){}
-  try{ const ra = await fetch('analysis.json?'+Date.now()); if(ra.ok) ANALYSIS = await ra.json(); }catch(e){}
+  if(rp.status==='fulfilled') DATA.privExists = rp.value.ok;
+  else if(DATA.privExists===undefined) DATA.privExists = true;
+  if(ra.status==='fulfilled'&&ra.value.ok){ try{ ANALYSIS=await ra.value.json(); }catch(e){} }
 }
 function newestUpdate(){ const c=[]; try{ const st=DATA&&DATA.stocks; if(st){ if(st.updated) c.push(st.updated); if(st.intraday&&st.intraday.ts) c.push(st.intraday.ts); } }catch(e){} try{ if(DATA&&DATA.meta&&DATA.meta.updated) c.push(DATA.meta.updated); }catch(e){} const t=c.map(x=>Date.parse(x)).filter(n=>!isNaN(n)); return t.length?new Date(Math.max.apply(null,t)):null; }
 function ageBadge(){ const u=newestUpdate(); if(!u) return ''; const mins=Math.round((Date.now()-u.getTime())/60000); const tz={timeZone:'Africa/Cairo'}; const same=u.toLocaleDateString('en-CA',tz)===new Date().toLocaleDateString('en-CA',tz); const hm=u.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'}); const when=same?hm:u.toLocaleDateString('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'})+' '+hm; return '<span class="badge '+(same?'live':'old')+'">بيانات حقيقية · آخر تحديث '+when+'</span>'; }
@@ -763,7 +772,7 @@ function renderStocks(){
   const segOn=(STK_TAB==='open'||STK_TAB==='hist')?'open':(['dash','watch','port','recs','analysis'].includes(STK_TAB)?STK_TAB:'');
   let h='<div class="sbar"><input id="stkq" type="text" placeholder="دوّر على سهم — كود أو اسم الشركة" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="clr" aria-label="مسح">✕</button></div><div id="stkqres"></div><div class="segrow">'+SEG.map(x=>`<button data-seg="${x[0]}" class="${x[0]===segOn?'on':''}">${x[1]}</button>`).join('')+'</div>';
   if(segOn==='open') h+='<div class="swrow"><button data-swt="open" class="'+(STK_TAB==='open'?'on':'')+'">مفتوح ('+st.open.length+')</button><button data-swt="hist" class="'+(STK_TAB==='hist'?'on':'')+'">مغلق ('+st.history.length+')</button></div>';
-  if(DATA.priv||STK_UNLOCK) h+='<div style="margin-bottom:10px">'+(STK_UNLOCK?'<button id="stkl" class="go" style="border:0;padding:6px 16px;font-size:12.5px;background:#e5534b">اقفل الأرقام</button> <span class="rl">الأرقام الكاملة ظاهرة على جهازك بس</span>':'<button id="stku" class="go" style="border:0;padding:6px 16px;font-size:12.5px">افتح الأرقام الكاملة</button> <span class="rl">محتاجة كلمة السر</span>')+'</div><div id="stkpw"></div>';
+  if(DATA.priv||DATA.privExists||STK_UNLOCK) h+='<div style="margin-bottom:10px">'+(STK_UNLOCK?'<button id="stkl" class="go" style="border:0;padding:6px 16px;font-size:12.5px;background:#e5534b">اقفل الأرقام</button> <span class="rl">الأرقام الكاملة ظاهرة على جهازك بس</span>':'<button id="stku" class="go" style="border:0;padding:6px 16px;font-size:12.5px">افتح الأرقام الكاملة</button> <span class="rl">محتاجة كلمة السر</span>')+'</div><div id="stkpw"></div>';
   if(st.prices_date){ const ia=intra(); h+=ia?'<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار لحظية · آخر تحديث '+ia.t+' · متأخرة ~١٥ دقيقة عن السوق · بتتحدث كل ١٥ دقيقة أثناء الجلسة · أسعار إقفال '+escH(st.prices_date)+' للأرقام المالية</div>':'<div class="rl" style="margin:-4px 2px 10px;font-size:12px">أسعار إقفال '+escH(st.prices_date)+' · بتتحدث تلقائيًا بعد التقرير اليومي</div>'; }
   if(STK_TAB==='recs'||STK_TAB==='analysis'){ /* host below */ } else if(STK_TAB==='dash') h+=stkDash(st); else if(STK_TAB==='open') h+=stkOpen(st); else if(STK_TAB==='hist') h+=stkHist(st); else if(STK_TAB==='watch') h+=stkWatch(st); else if(STK_TAB==='sizer') h+=stkSizer(st); else if(STK_TAB==='set') h+=stkSet(st);
   else {
@@ -1149,10 +1158,13 @@ async function pushTest(){
   try{ eaStopCheck(); }catch(e){}
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){}
   const CURV=((document.querySelector('script[src*="main.js"]')||{}).src||'').split('v=')[1]||'';
-  setInterval(async()=>{ await loadData(); renderAll(); try{ eaCheck(); }catch(e){}
+  const TICK_MS=300000; let lastTick=Date.now();
+  const tick=async()=>{ lastTick=Date.now(); await loadData(); renderAll(); try{ eaCheck(); }catch(e){}
     try{ eaStopCheck(); }catch(e){}
     try{ const h=await (await fetch('index.html?'+Date.now())).text(); const m=h.match(/main\.js\?v=([0-9a-z]+)/); if(m&&CURV&&m[1]!==CURV){ location.reload(); } }catch(e){}
-  },60000);
+  };
+  setInterval(()=>{ if(document.hidden) return; if(Date.now()-lastTick<TICK_MS-5000) return; tick(); },30000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-lastTick>5000) tick(); });
   setTimeout(()=>{ const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),600); },900);
   window.__ready=true;
 })();
