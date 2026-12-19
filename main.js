@@ -907,7 +907,7 @@ function eaFirstRun(){
   ['v-stocks','v-work','v-team','v-out','v-more'].forEach(id=>{
     const el=document.getElementById(id); if(!el||!el.classList.contains('on')) return;
     el.querySelectorAll('[data-ea]').forEach(x=>{ try{ delete x.dataset.ea; }catch(e){} });
-    eaPlay(el,'.card',10,6);
+    eaPlay(el,'.card',40,6);
     eaPlay(el,'.wrow:not(.whead),.orow:not(.ohead)',8,8,true);
     eaPlay(el,'table tr',8,8,true);
   });
@@ -1102,7 +1102,7 @@ function renderStocks(){
     try{ await sendStock('bought',t,{shares:sh,price:px,...(fe>0?{fees:fe}:{}),pin}); const a=myStockActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('stockActs',JSON.stringify(a)); inp.value=''; el.querySelector('#buysh').value=''; el.querySelector('#buypx').value=''; el.querySelector('#buyfe').value=''; m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة بعد التأكيد.'; }
     catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
   try{ renderSidebar(); }catch(e){}
-  if(ea){ eaPlay(el,'.card',10,6); eaPlay(el,'.wrow:not(.whead),.orow:not(.ohead)',8,8,true); eaPlay(el,'table tr',8,8,true); }
+  if(ea){ eaPlay(el,'.card',40,6); eaPlay(el,'.wrow:not(.whead),.orow:not(.ohead)',8,8,true); eaPlay(el,'table tr',8,8,true); }
 }
 
 function updateBell(n){ const b=document.getElementById('bellN'); if(!b) return; const c=n||0; b.textContent=c; b.style.display=c>0?'inline-block':'none'; }
@@ -1336,7 +1336,12 @@ async function pushTest(){
 }
 
 (async()=>{ await loadData(); renderAll();
-  try{ const l=document.getElementById('load'); if(l){ l.style.opacity=0; setTimeout(()=>{ if(l) l.remove(); },500); } EA_NEXT=true; eaFirstRun(); }catch(e){}
+  try{ const l=document.getElementById('load');
+    if(l){ l.style.transition='opacity .12s linear'; l.style.opacity=0; setTimeout(()=>{ if(l) l.remove(); },130); }
+    const sp=document.getElementById('mtSplash');
+    if(sp){ const w=Math.max(0, 760-(performance.now())); setTimeout(()=>{ try{ sp.remove(); }catch(e){} }, w); }
+    setTimeout(()=>{ EA_NEXT=true; try{ eaFirstRun(); }catch(e){} }, 820);
+  }catch(e){}
   try{ await stkAutoUnlock(); }catch(e){}
   const q=new URLSearchParams(location.search);
   if(q.get('tab')){ navGo(q.get('tab')); }

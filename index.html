@@ -297,10 +297,10 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 }
 
 /* ===== حركة دخول خفيفة ===== */
-@keyframes eaUp{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:none}}
+@keyframes eaUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes eaFade{from{opacity:0}to{opacity:1}}
 @keyframes eaDraw{to{stroke-dashoffset:0}}
-.ea-in{animation:eaUp .34s cubic-bezier(.22,.68,.32,1) both}
+.ea-in{animation:eaUp .5s cubic-bezier(.22,.68,.32,1) both}
 .ea-fade{animation:eaFade .28s ease-out both}
 @media (prefers-reduced-motion: reduce){
   .ea-in,.ea-fade{animation:none!important}
@@ -312,6 +312,10 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   .kvb{background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:7px 9px;min-width:0}
   .kvk{color:#9fb0cf;font-size:10.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .kvv{font-weight:700;font-size:13px;line-height:1.4;word-break:break-word}
+
+  #mtSplash{position:fixed;inset:0;z-index:40;background:var(--navy);display:flex;align-items:center;justify-content:center;animation:mtSplash .75s ease-in-out forwards;pointer-events:none}
+  #mtSplash b{color:var(--gold2);font-size:34px;letter-spacing:.4px;font-weight:800}
+  @keyframes mtSplash{0%{opacity:0;transform:scale(.92)}22%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(1.1)}}
 </style>
 </head>
 <body>
@@ -338,8 +342,9 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
     <button id="moreBtn" data-v="more"><span class="ic">≡</span>المزيد</button>
   </nav>
   <div id="stkSheet"><div class="bk"></div><div class="sh"><div id="shBody"></div></div></div>
+<div id="mtSplash"><b>My Trades</b></div>
 <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز التطبيق...</span></div>
 </div>
-<script type="module" src="./main.js?v=20261230"></script>
+<script type="module" src="./main.js?v=20261232"></script>
 </body>
 </html>
