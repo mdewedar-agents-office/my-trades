@@ -464,9 +464,52 @@ function exitBars(arr){
   const note=`أعلى متوسط: ${escH(EXIT_AR[best.name]||best.name)} <span dir="ltr">${(+best.avg_r>0?'+':'')}${fx(+best.avg_r,2)}R</span> · أقل متوسط: ${escH(EXIT_AR[worst.name]||worst.name)} <span dir="ltr">${(+worst.avg_r>0?'+':'')}${fx(+worst.avg_r,2)}R</span>`;
   return `<div class="card" style="padding:12px 14px;margin-top:-2px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:13.5px">متوسط R لكل سبب خروج</b><span class="rl" style="font-size:10.5px">عدد الصفقات</span></div>${bars}<div class="rl" style="font-size:11.5px;margin-top:8px;line-height:1.55">${note}</div></div>`;
 }
+
+function stkKpis(st){
+  const d=st.dashboard||{}; const hist=(st.history||[]);
+  const sumR=hist.reduce((a,x)=>a+(+(x&&x.r)||0),0);
+  const eq=(typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK&&d.equity!=null)?fx(d.equity,0):'•••••';
+  const tile=(lb,vl,cls,sub)=>'<div class="kpi"><div class="lb">'+lb+'</div><div class="vl '+(cls||'')+'">'+vl+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
+  let h='<div class="kpis">';
+  h+='<div class="kpi hero"><div class="lb">قيمة المحفظة<span class="kdot"></span></div><div class="vl'+((typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK)?'':' kdotv')+'">'+eq+'</div><div class="sub">'+((typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK)?'حقوق الملكية':'مقفولة للخصوصية · افتح الأرقام الكاملة')+'</div></div>';
+  h+=tile('صافي الربح (R)',(sumR>=0?'+':'')+fx(sumR,1)+'R',sumR>=0?'up':'down','متوسط '+fx(sumR/Math.max(1,hist.length),2)+'R للصفقة');
+  h+=tile('نسبة الفوز',pc(d.win_rate),'up',(d.closed!=null&&d.win_rate!=null?Math.round(d.win_rate*d.closed)+' رابحة من '+d.closed:''));
+  h+=tile('صفقات مفتوحة',String(d.open_trades!=null?d.open_trades:((st.open||[]).length)),'',((st.open||[]).length)+' مركز دلوقتي');
+  h+=tile('صفقات مقفولة',String(d.closed!=null?d.closed:hist.length),'','سجل كامل');
+  return h+'</div>';
+}
+function cumRCard(st){
+  const hist=(st.history||[]).filter(x=>x&&x.r!=null).slice().sort((a,b)=>a.n-b.n);
+  if(hist.length<2) return '';
+  let cum=0; const pts=hist.map(x=>{cum+=(+x.r||0);return cum;});
+  const last=pts[pts.length-1], W=320,H=120,P=8;
+  const mn=Math.min(0,...pts), mx=Math.max(1,...pts);
+  const X=i=>P+i*(W-2*P)/(pts.length-1), Y=v=>H-P-(v-mn)/(mx-mn)*(H-2*P);
+  const line=pts.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const area=line+' L'+X(pts.length-1).toFixed(1)+' '+(H-P)+' L'+X(0).toFixed(1)+' '+(H-P)+' Z';
+  const grid=[0,.33,.66,1].map(t=>'<line x1="'+P+'" y1="'+(P+t*(H-2*P)).toFixed(1)+'" x2="'+(W-P)+'" y2="'+(P+t*(H-2*P)).toFixed(1)+'" stroke="rgba(255,255,255,.06)"/>').join('');
+  return '<h3>منحنى الربح التراكمي (R)</h3><div class="card" style="padding:12px 10px 8px">'
+   +'<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin:0 2px 6px"><span>'+hist.length+' صفقة مقفولة</span><span>الإجمالي '+(last>=0?'+':'')+fx(last,1)+'R</span></div>'
+   +'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">'
+   +'<defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5B83D" stop-opacity=".38"/><stop offset="1" stop-color="#F5B83D" stop-opacity="0"/></linearGradient></defs>'
+   +grid+'<path d="'+area+'" fill="url(#rg)"/><path d="'+line+'" fill="none" stroke="#F5B83D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+   +'<circle cx="'+X(pts.length-1).toFixed(1)+'" cy="'+Y(last).toFixed(1)+'" r="3.2" fill="#0A0E17" stroke="#F5B83D" stroke-width="2"/></svg></div>';
+}
+function sectorDonutCard(st){
+  const secs=(st.sectors||[]).filter(x=>x&&x.pct!=null);
+  if(!secs.length) return '';
+  const cols=['#A78BFA','#2DD4BF','#F5B83D','#64748B','#F472B6'];
+  const tot=secs.reduce((a,x)=>a+x.pct,0)||1, R=46, C=2*Math.PI*R; let off=0;
+  const arcs=secs.map((x,i)=>{const len=x.pct/tot*C; const el='<circle cx="58" cy="58" r="'+R+'" fill="none" stroke="'+cols[i%cols.length]+'" stroke-width="13" stroke-dasharray="'+Math.max(0,len-2).toFixed(2)+' '+(C-len+2).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 58 58)" stroke-linecap="round"/>'; off+=len; return el;}).join('');
+  return '<h3>توزيع المراكز على القطاعات</h3><div class="card" style="padding:12px"><div style="display:flex;align-items:center;gap:12px">'
+   +'<svg width="116" height="116" viewBox="0 0 116 116" style="flex:none"><circle cx="58" cy="58" r="'+R+'" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="13"/>'+arcs
+   +'<text x="58" y="56" text-anchor="middle" fill="#EEF2FA" font-size="17" font-weight="800">'+((st.open||[]).length)+'</text><text x="58" y="71" text-anchor="middle" fill="#8A94A6" font-size="9">مراكز</text></svg>'
+   +'<div style="flex:1;min-width:0">'+secs.map((x,i)=>'<div style="display:flex;align-items:center;gap:7px;font-size:11px;padding:3px 0"><span style="width:6px;height:6px;border-radius:50%;background:'+cols[i%cols.length]+';flex:none"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#C7D0E2">'+escH(x.sector)+'</span><span style="color:var(--mut);font-size:10.5px" dir="ltr">'+(x.pct*100).toFixed(1)+'%</span></div>').join('')
+   +'</div></div><div class="rl" style="font-size:10px;margin-top:6px">% من المراكز</div></div>';
+}
 function stkDash(st){
   const d=st.dashboard; if(!d) return '<div class="card"><div class="rl">لسه مفيش بيانات.</div></div>';
-  let h='';
+  let h=stkKpis(st)+cumRCard(st)+sectorDonutCard(st);
   const row=(k,v,col)=>'<div class="mt-r"><span class="mt-k">'+k+'</span><b class="mt-v"'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
   h+='<h3>ملخص الحساب</h3><div class="mt" style="margin-top:2px"><div class="mt-h">الأداء</div>';
   if(STK_UNLOCK){
@@ -496,7 +539,7 @@ function stkDash(st){
       +last.map(x=>`<div class="wrow" style="grid-template-columns:34px 1fr 84px"><span dir="ltr">${x.n}</span><span class="hs" dir="ltr">${escH(x.stock)}</span><span dir="ltr" class="${+x.ret>=0?'up':'down'}">${pc(x.ret)}</span></div>`).join('')
       +'</div>'; } }
   const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  const mname=v=>{ const m=/^(\d{4})-(\d{2})-01$/.exec(String(v||'')); return m?MN[+m[2]-1]+' '+m[1]:v; };
+  const mname=v=>{ const m=/^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(String(v||'')); return m?MN[+m[2]-1]+' '+m[1]:v; };
   const sec=(t,arr)=>{ const cols=[['',x=>mname(x.name)],['صفقات',x=>x.trades],['ربح %',x=>pc(x.win_pct)],['Avg R',x=>fx(x.avg_r)]]; if(STK_UNLOCK) cols.push(['صافي (ج)',x=>fx(x.net_pl)],['متوسط (ج)',x=>fx(x.avg_pl)]); h+='<h3>'+t+'</h3><div class="card">'+tbl(arr.filter(x=>x.trades),cols)+'</div>'; };
   sec('حسب النوع',d.by_type); sec('حسب سبب الخروج',d.by_exit); h+=exitBars(d.by_exit); sec('حسب شهر الدخول',d.by_month);
   return h; }
@@ -1056,10 +1099,16 @@ function eaStopBanner(items){
   const rows=items.map(x=>'<div class="ei"><div><b dir="ltr">'+escH(x.t)+'</b> <span>مركز مفتوح · تحت الوقف</span></div>'
       +'<div style="text-align:left;white-space:nowrap"><b dir="ltr">'+fx(x.cur,3)+'</b> <span>الوقف <span dir="ltr">'+fx(x.stop,3)+'</span></span></div></div>').join('');
   const ttl='تنبيه وقف'+(items.length===1?' · '+escH(items[0].t):' · '+items.length+' مراكز');
-  el.innerHTML='<div class="eh"><b style="white-space:nowrap">'+bell+ttl+'</b><div style="display:flex;gap:6px;flex-shrink:0">'
+  const tk=items.map(x=>'<span dir="ltr">'+escH(x.t)+'</span>').join('<span style="opacity:.45"> · </span>');
+  el.innerHTML='<div class="eh"><b style="white-space:nowrap">'+bell+ttl+'</b><div style="display:flex;gap:5px;flex-shrink:0">'
+    +'<button class="eb" id="eaTog" style="white-space:nowrap">اعرض</button>'
     +'<button class="eb" id="eaSnd" style="white-space:nowrap">'+(eaMuted()?'الصوت مقفول':'الصوت شغال')+'</button>'
-    +'<button class="eb" id="eaX" style="white-space:nowrap">تمام</button></div></div>'+rows;
+    +'<button class="eb" id="eaX" style="white-space:nowrap">تمام</button></div></div>'
+    +'<div class="ei" id="eaSum" style="border-top:0;padding:3px 0 0"><span style="font-size:11px">'+tk+'</span></div>'
+    +'<div id="eaRows" style="display:none">'+rows+'</div>';
   el.classList.add('on');
+  el.querySelector('#eaTog').onclick=function(){ const r=el.querySelector('#eaRows'), sm=el.querySelector('#eaSum');
+    const isOpen=r.style.display!=='none'; r.style.display=isOpen?'none':'block'; sm.style.display=isOpen?'block':'none'; this.textContent=isOpen?'اعرض':'اقفل'; };
   el.querySelector('#eaX').onclick=function(){ el.classList.remove('on'); document.title=(window.__eaBaseTitle||'My Trades'); };
   el.querySelector('#eaSnd').onclick=function(e){
     const m=!eaMuted(); try{ localStorage.setItem(EA_SOUND,m?'0':'1') }catch(err){}
