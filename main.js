@@ -101,13 +101,38 @@ const DRAFT={};
 function myDec(){ try{return JSON.parse(localStorage.getItem('officeDec')||'{}')}catch(e){return {}} }
 async function sendDecision(id,decision,comment){
   let pin=localStorage.getItem('officePin'); if(pin===null){ pin=prompt('رمز الأمان (لو اتفقت عليه). سيبه فاضي لو مفيش')||''; localStorage.setItem('officePin',pin); }
-  const r=await fetch(ASK_URL,{method:'POST',headers:{Title:'office-decision'},body:JSON.stringify({type:'decision',id,decision,comment,pin,ts:new Date().toISOString()})}); if(!r.ok) throw 0;
+  const ok=await askSend('office-decision',{type:'decision',id,decision,comment,pin,ts:new Date().toISOString()}); if(!ok) throw 0;
   const a=myDec(); const it=((DATA&&DATA.pending)||[]).find(p=>p.id===id); a[id]={id,decision,comment,vts:it?it.ts:null,ts:new Date().toISOString(),local:!it}; localStorage.setItem('officeDec',JSON.stringify(a)); }
 document.addEventListener('input',e=>{ const c=e.target.dataset&&e.target.dataset.c; if(c) DRAFT[c]=e.target.value; });
 document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('button[data-d]'); if(!b) return; if(navigator.vibrate){try{navigator.vibrate(b.dataset.d==='approve'?25:[15,30,15]);}catch(err){}} const id=b.dataset.id, dec=b.dataset.d; const ta=document.querySelector(`textarea[data-c="${id}"]`); const comment=(ta&&ta.value.trim())||''; const msg=document.getElementById('dm-'+id);
   if(dec==='reject'&&!comment){ msg.textContent='اكتب التعديل المطلوب الأول'; return; }
-  b.disabled=true; msg.textContent='بيتبعت...'; try{ await sendDecision(id,dec,comment); renderTop(); }catch(err){ b.disabled=false; msg.textContent='ما اتبعتش. جرّب تاني'; } });
-const ASK_URL='https://ntfy.sh/egal-office-q-1a71c131fd0aa1e6';
+  b.disabled=true; msg.textContent='بيتبعت...'; try{ await sendDecision(id,dec,comment); renderTop(); }catch(err){ b.disabled=false; msg.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } });
+const ASK_URL='/api/ask';
+const PEND_KEY='mt_pending_v1';
+function pendGet(){ try{ return JSON.parse(localStorage.getItem(PEND_KEY)||'[]') }catch(e){ return [] } }
+function pendSet(a){ try{ localStorage.setItem(PEND_KEY,JSON.stringify(a.slice(-30))) }catch(e){} }
+function pendCount(){ return pendGet().length }
+function pendAdd(title,payload){ const a=pendGet(); a.push({title,payload,ts:new Date().toISOString()}); pendSet(a); }
+async function askSend(title,payload){
+  try{
+    const r=await fetch(ASK_URL,{method:'POST',headers:{Title:title},body:JSON.stringify(payload)});
+    if(r.ok) return true;
+  }catch(e){}
+  pendAdd(title,payload);
+  return false;
+}
+async function askFlush(){
+  const a=pendGet(); if(!a.length) return;
+  const left=[];
+  for(const it of a){
+    let ok=false;
+    try{ const r=await fetch(ASK_URL,{method:'POST',headers:{Title:it.title},body:JSON.stringify(it.payload)}); ok=r.ok; }catch(e){}
+    if(!ok) left.push(it);
+  }
+  pendSet(left);
+  try{ if(document.getElementById('v-stocks')) renderStocks(); }catch(e){}
+}
+if(typeof window!=='undefined'){ setInterval(()=>{ try{ askFlush(); }catch(e){} },45000); }
 // hiring candidates (HR Adel) — AI staff, two working styles per role
 const HIRE_COMPANY='my-trades', HIRE_HR='Adel';
 const HIRE_ROLES=[
@@ -120,8 +145,8 @@ const HIRE_ROLES=[
 const hireDrafts={};
 function myHires(){ try{ return JSON.parse(localStorage.getItem('hirePicks')||'{}'); }catch(e){ return {}; } }
 async function sendHire(role,candidate,name){
-  const r=await fetch(ASK_URL,{method:'POST',headers:{Title:'office-hire'},body:JSON.stringify({type:'hire',company:HIRE_COMPANY,role,candidate,name:name||'',ts:new Date().toISOString()})});
-  if(!r.ok) throw 0;
+  const ok=await askSend('office-hire',{type:'hire',company:HIRE_COMPANY,role,candidate,name:name||'',ts:new Date().toISOString()});
+  if(!ok) throw 0;
 }
 function renderPosWithHiring(){
   const el=document.getElementById('v-pos'); if(!el) return;
@@ -151,7 +176,7 @@ function renderPosWithHiring(){
     b.disabled=true;
     el.querySelectorAll('input[id^="hn-"]').forEach(i=>hireDrafts[i.id]=i.value);
     try{ await sendHire(R.role,c,name); const p=myHires(); p[rid]={candidate:c,name:name}; localStorage.setItem('hirePicks',JSON.stringify(p)); delete hireDrafts['hn-'+rid]; renderPosWithHiring(); }
-    catch(e){ b.disabled=false; alert('ما اتبعتش. جرّب تاني'); }
+    catch(e){ b.disabled=false; alert('اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'); }
   });
 }
 function myQs(){ try{return JSON.parse(localStorage.getItem('officeQs')||'[]')}catch(e){return []} }
@@ -161,7 +186,7 @@ function renderAsk(){ const el=document.getElementById('v-ask'); if(!el) return;
     for(const z of past){ list+=`<div class="card"><div class="rl">سؤال سابق</div><div class="wk">${String(z.question||z.text||'').replace(/</g,'&lt;')}</div><div class="ans"><b>Hossam:</b> ${String(z.answer).replace(/</g,'&lt;')}</div></div>`; } }
   if(!el.querySelector('form')) el.innerHTML='<form id="askf"><div class="rl" style="margin:4px 2px 8px">اكتب سؤالك لـ Hossam (المدير). الرد بيظهر هنا تحت لما ترد، وممكن ياخد وقت.</div><textarea id="askt" rows="3" placeholder="اكتب سؤالك هنا"></textarea><button type="submit" class="go" style="border:0;margin-top:8px">ابعت</button><div id="askm" class="pn"></div></form><div id="askl"></div>';
   el.querySelector('#askl').innerHTML=list;
-  const f=el.querySelector('#askf'); if(!f.onsubmit) f.onsubmit=async e=>{ e.preventDefault(); const t=el.querySelector('#askt').value.trim(); if(!t) return; const id='q'+Date.now().toString(36); const msg=el.querySelector('#askm'); msg.textContent='بيتبعت...'; try{ const r=await fetch(ASK_URL,{method:'POST',headers:{Title:'office-question'},body:JSON.stringify({id,agent:'hossam',text:t,ts:new Date().toISOString()})}); if(!r.ok) throw 0; const a=myQs(); a.push({id,text:t}); localStorage.setItem('officeQs',JSON.stringify(a)); el.querySelector('#askt').value=''; msg.textContent='اتبعت'; renderAsk(); }catch(err){ msg.textContent='ما اتبعتش. جرّب تاني'; } }; }
+  const f=el.querySelector('#askf'); if(!f.onsubmit) f.onsubmit=async e=>{ e.preventDefault(); const t=el.querySelector('#askt').value.trim(); if(!t) return; const id='q'+Date.now().toString(36); const msg=el.querySelector('#askm'); msg.textContent='بيتبعت...'; try{ const ok=await askSend('office-question',{id,agent:'hossam',text:t,ts:new Date().toISOString()}); if(!ok) throw 0; const a=myQs(); a.push({id,text:t}); localStorage.setItem('officeQs',JSON.stringify(a)); el.querySelector('#askt').value=''; msg.textContent='اتبعت'; renderAsk(); }catch(err){ msg.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } }; }
 function latest(id){
   const evs = (DATA.events||[]).filter(e=>e.agent===id).sort((a,b)=>String(a.ts||a.t).localeCompare(String(b.ts||b.t)));
   return evs[evs.length-1] || {state:'notstarted',place:'desk',text:'لسه ما بدأ',t:''};
@@ -178,8 +203,8 @@ function renderAll(){
 /* ===== EGX report company: stocks tab ===== */
 function myStockActs(){ try{ return JSON.parse(localStorage.getItem('stockActs')||'[]'); }catch(e){ return []; } }
 async function sendStock(action,ticker,extra){
-  const r=await fetch(ASK_URL,{method:'POST',headers:{Title:'office-stock'},body:JSON.stringify(Object.assign({type:'stock',action,ticker,ts:new Date().toISOString()},extra||{}))});
-  if(!r.ok) throw 0; }
+  const ok=await askSend('office-stock',Object.assign({type:'stock',action,ticker,ts:new Date().toISOString()},extra||{}));
+  if(!ok) throw 0; }
 
 /* ===== التوصيات والتحليل ===== */
 let ANALYSIS=null;
@@ -582,7 +607,7 @@ function stkDash(st){
   const hist=(st.history||[]).filter(x=>x.cum_pl!=null);
   let h=stkHero(st);
   h+='<div class="dashgrid">';
-  let chart='<div class="dgsec s-chart"><h3>منحنى حقوق الملكية (ج)</h3>';
+  let chart='<div class="dgsec s-chart"><h3>منحنى حقوق الملكية</h3>';
   if(STK_UNLOCK&&hist.length){
     chart+='<div class="card" style="padding:12px 8px 4px"><div id="eqc"></div><div class="eqf">'+[['7','1W'],['30','1M'],['90','3M'],['180','6M'],['365','1Y'],['0','الكل']].map(a=>`<button data-eqf="${a[0]}"${a[0]==='0'?' class="on"':''}>${a[1]}</button>`).join('')+'</div></div>'; }
   else { chart+='<div class="card" style="padding:18px 12px;text-align:center"><div style="font-size:22px;letter-spacing:5px;color:var(--gold)">•••••</div><div class="rl" style="margin-top:8px">مقفول للخصوصية · افتح الأرقام الكاملة عشان تشوف المنحنى</div></div>'; }
@@ -640,14 +665,28 @@ function stkOpen(st){
   let h='<h3>المراكز المفتوحة ('+st.open.length+')</h3>';
   if(!st.open.length) h+='<div class="card"><div class="rl">مفيش مراكز مفتوحة.</div></div>';
   else{
-    h+='<div class="card" style="padding:0 10px"><div class="orow ohead"><span>السهم</span><span>دخول</span><span>وقف</span><span>هدف</span><span>آخر</span><span>الحالة</span><span></span></div>';
+    h+='<div class="poscards">';
     for(const p of st.open){
       const bad=+p.current<=+p.stop;
-      h+=`<div class="orow" data-op="${escH(p.stock)}"><span class="hs" dir="ltr">${escH(p.stock)}</span>`
-        +`<span dir="ltr">${fx(p.entry,3)}</span><span dir="ltr">${fx(p.stop,3)}</span><span dir="ltr">${fx(p.target,3)}</span>`
-        +`<span dir="ltr">${fx(p.current,3)}</span>`
-        +`<span class="st ${bad?'bad':'ok'}">${bad?'تحت الوقف':'في النطاق'}</span>`
-        +`<button class="xclose" data-close="${escH(p.stock)}">إقفال</button></div>`;
+      const lim=+(((st.settings||{}).weekly_time_stop))||14;
+      const over=(+p.days_open||0)>lim;
+      const un=(typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK);
+      h+=`<div class="pcard">
+        <div class="pc-h"><b class="pc-sym" dir="ltr">${escH(p.stock)}</b><span class="pc-ty">${escH(p.type||'')}</span></div>
+        <div class="pc-px${bad?' bad':''}" dir="ltr">${fx(p.current,3)}</div>
+        <div class="pc-chips"><span class="pc-chip ${bad?'bad':'ok'}">${bad?'كسر الوقف':'سليم'}</span>${over?`<span class="pc-chip warn">تعدّت ${lim} يوم</span>`:''}</div>
+        <div class="pc-3">
+          <div><span>دخول</span><b dir="ltr">${fx(p.entry,3)}</b></div>
+          <div><span>وقف</span><b dir="ltr">${fx(p.stop,3)}</b></div>
+          <div><span>هدف</span><b dir="ltr">${fx(p.target,3)}</b></div>
+        </div>
+        <div class="pc-pl"><span>غير محقق</span><b dir="ltr" class="${+p.unreal_pct>=0?'up':'down'}">${pc(p.unreal_pct)}</b><i dir="ltr">${un?fx(p.unreal_pl):'••••'}</i></div>
+        <div class="pc-qty">
+          <div><span>الكمية</span><b dir="ltr">${un?fx(p.shares,0):'••••'}</b></div>
+          <div><span>المستثمر (ج)</span><b dir="ltr">${un?fx(p.cost):'••••'}</b></div>
+        </div>
+        <button class="go pc-btn" data-op="${escH(p.stock)}">عرض التفاصيل</button>
+      </div>`;
       h+=`<div class="odet" id="odet-${escH(p.stock)}">`;
       h+=`<button class="go" style="border:0;padding:10px 0;font-size:13px;width:100%;margin:2px 0 10px" data-close="${escH(p.stock)}">أقفل الصفقة</button>`;
       const _sug=sugStopOf(p,st), _base=+p.stop;
@@ -666,7 +705,7 @@ function stkOpen(st){
       if(an) h+='<div class="mt"><div class="mt-h">التحليل الفني</div><div style="padding:8px 10px">'+posAnalysis(an)+'</div></div>';
       h+='</div>';
     }
-    h+='</div><div class="rl" style="margin-top:6px;font-size:10.5px">اضغط على أي مركز يفتح تفاصيله وزرار الإقفال.</div>';
+    h+='</div><div class="rl" style="margin-top:6px;font-size:10.5px">اضغط «عرض التفاصيل» في أي كارت يفتح الأرقام والصفقة والتنبيهات وزرار الإقفال.</div>';
   }
   h+='<h3>التوزيع حسب القطاع</h3><div class="card">'+tbl(st.sectors.filter(x=>x.n),STK_UNLOCK?[['القطاع',x=>x.sector],['مراكز',x=>x.n],['% رأس المال',x=>pc(x.pct)],['التكلفة (ج)',x=>fx(x.cost)]]:[['القطاع',x=>x.sector],['مراكز',x=>x.n],['% رأس المال',x=>pc(x.pct)]])+'</div>';
   return h; }
@@ -1060,7 +1099,7 @@ function renderStocks(){
       if(!confirm('تأكيد قفل '+t+' على سعر '+px+' بتاريخ '+dt+'؟')) return;
       box.querySelector('.cfgo').disabled=true; m.textContent='بيتبعت...';
       try{ await sendStock('close',t,{exit:px,date:dt,reason:rs}); m.textContent='اتبعت. الصفقة هتتقفل وكل التبويبات هتتحدث خلال دقايق.'; }
-      catch(e){ box.querySelector('.cfgo').disabled=false; m.textContent='ما اتبعتش. جرّب تاني'; } }; });
+      catch(e){ box.querySelector('.cfgo').disabled=false; m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } }; });
   el.querySelectorAll('[data-snooze]').forEach(b=>b.onclick=()=>{ addSnooze(b.dataset.snooze); renderStocks(); });
   el.querySelectorAll('[data-wbuy]').forEach(b=>b.onclick=()=>{
     const t=b.dataset.wbuy, box=b.parentElement; if(box.querySelector('.wbuyf')) return;
@@ -1072,14 +1111,14 @@ function renderStocks(){
       let pin=localStorage.getItem('officePin'); if(pin===null){ pin=prompt('رمز الأمان (لو اتفقت عليه). سيبه فاضي لو مفيش')||''; localStorage.setItem('officePin',pin); }
       m.textContent='بيتبعت...';
       try{ await sendStock('bought',t,{shares:sh,price:px,pin}); m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة بعد التأكيد.'; }
-      catch(e){ m.textContent='ما اتبعتش. جرّب تاني'; } };
+      catch(e){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
   });
   el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=async()=>{
     const t=b.dataset.wdel;
     if(!confirm('تحذف '+t+' من المراقبة؟ هيتمسح من قايمة المراقبة بس — مش من التراكر ولا الترشيحات.')) return;
     b.disabled=true;
     try{ await sendStock('watch_remove',t); const a=myStockActs(); a.push({ticker:t,action:'watch_remove'}); localStorage.setItem('stockActs',JSON.stringify(a)); renderStocks(); }
-    catch(e){ b.disabled=false; alert('ما اتبعتش. جرّب تاني'); } });
+    catch(e){ b.disabled=false; alert('اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'); } });
   const wab=el.querySelector('#wadd');
   if(wab) wab.onclick=()=>{
     const box=el.querySelector('#waddbox'); if(box.dataset.on){ box.innerHTML=''; delete box.dataset.on; return; }
@@ -1118,7 +1157,7 @@ function renderStocks(){
         await sendStock('watch_add',t,{entry:lv.e,stop:lv.st,target:lv.tg});
         const a=myStockActs(); a.push({ticker:t,action:'watch_add'}); localStorage.setItem('stockActs',JSON.stringify(a));
         m.textContent='اتبعت — وقف '+fx(lv.st,3)+' وهدف '+fx(lv.tg,3)+'. السهم هيظهر في القايمة بعد التأكيد.';
-      }catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
+      }catch(err){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
   };
   const lb=el.querySelector('#stkl');
   if(lb) lb.onclick=async()=>{ if(DATA.stocksMasked) DATA.stocks=DATA.stocksMasked; STK_UNLOCK=false; await idbDel('k'); renderStocks(); };
@@ -1126,7 +1165,7 @@ function renderStocks(){
     const t=b.dataset.sold; if(!confirm('متأكد إنك بعت '+t+'؟')) return;
     b.disabled=true;
     try{ await sendStock('sold',t); const a=myStockActs(); a.push({ticker:t,action:'sold'}); localStorage.setItem('stockActs',JSON.stringify(a)); renderStocks(); }
-    catch(e){ b.disabled=false; alert('ما اتبعتش. جرّب تاني'); } });
+    catch(e){ b.disabled=false; alert('اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'); } });
   const f=el.querySelector('#buyf');
   if(f) f.onsubmit=async e=>{
     e.preventDefault(); const inp=el.querySelector('#buyt'); const t=inp.value.trim().toUpperCase();
@@ -1136,7 +1175,7 @@ function renderStocks(){
     m.textContent='بيتبعت...';
     let pin=localStorage.getItem('officePin'); if(pin===null){ pin=prompt('رمز الأمان (لو اتفقت عليه). سيبه فاضي لو مفيش')||''; localStorage.setItem('officePin',pin); }
     try{ await sendStock('bought',t,{shares:sh,price:px,...(fe>0?{fees:fe}:{}),pin}); const a=myStockActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('stockActs',JSON.stringify(a)); inp.value=''; el.querySelector('#buysh').value=''; el.querySelector('#buypx').value=''; el.querySelector('#buyfe').value=''; m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة بعد التأكيد.'; }
-    catch(err){ m.textContent='ما اتبعتش. جرّب تاني'; } };
+    catch(err){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
   try{ renderSidebar(); }catch(e){}
   if(ea){ eaPlay(el,'.card',40,6); eaPlay(el,'.wrow:not(.whead),.orow:not(.ohead)',8,8,true); eaPlay(el,'table tr',8,8,true); }
 }
@@ -1372,6 +1411,7 @@ async function pushTest(){
 }
 
 (async()=>{ await loadData(); renderAll();
+  try{ askFlush(); }catch(e){}
   try{ const l=document.getElementById('load');
     if(l){ l.style.transition='opacity .12s linear'; l.style.opacity=0; setTimeout(()=>{ if(l) l.remove(); },130); }
     const sp=document.getElementById('mtSplash');
