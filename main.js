@@ -121,6 +121,16 @@ async function askSend(title,payload){
   pendAdd(title,payload);
   return false;
 }
+function mtToast(txt){
+  try{
+    let el=document.getElementById('mttoast');
+    if(!el){ el=document.createElement('div'); el.id='mttoast';
+      el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:120;background:rgba(12,16,26,.96);border:1px solid rgba(245,184,61,.4);color:#EEF2FA;font:600 12.5px system-ui,sans-serif;padding:9px 14px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:88vw;text-align:center';
+      document.body.appendChild(el); }
+    el.textContent=txt; el.style.display='block';
+    clearTimeout(window.__mtToastT); window.__mtToastT=setTimeout(()=>{ try{ el.style.display='none'; }catch(e){} },4500);
+  }catch(e){}
+}
 async function askFlush(){
   const a=pendGet(); if(!a.length) return;
   const left=[];
@@ -521,11 +531,21 @@ function wtCard(st){
   const scale=Math.max(maxS*2, Math.max.apply(null,rows.map(p=>+p.pct_equity)))||1;
   const tot=rows.reduce((a,p)=>a+(+p.pct_equity),0); const cash=Math.max(0,1-tot);
   const over=rows.filter(p=>+p.pct_equity>maxS).length;
-  const bar=(name,v,col,ltr)=>`<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><b dir="${ltr?'ltr':'rtl'}" style="width:52px;font-size:12px;${ltr?'':'color:var(--mut)'}">${name}</b><div style="flex:1;position:relative;height:9px;background:var(--navy3);border-radius:9px"><i style="display:block;height:100%;width:${Math.min(100,v/scale*100).toFixed(1)}%;background:${col};border-radius:9px"></i><span style="position:absolute;right:${(maxS/scale*100).toFixed(1)}%;top:-3px;bottom:-3px;width:2px;background:#EEF2FA;opacity:.45"></span></div><b dir="ltr" style="width:46px;text-align:left;font-size:12px;color:${col}">${pc(v)}</b></div>`;
-  let h=`<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px">الوزن في المحفظة</b><span class="rl" style="font-size:11px">الخط = حد المركز <span dir="ltr">${pc(maxS)}</span></span></div>`;
-  for(const p of rows) h+=bar(escH(p.stock),+p.pct_equity,(+p.pct_equity>maxS?'#FF5C5C':'#19D184'),true);
-  h+=bar('كاش',cash,'#8A94A6',false);
-  if(over) h+=`<div style="margin-top:8px;font-size:11.5px;color:#ffb0a8">${over} من ${rows.length} مراكز فوق الحد · الحد <span dir="ltr">${pc(maxS)}</span></div>`;
+  const bar=(name,v,col,ltr,tag)=>`<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><b dir="${ltr?'ltr':'rtl'}" style="width:62px;font-size:12px;${ltr?'':'color:var(--mut)'}">${name}</b>${tag||''}<div style="flex:1;position:relative;height:9px;background:var(--navy3);border-radius:9px"><i style="display:block;height:100%;width:${Math.min(100,v/scale*100).toFixed(1)}%;background:${col};border-radius:9px"></i><span style="position:absolute;right:${(maxS/scale*100).toFixed(1)}%;top:-3px;bottom:-3px;width:2px;background:#EEF2FA;opacity:.45"></span></div><b dir="ltr" style="width:46px;text-align:left;font-size:12px;color:${col}">${pc(v)}</b></div>`;
+  const chipOver='<span class="sb" style="background:#3a1e22;color:#ffb0a8;font-size:9.5px;padding:1px 7px;flex:none">فوق الحد</span>';
+  const hhi=rows.reduce((a,p)=>a+Math.pow(+p.pct_equity,2),0);
+  const hhiLbl=hhi<0.15?'منخفض':(hhi<=0.25?'متوسط':'مرتفع');
+  const top=rows.slice().sort((a,b)=>+b.pct_equity-+a.pct_equity)[0];
+  const mini=(lb,vl,sub)=>'<div style="flex:1;min-width:0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 9px"><div class="rl" style="font-size:10px">'+lb+'</div><div style="font-size:13.5px;font-weight:800;margin-top:2px">'+vl+'</div>'+(sub?'<div class="rl" style="font-size:9.5px;margin-top:1px">'+sub+'</div>':'')+'</div>';
+  let h=`<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px">توزيع المحفظة</b><span class="rl" style="font-size:11px">الخط الأبيض = حد المركز <span dir="ltr">${pc(maxS)}</span></span></div>`;
+  for(const p of rows){ const w=+p.pct_equity; h+=bar(escH(p.stock),w,(w>maxS?'#FF5C5C':'#19D184'),true,(w>maxS?chipOver:'')); }
+  h+=`<div style="margin-top:6px;border-top:1px solid var(--navy3);padding-top:4px">`+bar('كاش',cash,'#8A94A6',false)+'</div>';
+  h+='<div style="display:flex;gap:6px;margin-top:10px">'
+    +mini('أكبر وزن','<span dir="ltr">'+pc(+top.pct_equity)+'</span>','<span dir="ltr">'+escH(top.stock)+'</span>')
+    +mini('تركّز المحفظة',hhiLbl,'HHI <span dir="ltr">'+hhi.toFixed(2)+'</span>')
+    +mini('الكاش من حقوق الملكية','<span dir="ltr">'+pc(cash)+'</span>','')
+    +'</div>';
+  h+=`<div style="margin-top:8px;font-size:11.5px;color:${over?'#ffb0a8':'var(--mut)'}">${over} من ${rows.length} مراكز فوق الحد · الحد <span dir="ltr">${pc(maxS)}</span></div>`;
   return h+'</div>';
 }
 /* ===== أشرطة أسباب الخروج ===== */
@@ -1098,7 +1118,7 @@ function renderStocks(){
       if(!px||!dt){ m.textContent='اكتب سعر الخروج والتاريخ'; return; }
       if(!confirm('تأكيد قفل '+t+' على سعر '+px+' بتاريخ '+dt+'؟')) return;
       box.querySelector('.cfgo').disabled=true; m.textContent='بيتبعت...';
-      try{ await sendStock('close',t,{exit:px,date:dt,reason:rs}); m.textContent='اتبعت. الصفقة هتتقفل وكل التبويبات هتتحدث خلال دقايق.'; }
+      try{ await sendStock('close',t,{exit:px,date:dt,reason:rs}); m.textContent='اتبعت. الصفقة هتتقفل وكل التبويبات هتتحدث خلال ٥ دقايق تقريبًا.'; }
       catch(e){ box.querySelector('.cfgo').disabled=false; m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } }; });
   el.querySelectorAll('[data-snooze]').forEach(b=>b.onclick=()=>{ addSnooze(b.dataset.snooze); renderStocks(); });
   el.querySelectorAll('[data-wbuy]').forEach(b=>b.onclick=()=>{
@@ -1110,14 +1130,14 @@ function renderStocks(){
       if(!(sh>0)||!(px>0)){ m.textContent='اكتب عدد الأسهم وسعر الشراء'; return; }
       let pin=localStorage.getItem('officePin'); if(pin===null){ pin=prompt('رمز الأمان (لو اتفقت عليه). سيبه فاضي لو مفيش')||''; localStorage.setItem('officePin',pin); }
       m.textContent='بيتبعت...';
-      try{ await sendStock('bought',t,{shares:sh,price:px,pin}); m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة بعد التأكيد.'; }
+      try{ await sendStock('bought',t,{shares:sh,price:px,pin}); m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة خلال ٥ دقايق تقريبًا.'; }
       catch(e){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
   });
   el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=async()=>{
     const t=b.dataset.wdel;
     if(!confirm('تحذف '+t+' من المراقبة؟ هيتمسح من قايمة المراقبة بس — مش من التراكر ولا الترشيحات.')) return;
     b.disabled=true;
-    try{ await sendStock('watch_remove',t); const a=myStockActs(); a.push({ticker:t,action:'watch_remove'}); localStorage.setItem('stockActs',JSON.stringify(a)); renderStocks(); }
+    try{ await sendStock('watch_remove',t); const a=myStockActs(); a.push({ticker:t,action:'watch_remove'}); localStorage.setItem('stockActs',JSON.stringify(a)); renderStocks(); mtToast('اتشالت من عندك · هتتشال من البيانات خلال ٥ دقايق تقريبًا'); }
     catch(e){ b.disabled=false; alert('اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'); } });
   const wab=el.querySelector('#wadd');
   if(wab) wab.onclick=()=>{
@@ -1154,7 +1174,7 @@ function renderStocks(){
       if(!t||!lv){ m.textContent='اكتب كود السهم وسعر الدخول'; return; }
       m.textContent='بيتبعت...';
       try{
-        await sendStock('watch_add',t,{entry:lv.e,stop:lv.st,target:lv.tg});
+        await sendStock('watch_add',t,{entry:lv.e,stop:lv.st,target:lv.tg}); mtToast('اتضاف عندك · هيتضاف في البيانات خلال ٥ دقايق تقريبًا');
         const a=myStockActs(); a.push({ticker:t,action:'watch_add'}); localStorage.setItem('stockActs',JSON.stringify(a));
         m.textContent='اتبعت — وقف '+fx(lv.st,3)+' وهدف '+fx(lv.tg,3)+'. السهم هيظهر في القايمة بعد التأكيد.';
       }catch(err){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
@@ -1174,7 +1194,7 @@ function renderStocks(){
     if(!t||!(sh>0)||!(px>0)){ m.textContent='اكتب كود السهم وعدد الأسهم وسعر الشراء'; return; }
     m.textContent='بيتبعت...';
     let pin=localStorage.getItem('officePin'); if(pin===null){ pin=prompt('رمز الأمان (لو اتفقت عليه). سيبه فاضي لو مفيش')||''; localStorage.setItem('officePin',pin); }
-    try{ await sendStock('bought',t,{shares:sh,price:px,...(fe>0?{fees:fe}:{}),pin}); const a=myStockActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('stockActs',JSON.stringify(a)); inp.value=''; el.querySelector('#buysh').value=''; el.querySelector('#buypx').value=''; el.querySelector('#buyfe').value=''; m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة بعد التأكيد.'; }
+    try{ await sendStock('bought',t,{shares:sh,price:px,...(fe>0?{fees:fe}:{}),pin}); const a=myStockActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('stockActs',JSON.stringify(a)); inp.value=''; el.querySelector('#buysh').value=''; el.querySelector('#buypx').value=''; el.querySelector('#buyfe').value=''; m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة خلال ٥ دقايق تقريبًا.'; }
     catch(err){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
   try{ renderSidebar(); }catch(e){}
   if(ea){ eaPlay(el,'.card',40,6); eaPlay(el,'.wrow:not(.whead),.orow:not(.ohead)',8,8,true); eaPlay(el,'table tr',8,8,true); }
