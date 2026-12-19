@@ -767,6 +767,7 @@ function stkSearch(v,host){
 function openStock(t){
   const x=stkPool().find(y=>y.t===t); if(!x) return;
   const sh=document.getElementById('stkSheet'); if(!sh) return;
+  try{ SH_LAST=t; }catch(e){}
   const p=stkPrice(x), dc=stkDay(t);
   const col=dc==null?'#8A94A6':dc>=0?'#19D184':'#FF5C5C';
   const c7=((DATA.stocks||{}).closes_7d||{})[t]||[];
@@ -1216,13 +1217,50 @@ async function pushTest(){
   try{ eaStopCheck(); }catch(e){}
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){}
   const CURV=((document.querySelector('script[src*="main.js"]')||{}).src||'').split('v=')[1]||'';
-  const TICK_MS=300000; let lastTick=Date.now();
-  const tick=async()=>{ lastTick=Date.now(); await loadData(); renderAll(); try{ eaCheck(); }catch(e){}
-    try{ eaStopCheck(); }catch(e){}
-    try{ const h=await (await fetch('index.html?'+Date.now())).text(); const m=h.match(/main\.js\?v=([0-9a-z]+)/); if(m&&CURV&&m[1]!==CURV){ location.reload(); } }catch(e){}
+  const TICK_MS=900000; let lastTick=Date.now();
+  /* ---- تحديث في الخلفية من غير ما يقفل أو يعيد بناء اللي مفتوح ---- */
+  let RF_BUSY=false, RF_PENDING=false, SH_LAST=null;
+  const rfScroll=()=>document.querySelector('.view.on');
+  const rfTyping=()=>{ const a=document.activeElement; return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  const rfBlocked=()=>!!(document.querySelector('#stkSheet.on,#allSheet.on'))||rfTyping();
+  function rfSnap(){
+    const sc=rfScroll(), q=document.getElementById('stkq'), a=document.activeElement;
+    return { y:sc?sc.scrollTop:0, q:q?q.value:null,
+      qf:!!(a&&a.id==='stkq'), caret:(a&&a.id==='stkq'&&a.selectionStart!=null)?a.selectionStart:null,
+      sh:document.querySelector('#stkSheet.on')?SH_LAST:null,
+      op:[].slice.call(document.querySelectorAll('[id^="odet-"],[id^="hdet-"]')).filter(function(e){return e.classList.contains('on')}).map(function(e){return e.id}) };
+  }
+  function rfRestore(s){
+    if(!s) return;
+    try{ const q=document.getElementById('stkq');
+      if(q&&s.q!=null&&q.value!==s.q){ q.value=s.q; STK_QUERY=s.q; const host=document.getElementById('stkqres'); if(host) stkSearch(s.q,host); }
+    }catch(e){}
+    try{ for(const id of (s.op||[])){ const e=document.getElementById(id); if(e) e.classList.add('on'); } }catch(e){}
+    try{ if(s.sh) openStock(s.sh); }catch(e){}
+    try{ const sc=rfScroll(); if(sc&&s.y!=null) sc.scrollTop=s.y; }catch(e){}
+    try{ if(s.qf){ const q=document.getElementById('stkq'); if(q){ q.focus(); if(s.caret!=null&&q.setSelectionRange) q.setSelectionRange(s.caret,s.caret); } } }catch(e){}
+  }
+  const softRefresh=async function(){
+    if(RF_BUSY) return false; RF_BUSY=true;
+    try{ const s=rfSnap(); await loadData();
+      if(rfBlocked()){ RF_PENDING=true; return true; }
+      renderAll(); rfRestore(s); return true;
+    }catch(e){ return false; } finally { RF_BUSY=false; }
   };
-  setInterval(()=>{ if(document.hidden) return; if(Date.now()-lastTick<TICK_MS-5000) return; tick(); },30000);
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-lastTick>5000) tick(); });
+  const rfFlush=function(){ if(!RF_PENDING||RF_BUSY) return; if(rfBlocked()) return; RF_PENDING=false; const s=rfSnap(); try{ renderAll(); rfRestore(s); }catch(e){} };
+  window.mtRefresh=softRefresh;
+  function mtUpdateChip(){ if(document.getElementById('mtupd')) return;
+    const b=document.createElement('button'); b.id='mtupd'; b.textContent='في نسخة جديدة · اضغط للتحديث';
+    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:95;border:0;border-radius:999px;padding:9px 16px;font:600 12.5px system-ui,sans-serif;background:#f5b32c;color:#1a1206;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+    b.onclick=function(){ b.remove(); location.reload(); }; document.body.appendChild(b); }
+  const tick=async()=>{ lastTick=Date.now(); await softRefresh(); try{ eaCheck(); }catch(e){}
+    try{ eaStopCheck(); }catch(e){}
+    try{ const h=await (await fetch('index.html?'+Date.now())).text(); const m=h.match(/main\.js\?v=([0-9a-z]+)/); if(m&&CURV&&m[1]!==CURV){ mtUpdateChip(); } }catch(e){}
+  };
+  setInterval(()=>{ if(document.hidden) return; if(Date.now()-lastTick<TICK_MS-5000) return; tick(); },60000);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; if(Date.now()-lastTick>TICK_MS) tick(); else rfFlush(); });
+  document.addEventListener('click',()=>setTimeout(rfFlush,300),true);
+  document.addEventListener('focusout',()=>setTimeout(rfFlush,300),true);
   setTimeout(()=>{ const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),600); },900);
   window.__ready=true;
 })();
