@@ -50,6 +50,23 @@ nav button.on{color:var(--gold2);font-weight:700}
 .kpi .vl{font-size:21px;font-weight:800;margin-top:5px;letter-spacing:-.3px}
 .kpi .vl.kdotv{letter-spacing:3px;color:var(--gold)}
 .kpi .sub{font-size:10px;color:var(--mut);opacity:.85;margin-top:3px}
+.dashhero{display:grid;grid-template-columns:1fr;gap:10px;margin:2px 0 12px}
+.dh-main .dh-lb{font-size:10.5px;color:var(--mut)}
+.dh-main .dh-vl{font-size:30px;font-weight:800;letter-spacing:-.4px;margin-top:2px}
+.dh-main .dh-vl.kdotv{letter-spacing:3px;color:var(--gold);font-size:24px}
+.dh-cap{font-size:10px;color:var(--mut);opacity:.85;margin-top:2px}
+.dh-mid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dh-box,.dh-sub{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:8px 10px;min-width:0}
+.dh-box span,.dh-sub span{display:block;font-size:10.5px;color:var(--mut)}
+.dh-box b{display:block;font-size:17px;font-weight:800;margin-top:3px;text-align:right}
+.dh-box i{display:block;font-size:9.5px;color:var(--mut);opacity:.8;margin-top:2px;font-style:normal}
+.dh-subs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dh-sub b{display:block;font-size:14px;font-weight:700;margin-top:2px;text-align:right}
+#eqc svg{height:150px!important}
+.statstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi.sm{padding:9px 10px}
+.kpi.sm .vl{font-size:18px;margin-top:3px}
+.kpi.sm .sub{font-size:9.5px}
 .kdot{width:5px;height:5px;border-radius:50%;background:var(--gold);display:inline-block}
 .row{display:flex;align-items:center;gap:11px}
 .av{width:38px;height:38px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.7)}
@@ -249,6 +266,18 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   .kpi .vl{font-size:27px}
   .kpi .vl.kdotv{font-size:24px}
   .kpi .sub{font-size:11.5px}
+  .dashhero{grid-template-columns:1.25fr 1fr;gap:14px}
+  .dh-main .dh-vl{font-size:38px}
+  .dh-main .dh-vl.kdotv{font-size:30px}
+  .dh-mid{gap:10px}
+  .dh-box{padding:11px 13px}
+  .dh-box b{font-size:21px}
+  .dh-box span,.dh-sub span{font-size:11.5px}
+  .dh-sub b{font-size:16px}
+  .kpi.sm{padding:11px 13px}
+  .kpi.sm .vl{font-size:22px}
+  .kpi.sm .sub{font-size:10.5px}
+  #eqc svg{height:210px!important}
   .card{padding:16px 18px;border-radius:18px}
   .nm{font-size:16px}
   .rl{font-size:13px}
@@ -263,8 +292,9 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   .dashgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start}
   .dgsec{display:block}
   .dgsec>h3:first-child{margin-top:0}
-  .s-chart{grid-column:1/8;grid-row:1}
-  .s-donut{grid-column:8/13;grid-row:1}
+  .s-chart{grid-column:1/13;grid-row:1}
+  .s-stats{grid-column:1/13;grid-row:2}
+  .s-donut{grid-column:1/5;grid-row:3}
   .s-donut>.card{height:auto;overflow:visible}
   #eabanner{position:relative;grid-column:auto;grid-row:auto;margin:0;padding:7px 11px;border-radius:99px;display:none;box-shadow:0 6px 18px rgba(0,0,0,.28)}
   #eabanner.on{display:block}
@@ -274,14 +304,14 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   #eabanner #eaSum{display:none}
   #eabanner #eaRows{position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:60;margin:0;background:rgba(12,16,26,.98);border:1px solid rgba(245,184,61,.34);border-radius:14px;padding:10px 12px;min-width:340px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
   #eabanner #eaRows .ei{font-size:12.5px}
-  .s-sum{grid-column:1/5;grid-row:2}
-  .s-pos{grid-column:5/9;grid-row:2}
-  .s-last{grid-column:9/13;grid-row:2}
-  .s-dq{grid-column:1/13;grid-row:3}
-  .s-type{grid-column:1/5;grid-row:4}
-  .s-exit{grid-column:5/9;grid-row:4}
-  .s-bars{grid-column:9/13;grid-row:4}
-  .s-month{grid-column:1/13;grid-row:5}
+  .s-sum{grid-column:5/13;grid-row:3}
+  .s-pos{grid-column:1/5;grid-row:4}
+  .s-last{grid-column:5/9;grid-row:4}
+  .s-dq{grid-column:9/13;grid-row:4}
+  .s-type{grid-column:1/5;grid-row:5}
+  .s-exit{grid-column:5/9;grid-row:5}
+  .s-bars{grid-column:9/13;grid-row:5}
+  .s-month{grid-column:1/13;grid-row:6}
   #v-out{max-width:none}
   #v-out .logrow{max-width:none;align-items:center;gap:12px}
   #v-out .logrow .tm{flex:none;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
@@ -345,6 +375,6 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 <div id="mtSplash"><b>My Trades</b></div>
 <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز التطبيق...</span></div>
 </div>
-<script type="module" src="./main.js?v=20261232"></script>
+<script type="module" src="./main.js?v=20261233"></script>
 </body>
 </html>

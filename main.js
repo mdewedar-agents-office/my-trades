@@ -516,18 +516,53 @@ function exitBars(arr){
   return `<div class="card" style="padding:12px 14px;margin-top:-2px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:13.5px">نسبة الفوز لكل سبب خروج</b><span class="rl" style="font-size:10.5px">عدد الصفقات</span></div>${bars}<div class="rl" style="font-size:11.5px;margin-top:8px;line-height:1.55">${note}</div></div>`;
 }
 
-function stkKpis(st){
+function stkDayPl(st){
+  try{
+    const i=st.intraday||{}; const pr=i.prices||{};
+    const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+    if(!i.date||i.date!==today) return null;
+    let sum=0, any=false;
+    for(const p of (st.open||[])){
+      const q=pr[p.stock]; if(!q||q.chg==null||q.p==null) continue;
+      const entry=+p.entry, cost=+p.cost;
+      if(!(entry>0)||!(cost>0)) continue;
+      const chg=+q.chg/100; const prev=q.p/(1+chg);
+      if(!isFinite(prev)) continue;
+      sum+=(q.p-prev)*(cost/entry); any=true;
+    }
+    return any? sum : null;
+  }catch(e){ return null; }
+}
+function stkHero(st){
+  const d=st.dashboard||{};
+  const un=(typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK);
+  const money=v=>(un&&v!=null)?fx(v):'•••••';
+  const cash=(d.equity!=null&&d.invested!=null)?(d.equity-d.invested):null;
+  const day=stkDayPl(st);
+  const dayCls=day!=null?(day>=0?'up':'down'):'';
+  const daySub=day!=null?'من تغيّر سعر اليوم':'مفيش تحديث سعر لليوم';
+  const signCls=v=>(v!=null&&v>=0)?'up':'down';
+  return '<div class="card dashhero">'
+   +'<div class="dh-main"><div class="dh-lb">قيمة المحفظة</div>'
+   +'<div class="dh-vl'+((un)?'':' kdotv')+'">'+money(d.equity)+'</div>'
+   +'<div class="dh-cap">'+((un)?'حقوق الملكية':'مقفولة للخصوصية · افتح الأرقام الكاملة')+'</div></div>'
+   +'<div class="dh-mid">'
+   +'<div class="dh-box"><span>إجمالي الربح</span><b dir="ltr" class="'+(un&&d.net_pl!=null?signCls(d.net_pl):'')+'">'+money(d.net_pl)+'</b><i>'+(un?'محقق بعد الرسوم':'مقفول')+'</i></div>'
+   +'<div class="dh-box"><span>ربح اليوم</span><b dir="ltr" class="'+(un?dayCls:'')+'">'+(un?(day!=null?fx(day):'—'):'•••••')+'</b><i>'+(un?daySub:'مقفول')+'</i></div>'
+   +'</div>'
+   +'<div class="dh-subs">'
+   +'<div class="dh-sub"><span>الكاش</span><b dir="ltr">'+money(cash)+'</b></div>'
+   +'<div class="dh-sub"><span>غير المحقق الآن</span><b dir="ltr" class="'+(un&&d.open_pl!=null?signCls(d.open_pl):'')+'">'+money(d.open_pl)+'</b></div>'
+   +'</div></div>';
+}
+function stkStatStrip(st){
   const d=st.dashboard||{}; const hist=(st.history||[]);
-  const eq=(typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK&&d.equity!=null)?fx(d.equity,0):'•••••';
-  const tile=(lb,vl,cls,sub)=>'<div class="kpi"><div class="lb">'+lb+'</div><div class="vl '+(cls||'')+'">'+vl+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
-  let h='<div class="kpis">';
-  h+='<div class="kpi hero"><div class="lb">قيمة المحفظة<span class="kdot"></span></div><div class="vl'+((typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK)?'':' kdotv')+'">'+eq+'</div><div class="sub">'+((typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK)?'حقوق الملكية':'مقفولة للخصوصية · افتح الأرقام الكاملة')+'</div></div>';
-  { const un=(typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK); const npl=d.net_pl;
-    h+=tile('صافي الربح (ج)',(un&&npl!=null)?fx(npl):'•••••',(un&&npl!=null)?(npl>=0?'up':'down'):' kdotv',(un&&npl!=null)?'محقق بعد الرسوم':'مقفول · افتح الأرقام'); }
-  h+=tile('نسبة الفوز',pc(d.win_rate),'up',(d.closed!=null&&d.win_rate!=null?Math.round(d.win_rate*d.closed)+' رابحة من '+d.closed:''));
-  h+=tile('صفقات مفتوحة',String(d.open_trades!=null?d.open_trades:((st.open||[]).length)),'',((st.open||[]).length)+' مركز دلوقتي');
-  h+=tile('صفقات مقفولة',String(d.closed!=null?d.closed:hist.length),'','سجل كامل');
-  return h+'</div>';
+  const tile=(lb,vl,sub)=>'<div class="kpi sm"><div class="lb">'+lb+'</div><div class="vl">'+vl+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
+  return '<div class="statstrip">'
+   +tile('نسبة الفوز',pc(d.win_rate),(d.closed!=null&&d.win_rate!=null?Math.round(d.win_rate*d.closed)+' رابحة من '+d.closed:''))
+   +tile('صفقات مفتوحة',String(d.open_trades!=null?d.open_trades:((st.open||[]).length)),((st.open||[]).length)+' مركز دلوقتي')
+   +tile('صفقات مقفولة',String(d.closed!=null?d.closed:hist.length),'سجل كامل')
+   +'</div>';
 }
 function sectorDonutCard(st){
   const secs=(st.sectors||[]).filter(x=>x&&x.pct!=null);
@@ -535,8 +570,8 @@ function sectorDonutCard(st){
   const cols=['#A78BFA','#2DD4BF','#F5B83D','#64748B','#F472B6'];
   const tot=secs.reduce((a,x)=>a+x.pct,0)||1, R=46, C=2*Math.PI*R; let off=0;
   const arcs=secs.map((x,i)=>{const len=x.pct/tot*C; const el='<circle cx="58" cy="58" r="'+R+'" fill="none" stroke="'+cols[i%cols.length]+'" stroke-width="13" stroke-dasharray="'+Math.max(0,len-2).toFixed(2)+' '+(C-len+2).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 58 58)" stroke-linecap="round"/>'; off+=len; return el;}).join('');
-  return '<h3>توزيع المراكز على القطاعات</h3><div class="card" style="padding:12px"><div style="display:flex;align-items:center;gap:12px">'
-   +'<svg width="116" height="116" viewBox="0 0 116 116" style="flex:none"><circle cx="58" cy="58" r="'+R+'" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="13"/>'+arcs
+  return '<h3>توزيع المراكز على القطاعات</h3><div class="card" style="padding:10px"><div style="display:flex;align-items:center;gap:12px">'
+   +'<svg width="92" height="92" viewBox="0 0 116 116" style="flex:none"><circle cx="58" cy="58" r="'+R+'" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="13"/>'+arcs
    +'<text x="58" y="56" text-anchor="middle" fill="#EEF2FA" font-size="17" font-weight="800">'+((st.open||[]).length)+'</text><text x="58" y="71" text-anchor="middle" fill="#8A94A6" font-size="9">مراكز</text></svg>'
    +'<div style="flex:1;min-width:0">'+secs.map((x,i)=>'<div style="display:flex;align-items:center;gap:7px;font-size:11px;padding:3px 0"><span style="width:6px;height:6px;border-radius:50%;background:'+cols[i%cols.length]+';flex:none"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#C7D0E2">'+escH(x.sector)+'</span><span style="color:var(--mut);font-size:10.5px" dir="ltr">'+(x.pct*100).toFixed(1)+'%</span></div>').join('')
    +'</div></div><div class="rl" style="font-size:10px;margin-top:6px">% من المراكز</div></div>';
@@ -545,8 +580,15 @@ function stkDash(st){
   const d=st.dashboard; if(!d) return '<div class="card"><div class="rl">لسه مفيش بيانات.</div></div>';
   const row=(k,v,col)=>'<div class="mt-r"><span class="mt-k">'+k+'</span><b class="mt-v"'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
   const hist=(st.history||[]).filter(x=>x.cum_pl!=null);
-  let h=stkKpis(st);
+  let h=stkHero(st);
   h+='<div class="dashgrid">';
+  let chart='<div class="dgsec s-chart"><h3>منحنى حقوق الملكية (ج)</h3>';
+  if(STK_UNLOCK&&hist.length){
+    chart+='<div class="card" style="padding:12px 8px 4px"><div id="eqc"></div><div class="eqf">'+[['7','1W'],['30','1M'],['90','3M'],['180','6M'],['365','1Y'],['0','الكل']].map(a=>`<button data-eqf="${a[0]}"${a[0]==='0'?' class="on"':''}>${a[1]}</button>`).join('')+'</div></div>'; }
+  else { chart+='<div class="card" style="padding:18px 12px;text-align:center"><div style="font-size:22px;letter-spacing:5px;color:var(--gold)">•••••</div><div class="rl" style="margin-top:8px">مقفول للخصوصية · افتح الأرقام الكاملة عشان تشوف المنحنى</div></div>'; }
+  chart+='</div>';
+  h+=chart;
+  h+='<div class="dgsec s-stats">'+stkStatStrip(st)+'</div>';
   h+='<div class="dgsec s-donut">'+sectorDonutCard(st)+'</div>';
   let sum='<div class="dgsec s-sum"><h3>ملخص الحساب</h3><div class="mt" style="margin-top:2px"><div class="mt-h">الأداء</div>';
   if(STK_UNLOCK){
@@ -565,12 +607,6 @@ function stkDash(st){
   sum+='</div></div>';
   h+=sum;
   h+='<div class="dgsec s-dq">'+decQueue(st)+'</div>';
-  let chart='<div class="dgsec s-chart"><h3>منحنى حقوق الملكية (ج)</h3>';
-  if(STK_UNLOCK&&hist.length){
-    chart+='<div class="card" style="padding:12px 8px 4px"><div id="eqc"></div><div class="eqf">'+[['7','1W'],['30','1M'],['90','3M'],['365','1Y'],['0','الكل']].map(a=>`<button data-eqf="${a[0]}"${a[0]==='0'?' class="on"':''}>${a[1]}</button>`).join('')+'</div></div>'; }
-  else { chart+='<div class="card" style="padding:18px 12px;text-align:center"><div style="font-size:22px;letter-spacing:5px;color:var(--gold)">•••••</div><div class="rl" style="margin-top:8px">مقفول للخصوصية · افتح الأرقام الكاملة عشان تشوف المنحنى</div></div>'; }
-  chart+='</div>';
-  h+=chart;
   { const op=(st.open||[]);
     if(op.length){ h+='<div class="dgsec s-pos"><h3>المراكز المفتوحة ('+op.length+')</h3><div class="card" style="padding:0 10px"><div class="wrow whead" style="grid-template-columns:60px 1fr 1fr"><span>السهم</span><span>آخر</span><span>غير محقق</span></div>'
       +op.map(p=>`<div class="wrow" style="grid-template-columns:60px 1fr 1fr" data-seg="open"><span class="hs" dir="ltr">${escH(p.stock)}</span><span dir="ltr">${fx(p.current,3)}</span><span dir="ltr" class="${+p.unreal_pct>=0?'up':'down'}">${pc(p.unreal_pct)}</span></div>`).join('')
