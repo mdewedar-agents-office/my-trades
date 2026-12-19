@@ -295,6 +295,23 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   #eabanner #eaSnd{display:none}
   #eabanner.on ~ #pchip{display:none}
 }
+
+/* ===== حركة دخول خفيفة ===== */
+@keyframes eaUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes eaFade{from{opacity:0}to{opacity:1}}
+@keyframes eaDraw{to{stroke-dashoffset:0}}
+.ea-in{animation:eaUp .3s cubic-bezier(.22,.68,.32,1) both}
+.ea-fade{animation:eaFade .28s ease-out both}
+@media (prefers-reduced-motion: reduce){
+  .ea-in,.ea-fade{animation:none!important}
+  #eqc path,#eqc circle{animation:none!important;opacity:1!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+}
+
+  .ds-logo b.ds-name{font-size:16.5px;white-space:nowrap;letter-spacing:.1px}
+  .kvbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;padding:10px 2px 12px}
+  .kvb{background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:7px 9px;min-width:0}
+  .kvk{color:#9fb0cf;font-size:10.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kvv{font-weight:700;font-size:13px;line-height:1.4;word-break:break-word}
 </style>
 </head>
 <body>
@@ -323,6 +340,6 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   <div id="stkSheet"><div class="bk"></div><div class="sh"><div id="shBody"></div></div></div>
 <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز التطبيق...</span></div>
 </div>
-<script type="module" src="./main.js?v=20261227"></script>
+<script type="module" src="./main.js?v=20261228"></script>
 </body>
 </html>
