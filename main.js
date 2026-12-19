@@ -1078,12 +1078,18 @@ function eaTitle(items){
   clearTimeout(window.__eaTT);
   window.__eaTT=setTimeout(()=>{ document.title=base; },180000);
 }
+function eaPlaceBanner(el){
+  const desk=window.matchMedia&&window.matchMedia('(min-width:1024px)').matches;
+  const hc=document.querySelector('header > div:nth-child(2)');
+  if(desk&&hc){ if(el.parentNode!==hc) hc.insertBefore(el,hc.firstChild); return; }
+  const nav=document.getElementById('subnav');
+  if(nav&&nav.parentNode){ if(el.parentNode!==nav.parentNode||el.previousSibling!==nav) nav.parentNode.insertBefore(el,nav.nextSibling); }
+  else if(!el.parentNode) document.body.appendChild(el);
+}
 function eaBanner(items){
   let el=document.getElementById('eabanner');
   if(!el){
-    el=document.createElement('div'); el.id='eabanner';
-    const nav=document.getElementById('subnav');
-    if(nav&&nav.parentNode) nav.parentNode.insertBefore(el, nav.nextSibling); else document.body.appendChild(el);
+    el=document.createElement('div'); el.id='eabanner'; document.body.appendChild(el); eaPlaceBanner(el);
   }
   const bell='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="2" stroke-linecap="round" style="display:inline-block;vertical-align:-2px;margin-inline-end:5px"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
   const rows=items.map(x=>{
@@ -1126,7 +1132,7 @@ function eaStopTitle(items){
 }
 function eaStopBanner(items){
   let el=document.getElementById('eabanner');
-  if(!el){ el=document.createElement('div'); el.id='eabanner'; const nav=document.getElementById('subnav'); if(nav&&nav.parentNode) nav.parentNode.insertBefore(el, nav.nextSibling); else document.body.appendChild(el); }
+  if(!el){ el=document.createElement('div'); el.id='eabanner'; document.body.appendChild(el); eaPlaceBanner(el); }
   const bell='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="2" stroke-linecap="round" style="display:inline-block;vertical-align:-2px;margin-inline-end:5px"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
   const rows=items.map(x=>'<div class="ei"><div><b dir="ltr">'+escH(x.t)+'</b> <span>مركز مفتوح · تحت الوقف</span></div>'
       +'<div style="text-align:left;white-space:nowrap"><b dir="ltr">'+fx(x.cur,3)+'</b> <span>الوقف <span dir="ltr">'+fx(x.stop,3)+'</span></span></div></div>').join('');
@@ -1138,7 +1144,7 @@ function eaStopBanner(items){
     +'<button class="eb" id="eaX" style="white-space:nowrap">تمام</button></div></div>'
     +'<div class="ei" id="eaSum" style="border-top:0;padding:3px 0 0"><span style="font-size:11px">'+tk+'</span></div>'
     +'<div id="eaRows" style="display:none">'+rows+'</div>';
-  el.classList.add('on');
+  el.classList.add('on'); eaPlaceBanner(el);
   el.querySelector('#eaTog').onclick=function(){ const r=el.querySelector('#eaRows'), sm=el.querySelector('#eaSum');
     const isOpen=r.style.display!=='none'; r.style.display=isOpen?'none':'block'; sm.style.display=isOpen?'block':'none'; this.textContent=isOpen?'اعرض':'اقفل'; };
   el.querySelector('#eaX').onclick=function(){ el.classList.remove('on'); document.title=(window.__eaBaseTitle||'My Trades'); };
