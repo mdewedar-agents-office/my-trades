@@ -817,22 +817,47 @@ function thesisChip(w,st){
   return ['لسه في منطقة الدخول','#12301f','#8ff0c2'];
 }
 function stkWatch(st){
-  let h='<h3>قايمة المراقبة ('+st.watchlist.length+')</h3>';
-  h+='<button class="go" id="wadd" style="border:0;padding:6px 16px;font-size:12.5px;margin:0 0 10px">أضف سهم للمراقبة</button><div id="waddbox"></div>';
   const pd=st.prices_date||'';
   const pends=myStockActs();
-  if(!st.watchlist.length){ h+='<div class="card"><div class="rl">القايمة فاضية. اضغط «أضف سهم للمراقبة».</div></div>'; return h; }
-  h+='<div class="card" style="padding:0 10px"><div class="wrow whead"><span>السهم</span><span>آخر</span><span>دخول</span><span>وقف</span><span>هدف</span><span>الحالة</span></div>';
-  for(const w of st.watchlist){
+  const list=st.watchlist||[];
+  let h='<div class="wlTop"><div class="wlT"><b>قايمة المراقبة</b><span class="wlc">'+list.length+'</span></div>';
+  if(list.length) h+='<button class="go wlAdd" id="wadd">+ أضف سهم</button>';
+  h+='</div><div id="waddbox"></div>';
+  if(!list.length){
+    h+='<div class="card wlEmpty"><div class="wle">◎</div><div class="wlet">قايمة المراقبة فاضية</div>'
+      +'<div class="wled">ضيف الأسهم اللي بتتابعها هنا. هنراقب الدخول والوقف والهدف، ونقولك لما السعر يقرب من الدخول.</div>'
+      +'<button class="go wlCta" id="wadd">أضف سهم للمراقبة</button>'
+      +'<div class="wlSteps"><div><b>١</b><span>ضيف السهم</span></div><div><b>٢</b><span>المستويات بتتظبط</span></div><div><b>٣</b><span>تنبيه قبل الدخول</span></div></div>'
+      +'</div>';
+    return h;
+  }
+  let inR=0,below=0,old2=0;
+  for(const w of list){ const c0=+w.current; const isO=!!(w.current_date&&pd&&w.current_date!==pd);
+    if(isO) old2++; else if(isFinite(c0)&&+w.stop>0&&c0<+w.stop) below++; else inR++; }
+  h+='<div class="wlStrip"><div><b>'+inR+'</b><span>في النطاق</span></div>'
+    +'<div class="'+(below?'bad':'')+'"><b>'+below+'</b><span>تحت الوقف</span></div>'
+    +'<div class="'+(old2?'warn':'')+'"><b>'+old2+'</b><span>سعر قديم</span></div></div>';
+  h+='<div class="wgrid">';
+  for(const w of list){
     const held=((st.portfolio||[]).some(p=>p.ticker===w.stock&&p.status!=='sold'));
     const pendDel=pends.some(a=>a.ticker===w.stock&&a.action==='watch_remove');
-    const old=!!(w.current_date&&pd&&w.current_date!==pd);
-    const cur=+w.current, bad=isFinite(cur)&&+w.stop>0&&cur<+w.stop;
-    const chip=old?'سعر قديم':(bad?'تحت الوقف':'في النطاق'), cls=old?'warn':(bad?'bad':'ok');
-    h+=`<div class="wrow" data-wt="${escH(w.stock)}"><span class="hs" dir="ltr">${escH(w.stock)}</span>`
-      +`<span dir="ltr">${isFinite(cur)?fx(cur,3):'-'}</span><span dir="ltr">${fx(w.entry,3)}</span>`
-      +`<span dir="ltr">${fx(w.stop,3)}</span><span dir="ltr">${fx(w.target,3)}</span>`
-      +`<span class="st ${cls}">${chip}</span></div>`;
+    const isOld=!!(w.current_date&&pd&&w.current_date!==pd);
+    const cur=+w.current, ent=+w.entry, stp=+w.stop, tgt=+w.target;
+    const bad=isFinite(cur)&&stp>0&&cur<stp;
+    const chip=isOld?'سعر قديم':(bad?'تحت الوقف':'في النطاق'), cls=isOld?'warn':(bad?'bad':'ok');
+    let dEnt=null;
+    if(isFinite(cur)&&isFinite(ent)&&ent>0) dEnt=(cur-ent)/ent*100;
+    h+='<div class="wcard" data-wt="'+escH(w.stock)+'">'
+      +'<div class="wcH"><span class="wcS" dir="ltr">'+escH(w.stock)+'</span><span class="st '+cls+'">'+chip+'</span></div>'
+      +'<div class="wcP"><b dir="ltr">'+(isFinite(cur)?fx(cur,3):'-')+'</b>'
+      +(w.change_pct!=null?'<span class="'+(w.change_pct>0?'up':(w.change_pct<0?'down':''))+'">'+(w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%</span>':'')
+      +'</div>'
+      +'<div class="wcCells"><div><span>الدخول</span><b dir="ltr">'+(isFinite(ent)?fx(ent,3):'-')+'</b>'
+        +(dEnt!=null?'<i class="'+(Math.abs(dEnt)<1.5?'near':'')+'">'+(dEnt>0?'+':'')+fx(dEnt,1)+'%</i>':'')+'</div>'
+      +'<div><span>الوقف</span><b dir="ltr">'+(isFinite(stp)?fx(stp,3):'-')+'</b></div>'
+      +'<div><span>الهدف</span><b dir="ltr">'+(isFinite(tgt)?fx(tgt,3):'-')+'</b></div></div>'
+      +'<div class="wcB"><button class="go wcb" data-wbuy="'+escH(w.stock)+'" data-wpx="'+(isFinite(cur)?cur:(w.entry!=null?w.entry:''))+'">أضف للمراكز</button>'
+      +'<button class="wcd" data-wtog="1">التفاصيل</button></div>';
     h+=`<div class="odet" id="odet-w-${escH(w.stock)}">`;
     h+=(pendDel?'<div class="rl" style="margin:2px 0 8px">مستني التأكيد · طلب الحذف اتبعت</div>'
       :`<button class="go" style="border:0;padding:10px 0;font-size:13px;width:100%;margin:2px 0 10px;background:var(--navy3);color:#ffb0a8" data-wdel="${escH(w.stock)}">احذف من المراقبة</button>`);
@@ -846,6 +871,7 @@ function stkWatch(st){
     h+='<div class="mt"><div class="mt-h">الترند والخلاصة</div><div style="padding:8px 10px">'+watchCells(w)+'</div></div>';
     if(w.notes) h+=mtbl('ملاحظات',[['ملاحظات',escH(w.notes),'rtl']]);
     if(!held) h+=`<button class="go" style="border:0;padding:10px 0;font-size:13px;width:100%;margin-top:8px" data-wbuy="${escH(w.stock)}" data-wpx="${isFinite(cur)?cur:(w.entry!=null?w.entry:'')}">أضف للمراكز</button>`;
+    h+='</div>';
     h+='</div>';
   }
   h+='</div>';
