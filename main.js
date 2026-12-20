@@ -271,7 +271,7 @@ function trend7(t){
   if(!first||!last) return {lbl:'-',col:'#9fb0cf',sub:''};
   const pct=(last-first)/first*100;
   const r=pct>1?{lbl:'صاعد',col:'#8ff0c2'}:pct<-1?{lbl:'هابط',col:'#ffb0a8'}:{lbl:'عرضي',col:'#f0cf7a'};
-  r.sub=(pct>0?'+':'')+pct.toFixed(1)+'% · '+arr.length+' أيام';
+  r.sub=pcs(pct)+' · '+arr.length+' أيام';
   return r;
 }
 function spark7(t){
@@ -496,7 +496,9 @@ async function stkAutoUnlock(){
 let HIST_FILTER='';
 const STK_TABS=[['dash','اللوحة'],['open','المراكز المفتوحة'],['hist','سجل الصفقات'],['watch','المراقبة'],['sizer','الحاسبة'],['port','المحفظة'],['set','الإعدادات']];
 const fx=(v,d=2)=>v==null||v===''?'-':(typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:d}):v);
-const pc=v=>v==null||v===''?'-':(v*100).toFixed(1)+'%';
+const LRI='\u2066',PDI='\u2069';
+const pc=v=>v==null||v===''?'-':LRI+(v*100).toFixed(1)+'%'+PDI;
+const pcs=(v,d=1)=>{const n=parseFloat(v);return isFinite(n)?LRI+(n>0?'+':'')+n.toFixed(d)+'%'+PDI:'-';};
 const MASK='<span class="rl">مخفي للخصوصية</span>';
 const ALERT_AR={'AT/BELOW STOP':'السعر عند/تحت الوقف','RISK>LIMIT':'المخاطرة أعلى من الحد','TIME STOP':'وقف زمني: صفقة أسبوعية مفتوحة أكتر من ١٤ يوم','CHECK TARGET':'راجع الهدف','LOW R:R':'العائد مقابل المخاطرة أقل من الحد'};
 const FLAG_AR={'OVERSIZED':'حجم أكبر من المسموح','TARGET HIT':'ضرب الهدف','NEAR TARGET':'قريب من الهدف','STOP HIT':'ضرب الوقف','NEAR STOP':'قريب من الوقف'};
@@ -850,10 +852,10 @@ function stkWatch(st){
     h+='<div class="wcard" data-wt="'+escH(w.stock)+'">'
       +'<div class="wcH"><span class="wcS" dir="ltr">'+escH(w.stock)+'</span><span class="st '+cls+'">'+chip+'</span></div>'
       +'<div class="wcP"><b dir="ltr">'+(isFinite(cur)?fx(cur,3):'-')+'</b>'
-      +(w.change_pct!=null?'<span class="'+(w.change_pct>0?'up':(w.change_pct<0?'down':''))+'">'+(w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%</span>':'')
+      +(w.change_pct!=null?'<span class="'+(w.change_pct>0?'up':(w.change_pct<0?'down':''))+'">'+pcs(w.change_pct)+'</span>':'')
       +'</div>'
       +'<div class="wcCells"><div><span>الدخول</span><b dir="ltr">'+(isFinite(ent)?fx(ent,3):'-')+'</b>'
-        +(dEnt!=null?'<i class="'+(Math.abs(dEnt)<1.5?'near':'')+'">'+(dEnt>0?'+':'')+fx(dEnt,1)+'%</i>':'')+'</div>'
+        +(dEnt!=null?'<i class="'+(Math.abs(dEnt)<1.5?'near':'')+'">'+pcs(dEnt)+'</i>':'')+'</div>'
       +'<div><span>الوقف</span><b dir="ltr">'+(isFinite(stp)?fx(stp,3):'-')+'</b></div>'
       +'<div><span>الهدف</span><b dir="ltr">'+(isFinite(tgt)?fx(tgt,3):'-')+'</b></div></div>'
       +'<div class="wcB"><button class="go wcb" data-wbuy="'+escH(w.stock)+'" data-wpx="'+(isFinite(cur)?cur:(w.entry!=null?w.entry:''))+'">أضف للمراكز</button>'
@@ -863,7 +865,7 @@ function stkWatch(st){
       :`<button class="go" style="border:0;padding:10px 0;font-size:13px;width:100%;margin:2px 0 10px;background:var(--navy3);color:#ffb0a8" data-wdel="${escH(w.stock)}">احذف من المراقبة</button>`);
     h+=mtbl('المستويات',[['الدخول',fx(w.entry,3)],['الوقف',fx(w.stop,3)],['الهدف',fx(w.target,3)],
       ['عائد/مخاطرة',fx(w.rr)],['السعر الحالي',isFinite(cur)?fx(cur,3):'-'],
-      ['التغيير',w.change_pct!=null?((w.change_pct>0?'+':'')+fx(w.change_pct,1)+'%'):'-']]);
+      ['التغيير',w.change_pct!=null?pcs(w.change_pct):'-']]);
     const det=[['الأولوية',String(w.priority??'-')],['تاريخ الإضافة',escH(w.date_added||'-'),'rtl'],
       ['القطاع',escH(w.sector||'-'),'rtl'],['المستويات',(w.levels_src==='auto'?'آلية 3%/'+Math.round((+(((st||{}).settings||{}).target_pct)||0.08)*100)+'%':'من التقرير'),'rtl']];
     if(STK_UNLOCK) det.push(['أسهم',fx(w.shares,0)],['المبلغ (ج)',fx(w.amount)],['ربح الهدف (ج)',fx(w.target_profit)],['المخاطرة (ج)',fx(w.risk)]);
