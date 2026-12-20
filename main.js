@@ -259,7 +259,7 @@ function stockCard(x){
     +'<div class="anHT"><b dir="ltr">'+escH(x.ticker)+'</b><span>'+escH(x.name_ar||'')+'</span></div>'
     +'<div class="anScore"><b style="color:'+scoreCol+'" dir="ltr">'+(x.score!=null?x.score:'-')+'</b><span>/10</span></div></div>'
     +'<div class="anHero"><div class="anPx"><span>الإقفال</span><b dir="ltr">'+(isFinite(px)?px:'-')+'</b><i>'+priceNote()+'</i></div>'
-    +'<div class="anTr"><span>الترند ٦٠ يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b></span>'+spark60(x.ticker)+'</div></div>'
+    +'<div class="anTr">'+(function(){const sp=spark60(x.ticker); return sp?('<span>الترند ٦٠ يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b></span>'+sp):'<span>مفيش تاريخ أسعار كفاية</span>';})()+'</div></div>'
     +inds+ladder
     +'<div class="anTake"><b>الخلاصة</b><span style="color:'+tw[1]+'">'+tw[0]+'</span></div>'
     +lines+tv+'</div>';
@@ -356,7 +356,7 @@ function posAnalysis(x){
     +'<div class="anHT"><b>التحليل الفني</b><span>تقرير '+(ANALYSIS&&ANALYSIS.report_date?escH(ANALYSIS.report_date):'')+'</span></div>'
     +'<div class="anScore"><b style="color:'+scoreCol+'" dir="ltr">'+(x.score!=null?x.score:'-')+'</b><span>/10</span></div></div>'
     +'<div class="anHero"><div class="anPx"><span>الإقفال</span><b dir="ltr">'+(isFinite(px)?px:'-')+'</b><i>'+priceNote()+'</i></div>'
-    +'<div class="anTr"><span>٦٠ يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b> &nbsp;|&nbsp; ٧ أيام · <b style="color:'+t7.col+'">'+t7.lbl+'</b></span>'+spark60(x.ticker)+'</div></div>'
+    +'<div class="anTr">'+(function(){const sp=spark60(x.ticker); return sp?('<span>٦٠ يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b> &nbsp;|&nbsp; ٧ أيام · <b style="color:'+t7.col+'">'+t7.lbl+'</b></span>'+sp):'<span>مفيش تاريخ أسعار كفاية</span>';})()+'</div></div>'
     +'<div class="anInd">'
     +'<div class="anI"><span>RSI (14)</span><b dir="ltr">'+(ind.RSI14??'-')+'</b><i style="color:'+rsiC+'">'+rsiT+'</i>'+rsiG+'</div>'
     +'<div class="anI"><span>MACD</span><b dir="ltr">'+(ind.MACD?ind.MACD.value:'-')+'</b><i style="color:'+macdDir[1]+'">'+macdDir[0]+'</i></div>'
