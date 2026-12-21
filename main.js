@@ -762,7 +762,8 @@ const kvBoxOne=(k,v,ltr)=>{ const val=(v==null||v===''||v==='-')?'':String(v); i
   return '<div class="kvb"><div class="kvk">'+escH(k)+'</div><div class="kvv"'+(ltr?' dir="ltr"':'')+'>'+val+'</div></div>'; };
 const kvBoxes=rows=>'<div class="kvbox">'+rows.map(r=>kvBoxOne(r[0],r[1],r[2])).join('')+'</div>';
 function histDetail(x){
-  const ret=x.ret!=null?pc(x.ret):'';
+  const sgn=v=>(+v>=0?'up':'down');
+  const ret=x.ret!=null?('<span class="'+sgn(x.ret)+'">'+pc(x.ret)+'</span>'):'';
   const rows=[
     ['النوع',escH(x.type||'')],
     ['سعر الدخول',fx(x.entry,3),1],
@@ -777,8 +778,8 @@ function histDetail(x){
     ['المدة',x.days?x.days+' يوم':''],
     ['عدد الأسهم',STK_UNLOCK?fx(x.shares,0):MASK,1],
     ['الرسوم (ج)',STK_UNLOCK?fx(x.fees):MASK,1],
-    ['صافي (ج)',STK_UNLOCK?fx(x.net_pl):MASK,1],
-    ['تراكمي (ج)',STK_UNLOCK?fx(x.cum_pl):MASK,1],
+    ['صافي (ج)',STK_UNLOCK?('<span class="'+sgn(x.net_pl)+'">'+fx(x.net_pl)+'</span>'):MASK,1],
+    ['تراكمي (ج)',STK_UNLOCK?('<span class="'+sgn(x.cum_pl)+'">'+fx(x.cum_pl)+'</span>'):MASK,1],
     ['ملاحظات',escH(x.notes||''),0]
   ];
   return kvBoxes(rows);
