@@ -644,13 +644,18 @@ function stkDash(st){
   const d=st.dashboard; if(!d) return '<div class="card"><div class="rl">لسه مفيش بيانات.</div></div>';
   const row=(k,v,col)=>'<div class="mt-r"><span class="mt-k">'+k+'</span><b class="mt-v"'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
   const hist=(st.history||[]).filter(x=>x.cum_pl!=null);
-  let h=stkHero(st);
+  const _lk=(typeof STK_UNLOCK==='undefined'||!STK_UNLOCK);
+  let h=_lk
+    ? ('<div class="card lkrow"><div class="lk-main"><div class="lk-lb">قيمة المحفظة</div><div class="lk-v">•••••</div><div class="lk-cap">حقوق الملكية · مقفولة للخصوصية</div></div>'
+      +'<div class="lk-chips"><div class="lk-chip"><span>غير المحقق الآن</span><b dir="ltr">•••••</b></div><div class="lk-chip"><span>الكاش</span><b dir="ltr">•••••</b></div></div>'
+      +'<button class="uiBtn lk-go" id="stku">افتح الأرقام</button></div><div id="stkpw"></div>')
+    : stkHero(st);
   h+='<div class="dashgrid">';
-  let chart='<div class="dgsec s-chart"><h3>منحنى حقوق الملكية</h3>';
+  let chart=_lk?'':'<div class="dgsec s-chart"><h3>منحنى حقوق الملكية</h3>';
   if(STK_UNLOCK&&hist.length){
     chart+='<div class="card" style="padding:12px 8px 4px"><div id="eqc"></div><div class="eqf">'+[['7','1W'],['30','1M'],['90','3M'],['180','6M'],['365','1Y'],['0','الكل']].map(a=>`<button data-eqf="${a[0]}"${a[0]==='0'?' class="on"':''}>${a[1]}</button>`).join('')+'</div></div>'; }
-  else { chart+='<div class="card" style="padding:18px 12px;text-align:center"><div style="font-size:22px;letter-spacing:5px;color:var(--gold)">•••••</div><div class="rl" style="margin-top:8px">مقفول للخصوصية · افتح الأرقام الكاملة عشان تشوف المنحنى</div></div>'; }
-  chart+='</div>';
+  else if(!_lk) { chart+='<div class="card" style="padding:18px 12px;text-align:center"><div style="font-size:22px;letter-spacing:5px;color:var(--gold)">•••••</div><div class="rl" style="margin-top:8px">مقفول للخصوصية · افتح الأرقام الكاملة عشان تشوف المنحنى</div></div>'; }
+  if(!_lk) chart+='</div>';
   h+=chart;
   h+='<div class="dgsec s-stats">'+stkStatStrip(st)+'</div>';
   h+='<div class="dgsec s-donut">'+sectorDonutCard(st)+'</div>';
@@ -1073,7 +1078,7 @@ function renderStocks(){
   const segOn=(STK_TAB==='open'||STK_TAB==='hist')?'open':(['dash','watch','port','recs','analysis'].includes(STK_TAB)?STK_TAB:'');
   let h='<div class="sbar"><input id="stkq" type="text" placeholder="دوّر على سهم — كود أو اسم الشركة" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="clr" aria-label="مسح">✕</button></div><div id="stkqres"></div><div class="segrow">'+SEG.map(x=>`<button data-seg="${x[0]}" class="${x[0]===segOn?'on':''}">${x[1]}</button>`).join('')+'</div>';
   if(segOn==='open') h+='<div class="swrow"><button data-swt="open" class="'+(STK_TAB==='open'?'on':'')+'">مفتوح ('+st.open.length+')</button><button data-swt="hist" class="'+(STK_TAB==='hist'?'on':'')+'">مغلق ('+st.history.length+')</button></div>';
-  if(DATA.priv||DATA.privExists||STK_UNLOCK) h+=(STK_UNLOCK
+  if((DATA.priv||DATA.privExists||STK_UNLOCK) && !(STK_TAB==='dash'&&!STK_UNLOCK)) h+=(STK_UNLOCK
     ?'<div class="uiStrip on"><span class="uiIc">🔓</span><b>الأرقام مفتوحة</b><span class="uiHint">على الجهاز ده لآخر اليوم</span><button class="uiBtn ghost" id="stkl">اقفل</button></div>'
     :'<div class="uiStrip"><span class="uiIc">🔒</span><b>الأرقام الكاملة</b><span class="uiHint">محتاجة كلمة السر</span><button class="uiBtn" id="stku">افتح</button></div>')
     +'<div id="stkpw"></div>';
