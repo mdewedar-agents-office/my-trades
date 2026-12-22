@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A0E17">
 <link rel="preconnect" href="https://borsa-bebasata.pages.dev" crossorigin>
 <link rel="manifest" href="manifest.json">
@@ -17,14 +17,20 @@
 <title>My Trades</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
 <style>
-:root{--navy:#0A0E17;--navy2:#141A26;--navy3:#232B3A;--gold:#F5B83D;--gold2:#F5B83D;--green:#19D184;--red:#FF5C5C;--txt:#EEF2FA;--mut:#8A94A6;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+:root{color-scheme:dark;--navy:#0A0E17;--navy2:#141A26;--navy3:#232B3A;--gold:#F5B83D;--gold2:#F5B83D;--green:#19D184;--red:#FF5C5C;--txt:#EEF2FA;--mut:#8A94A6;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scrollbar-color:#26324a #0B0F17;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0B0F17}
+::-webkit-scrollbar-thumb{background:#26324a;border-radius:99px;border:2px solid #0B0F17}
+::-webkit-scrollbar-thumb:hover{background:#33445f}
+::-webkit-scrollbar-corner{background:#0B0F17}
 html,body{margin:0;height:100%;background:#06060c;background-image:radial-gradient(760px 440px at 6% -12%, rgba(139,92,246,.62), transparent 62%),radial-gradient(700px 430px at 100% -6%, rgba(20,184,166,.50), transparent 60%),radial-gradient(640px 540px at 92% 36%, rgba(124,58,237,.32), transparent 66%),radial-gradient(660px 520px at 6% 64%, rgba(45,212,191,.20), transparent 66%),radial-gradient(720px 560px at 50% 106%, rgba(56,189,248,.24), transparent 68%);background-attachment:fixed;color:var(--txt);font-family:-apple-system,"SF Arabic","Geeza Pro","Noto Sans Arabic",system-ui,sans-serif;overscroll-behavior:none;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;position:relative}
 header{padding:calc(var(--st) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(10,14,23,.88),rgba(10,14,23,.55));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:5}
 header h1{font-size:20px;margin:0;color:var(--gold2)}
 .sub{font-size:11.5px;color:var(--mut);margin-top:2px;max-width:230px;line-height:1.35}
-.badge{display:inline-block;background:#231d10;color:var(--gold2);border-radius:99px;font-size:10px;padding:2px 8px;margin-inline-start:6px}
+.badge{display:inline-block;background:#231d10;color:var(--gold2);border-radius:99px;font-size:10px;padding:2px 8px;margin-inline-start:6px;white-space:nowrap}
 #refresh{background:var(--navy2);color:var(--mut);border:0;border-radius:99px;padding:8px 14px;font-size:12.5px;font-family:inherit}
 main{flex:1;position:relative;overflow:hidden}
 .view{position:absolute;inset:0;overflow-y:auto;padding:12px 14px 20px;display:none}
@@ -105,6 +111,9 @@ body.sh-on #labels,body.sh-on #stage,body.sh-on #hint{visibility:hidden}
 textarea,input[type=text]{width:100%;box-sizing:border-box;background:#0F141F;color:var(--txt);border:1px solid var(--navy3);border-radius:12px;padding:10px;font-family:inherit;font-size:14px}
 input[type=number]{width:100%;box-sizing:border-box;background:#0F141F;color:var(--txt);border:1px solid var(--navy3);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;margin-top:8px}
 input[type=password]{width:100%;box-sizing:border-box;background:#0F141F;color:var(--txt);border:1px solid var(--navy3);border-radius:12px;padding:10px;font-family:inherit;font-size:14px}
+select{width:100%;box-sizing:border-box;background:#0F141F;color:var(--txt);border:1px solid var(--navy3);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;color-scheme:dark}
+select option{background:#0F141F;color:var(--txt)}
+input[list]{color-scheme:dark}
 .ans{margin-top:8px;background:#0F141F;border-radius:10px;padding:8px 10px;font-size:13px}.dec{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:var(--txt)}
 button.go{display:inline-block;color:#0A0E17;background:var(--gold);border-radius:14px;padding:10px 22px;font-size:14px;font-weight:700;font-family:inherit}
 .bt{display:flex;gap:8px;margin-top:8px}.bt .go{flex:1;text-align:center;border:0}button.go.no{background:var(--red);color:#fff}button.go.ok{background:var(--green);color:#06220F}button.go:disabled{opacity:.45}
@@ -275,7 +284,7 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   header h1{display:none}
   #ptitle{display:block;font-size:24px;font-weight:800;color:var(--gold2);letter-spacing:.2px}
   .sub{font-size:12.5px;max-width:620px}
-  .pchip{display:inline-block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);color:var(--mut);border-radius:99px;padding:7px 14px;font-size:12px}
+  .pchip{display:inline-block;background:none;border:0;color:var(--mut);padding:0 2px;font-size:12px;opacity:.85;cursor:default}
   #refresh{font-size:13px;padding:8px 18px}
   main{grid-column:1;grid-row:2}
   nav{display:none}
@@ -357,6 +366,18 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   #eabanner.on ~ #pchip{display:none}
 }
 
+
+@media (min-width:1024px){#phead .hdsub{display:none}}
+@media (max-width:640px){
+  header{flex-direction:column;align-items:stretch;gap:8px}
+  header>div{width:100%;min-width:0}
+  header>div:not(#eabanner){justify-content:flex-end}
+  header #phead{align-items:flex-start}
+  #eabanner{width:100%;margin:8px 0 0;box-sizing:border-box}
+  #eabanner .eh{flex-wrap:wrap;row-gap:6px}
+  #eabanner .eh>div{flex-wrap:wrap;justify-content:flex-end}
+  #eabanner .eh b{min-width:0}
+}
 /* ===== حركة دخول خفيفة ===== */
 @keyframes eaUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes eaFade{from{opacity:0}to{opacity:1}}
@@ -531,7 +552,7 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   <aside id="dside"></aside>
   <header>
     <div id="phead"><div id="ptitle"></div><h1 dir="ltr" style="text-align:right">My Trades</h1><div class="sub" id="status"></div></div>
-    <div style="display:flex;gap:8px;align-items:center"><button id="bell" aria-label="مستني موافقتك"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="bellN" style="display:none">0</b></button><span class="pchip" id="pchip">الفترة · كل الصفقات</span><button id="refresh" title="تحديث البيانات فورًا" onclick="window.mtRefreshUI?window.mtRefreshUI():(window.mtRefresh?window.mtRefresh():location.reload())">تحديث</button></div>
+    <div style="display:flex;gap:8px;align-items:center"><button id="bell" aria-label="مستني موافقتك"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="bellN" style="display:none">0</b></button><span class="pchip" id="pchip">الفترة: كل الصفقات</span><button id="refresh" title="تحديث البيانات فورًا" onclick="window.mtRefreshUI?window.mtRefreshUI():(window.mtRefresh?window.mtRefresh():location.reload())">تحديث</button></div>
   </header>
   <div id="subnav"></div>
   <main>
@@ -553,6 +574,6 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 <div id="mtSplash"><b>My Trades</b></div>
 <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز التطبيق...</span></div>
 </div>
-<script type="module" src="./main.js?v=20261246"></script>
+<script type="module" src="./main.js?v=20261247"></script>
 </body>
 </html>

@@ -48,8 +48,8 @@ async function loadData(){
   if(ra.status==='fulfilled'&&ra.value.ok){ try{ ANALYSIS=await ra.value.json(); }catch(e){} }
 }
 function newestUpdate(){ const c=[]; try{ const st=DATA&&DATA.stocks; if(st){ if(st.updated) c.push(st.updated); if(st.intraday&&st.intraday.ts) c.push(st.intraday.ts); } }catch(e){} try{ if(DATA&&DATA.meta&&DATA.meta.updated) c.push(DATA.meta.updated); }catch(e){} const t=c.map(x=>Date.parse(x)).filter(n=>!isNaN(n)); return t.length?new Date(Math.max.apply(null,t)):null; }
-function ageBadge(){ const u=newestUpdate(); if(!u) return ''; const mins=Math.round((Date.now()-u.getTime())/60000); const tz={timeZone:'Africa/Cairo'}; const same=u.toLocaleDateString('en-CA',tz)===new Date().toLocaleDateString('en-CA',tz); const hm=u.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'}); const when=same?hm:u.toLocaleDateString('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'})+' '+hm; return '<span class="badge '+(same?'live':'old')+'">بيانات حقيقية · آخر تحديث '+when+'</span>'; }
-function dayLabel(ts){ const d=new Date(ts); const today=new Date(); const y=new Date(Date.now()-864e5); const same=(a,b)=>a.toDateString()===b.toDateString(); const hm=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Cairo'}); const day=same(d,today)?'النهاردة':same(d,y)?'امبارح':d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'}); return [day,hm]; }
+function ageBadge(){ const u=newestUpdate(); if(!u) return ''; const mins=Math.round((Date.now()-u.getTime())/60000); const tz={timeZone:'Africa/Cairo'}; const same=u.toLocaleDateString('en-CA',tz)===new Date().toLocaleDateString('en-CA',tz); const hm=u.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'}); const when=same?hm:u.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'})+' '+hm; return '<span class="badge '+(same?'live':'old')+'">بيانات حقيقية · آخر تحديث '+when+'</span>'; }
+function dayLabel(ts){ const d=new Date(ts); const today=new Date(); const y=new Date(Date.now()-864e5); const same=(a,b)=>a.toDateString()===b.toDateString(); const hm=d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Cairo'}); const day=same(d,today)?'النهاردة':same(d,y)?'امبارح':d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Cairo'}); return [day,hm]; }
 function renderLog(){ const el=document.getElementById('v-log'); if(!el) return; const evs=(DATA.events||[]).filter(e=>e.ts).sort((a,b)=>String(b.ts).localeCompare(String(a.ts))).slice(0,150); if(!evs.length){ el.innerHTML='<p style="color:#9fb0cf;text-align:center;margin-top:40px">لسه مفيش سجل</p>'; return; } let html='', cur=''; for(const e of evs){ const [day,hm]=dayLabel(e.ts); if(day!==cur){ cur=day; html+=`<h3>${day}</h3>`; } const a=AGENTS.find(x=>x.id===e.agent); const s=STATE[e.state]||STATE.working; html+=`<div class="logrow"><span class="dot" style="background:${a?a.color:'#888'}"></span><div><b>${a?a.name:e.agent}</b> <span class="lg-st" style="color:${s.c}">${(a&&a.g==='f')?s.f:s.m}</span><div class="lg-tx">${e.text||''}${e.with?' · مع '+e.with.map(w=>(AGENTS.find(x=>x.id===w)||{name:w}).name).join('، '):''}</div></div><span class="tm">${hm}${e.approx?' ~':''}</span></div>`; } el.innerHTML=html; }
 const nm=id=>(AGENTS.find(x=>x.id===id)||{name:id}).name;
 const emptyMsg=t=>`<p style="color:#9fb0cf;text-align:center;margin:36px 10px">${t}</p>`;
@@ -204,7 +204,7 @@ function latest(id){
 
 /* ===== رسم الشاشات ===== */
 function renderAll(){
-  document.getElementById('status').innerHTML='محفظتك وتوصيات البورصة '+(DATA.meta.sample?'<span class="badge">بيانات تجريبية</span>':ageBadge());
+  document.getElementById('status').innerHTML='<span class="hdsub">محفظتك وتوصيات البورصة</span> '+(DATA.meta.sample?'<span class="badge">بيانات تجريبية</span>':ageBadge());
   renderTeam(); renderBoard(); renderLog(); renderTop(); renderStocks(); renderRecs(); renderAnalysis(); renderMore();
   try{ renderSidebar(); }catch(e){}
 }
@@ -259,7 +259,7 @@ function stockCard(x){
     +'<div class="anHT"><b dir="ltr">'+escH(x.ticker)+'</b><span>'+escH(x.name_ar||'')+'</span></div>'
     +'<div class="anScore"><b style="color:'+scoreCol+'" dir="ltr">'+(x.score!=null?x.score:'-')+'</b><span>/10</span></div></div>'
     +'<div class="anHero"><div class="anPx"><span>الإقفال</span><b dir="ltr">'+(isFinite(px)?px:'-')+'</b><i>'+priceNote()+'</i></div>'
-    +'<div class="anTr">'+(function(){const sp=spark60(x.ticker); return sp?('<span>الترند ٦٠ يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b></span>'+sp):'<span>مفيش تاريخ أسعار كفاية</span>';})()+'</div></div>'
+    +'<div class="anTr">'+(function(){const sp=spark60(x.ticker); return sp?('<span>الترند 60 يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b></span>'+sp):'<span>مفيش تاريخ أسعار كفاية</span>';})()+'</div></div>'
     +inds+ladder
     +'<div class="anTake"><b>الخلاصة</b><span style="color:'+tw[1]+'">'+tw[0]+'</span></div>'
     +lines+tv+'</div>';
@@ -306,7 +306,7 @@ function watchCells(w){
     } else tw=['لسه بتتجمّع','#9fb0cf'];
   }
   return `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">`
-   +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند ٧ أيام</div><div style="font-weight:700;font-size:13px;color:${t7w.col};margin-top:2px">${t7w.lbl}</div><div dir="ltr" style="color:#9fb0cf;font-size:9px;margin-top:2px">${t7w.sub}</div>${spark7(w.stock)}</div>`
+   +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 4px;text-align:center"><div style="color:#9fb0cf;font-size:10.5px">الترند 7 أيام</div><div style="font-weight:700;font-size:13px;color:${t7w.col};margin-top:2px">${t7w.lbl}</div><div dir="ltr" style="color:#9fb0cf;font-size:9px;margin-top:2px">${t7w.sub}</div>${spark7(w.stock)}</div>`
    +`<div style="background:#0e1e3d;border:1px solid #1b3466;border-radius:8px;padding:6px 8px"><div style="color:#9fb0cf;font-size:10.5px">الخلاصة</div><div style="font-weight:700;font-size:12px;margin-top:3px;line-height:1.5;color:${tw[1]}">${tw[0]}</div></div>`
    +`</div>`;
 }
@@ -356,7 +356,7 @@ function posAnalysis(x){
     +'<div class="anHT"><b>التحليل الفني</b><span>تقرير '+(ANALYSIS&&ANALYSIS.report_date?escH(ANALYSIS.report_date):'')+'</span></div>'
     +'<div class="anScore"><b style="color:'+scoreCol+'" dir="ltr">'+(x.score!=null?x.score:'-')+'</b><span>/10</span></div></div>'
     +'<div class="anHero"><div class="anPx"><span>الإقفال</span><b dir="ltr">'+(isFinite(px)?px:'-')+'</b><i>'+priceNote()+'</i></div>'
-    +'<div class="anTr">'+(function(){const sp=spark60(x.ticker); return sp?('<span>٦٠ يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b> &nbsp;|&nbsp; ٧ أيام · <b style="color:'+t7.col+'">'+t7.lbl+'</b></span>'+sp):'<span>مفيش تاريخ أسعار كفاية</span>';})()+'</div></div>'
+    +'<div class="anTr">'+(function(){const sp=spark60(x.ticker); return sp?('<span>60 يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b> &nbsp;|&nbsp; 7 أيام · <b style="color:'+t7.col+'">'+t7.lbl+'</b></span>'+sp):'<span>مفيش تاريخ أسعار كفاية</span>';})()+'</div></div>'
     +'<div class="anInd">'
     +'<div class="anI"><span>RSI (14)</span><b dir="ltr">'+(ind.RSI14??'-')+'</b><i style="color:'+rsiC+'">'+rsiT+'</i>'+rsiG+'</div>'
     +'<div class="anI"><span>MACD</span><b dir="ltr">'+(ind.MACD?ind.MACD.value:'-')+'</b><i style="color:'+macdDir[1]+'">'+macdDir[0]+'</i></div>'
@@ -380,10 +380,10 @@ function recCard(x){
   const L=recLvls(x);
   const rsi=(x.indicators&&x.indicators.RSI14!=null)?x.indicators.RSI14:null;
   const box=(k,v,col)=>`<div style="background:#111725;border:1px solid #232B3A;border-radius:9px;padding:7px 4px;text-align:center"><div style="color:#8A94A6;font-size:9.5px">${k}</div><div dir="ltr" style="font-weight:800;font-size:13px;margin-top:2px${col?';color:'+col:''}">${v}</div></div>`;
-  const why=[trend[0]+' ٦٠ يوم',(x.score!=null?'تقييم '+x.score+'/10':''),(rsi!=null?'RSI '+rsi:'')].filter(Boolean).join(' · ');
+  const why=[trend[0]+' 60 يوم',(x.score!=null?'تقييم '+x.score+'/10':''),(rsi!=null?'RSI '+rsi:'')].filter(Boolean).join(' · ');
   let det='';
-  det+=mtbl('بيانات',[['الإقفال',x.close??'-'],['التقييم',x.score!=null?x.score+'/10':'-'],['الترند ٦٠ يوم',trend[0],'rtl']]);
-  if(L) det+=mtbl('المستويات',[['منطقة الدخول',L.e1+'–'+L.e2],['الوقف',L.stop],['هدف ١',L.t1||'-'],['هدف ٢',L.t2||'-']]);
+  det+=mtbl('بيانات',[['الإقفال',x.close??'-'],['التقييم',x.score!=null?x.score+'/10':'-'],['الترند 60 يوم',trend[0],'rtl']]);
+  if(L) det+=mtbl('المستويات',[['منطقة الدخول',L.e1+'–'+L.e2],['الوقف',L.stop],['هدف 1',L.t1||'-'],['هدف 2',L.t2||'-']]);
   const ar=(x.analysis_ar||[]).filter(Boolean);
   if(ar.length) det+='<div class="mt"><div class="mt-h">التحليل</div><div style="padding:9px 10px;font-size:11.5px;line-height:1.6;color:#C9D2E2">'+ar.map(t=>escH(t)).join('<br><br>')+'</div></div>';
   return `<div class="card" style="padding:12px">`
@@ -500,7 +500,7 @@ const LRI='\u2066',PDI='\u2069';
 const pc=v=>v==null||v===''?'-':LRI+(v*100).toFixed(1)+'%'+PDI;
 const pcs=(v,d=1)=>{const n=parseFloat(v);return isFinite(n)?LRI+(n>0?'+':'')+n.toFixed(d)+'%'+PDI:'-';};
 const MASK='<span class="rl">مخفي للخصوصية</span>';
-const ALERT_AR={'AT/BELOW STOP':'السعر عند/تحت الوقف','RISK>LIMIT':'المخاطرة أعلى من الحد','TIME STOP':'وقف زمني: صفقة أسبوعية مفتوحة أكتر من ١٤ يوم','CHECK TARGET':'راجع الهدف','LOW R:R':'العائد مقابل المخاطرة أقل من الحد'};
+const ALERT_AR={'AT/BELOW STOP':'السعر عند/تحت الوقف','RISK>LIMIT':'المخاطرة أعلى من الحد','TIME STOP':'وقف زمني: صفقة أسبوعية مفتوحة أكتر من 14 يوم','CHECK TARGET':'راجع الهدف','LOW R:R':'العائد مقابل المخاطرة أقل من الحد'};
 const FLAG_AR={'OVERSIZED':'حجم أكبر من المسموح','TARGET HIT':'ضرب الهدف','NEAR TARGET':'قريب من الهدف','STOP HIT':'ضرب الوقف','NEAR STOP':'قريب من الوقف'};
 const arTok=(s,map)=>{ if(!s) return ''; const out=[]; let rest=' '+s+' '; for(const k of Object.keys(map).sort((a,b)=>b.length-a.length)){ if(rest.includes(' '+k+' ')){ out.push(map[k]); rest=rest.split(' '+k+' ').join('  '); } } return out.join(' · ')||s; };
 const dmy=x=>{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(x||'')); return m?m[3]+'-'+m[2]+'-'+m[1]:String(x||''); };
@@ -511,7 +511,7 @@ const kv=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:8px;
 const tbl=(rows,cols)=>'<div style="overflow-x:auto;direction:ltr"><table style="width:100%;border-collapse:collapse;font-size:11.5px;direction:ltr;text-align:left;table-layout:auto"><tr>'+cols.map(c=>`<th style="color:var(--mut);padding:4px 5px;border-bottom:1px solid var(--navy3);font-weight:400">${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td style="padding:4px 5px;border-bottom:1px solid var(--navy3)">${c[1](r)}</td>`).join('')+'</tr>').join('')+'</table></div>';
 
 /* ===== طابور «محتاج قرار» ===== */
-const EXIT_AR={'Target reached':'وصل الهدف','Stop hit':'ضرب الوقف','Trailing stop':'وقف متحرك','Time-based exit':'خروج بالوقت','Emotional exit':'خروج عاطفي','Rule-based exit':'خروج بقاعدة'};
+const EXIT_AR={'Target reached':'وصل الهدف','Stop hit':'ضرب الوقف','Trailing stop':'وقف متحرك','Time-based exit':'خروج بالوقت','Emotional exit':'خروج عاطفي','Rule-based exit':'خروج بقاعدة','Owner exit (below target)':'خروج المالك (تحت الهدف)'};
 const d2s=x=>{ const t=String(x||''); const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m?m[3]+'/'+m[2]:escH(t); };
 function todayKey(){ try{ return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'}); }catch(e){ return new Date().toISOString().slice(0,10); } }
 function snoozeList(){ try{ const o=JSON.parse(localStorage.getItem('decSnooze')||'{}'); const t=todayKey(); return Object.keys(o).filter(k=>o[k]===t); }catch(e){ return []; } }
@@ -687,7 +687,7 @@ function stkDash(st){
       +'</div></div>'; } }
   const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const mname=v=>{ const m=/^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(String(v||'')); return m?MN[+m[2]-1]+' '+m[1]:v; };
-  const sec=(t,arr,cls)=>{ const cols=[['',x=>mname(x.name)],['صفقات',x=>x.trades],['ربح %',x=>pc(x.win_pct)]]; if(STK_UNLOCK) cols.push(['صافي (ج)',x=>fx(x.net_pl)],['متوسط (ج)',x=>fx(x.avg_pl)]); return '<div class="dgsec '+cls+'"><h3>'+t+'</h3><div class="card">'+tbl(arr.filter(x=>x.trades),cols)+'</div></div>'; };
+  const sec=(t,arr,cls)=>{ const cols=[['',x=>escH(EXIT_AR[x.name]||mname(x.name))],['صفقات',x=>x.trades],['ربح %',x=>pc(x.win_pct)]]; if(STK_UNLOCK) cols.push(['صافي (ج)',x=>fx(x.net_pl)],['متوسط (ج)',x=>fx(x.avg_pl)]); return '<div class="dgsec '+cls+'"><h3>'+t+'</h3><div class="card">'+tbl(arr.filter(x=>x.trades),cols)+'</div></div>'; };
   h+=sec('حسب النوع',d.by_type,'s-type');
   h+=sec('حسب سبب الخروج',d.by_exit,'s-exit');
   h+='<div class="dgsec s-bars">'+exitBars(d.by_exit)+'</div>';
@@ -836,7 +836,7 @@ function stkWatch(st){
     h+='<div class="card wlEmpty"><div class="wle">◎</div><div class="wlet">قايمة المراقبة فاضية</div>'
       +'<div class="wled">ضيف الأسهم اللي بتتابعها هنا. هنراقب الدخول والوقف والهدف، ونقولك لما السعر يقرب من الدخول.</div>'
       +'<button class="go wlCta" id="wadd">أضف سهم للمراقبة</button>'
-      +'<div class="wlSteps"><div><b>١</b><span>ضيف السهم</span></div><div><b>٢</b><span>المستويات بتتظبط</span></div><div><b>٣</b><span>تنبيه قبل الدخول</span></div></div>'
+      +'<div class="wlSteps"><div><b>1</b><span>ضيف السهم</span></div><div><b>2</b><span>المستويات بتتظبط</span></div><div><b>3</b><span>تنبيه قبل الدخول</span></div></div>'
       +'</div>';
     return h;
   }
@@ -1070,8 +1070,10 @@ if(typeof document!=='undefined'){
 }
 
 function renderStocks(){
+  try{eaClosePop();}catch(_){}
   if(STK_TAB==='recs') STK_TAB='analysis';
   const el=document.getElementById('v-stocks'); if(!el) return;
+  if(window.__mtLastTab!==STK_TAB){ window.__mtLastTab=STK_TAB; try{el.scrollTop=0;}catch(_){} }
   const ea=EA_NEXT; EA_NEXT=false;
   const st=DATA.stocks||{portfolio:[],history:[],open:[],watchlist:[],sectors:[]};
   st.open=st.open||[]; st.watchlist=st.watchlist||[]; st.sectors=st.sectors||[]; st.history=st.history||[];
@@ -1085,7 +1087,7 @@ function renderStocks(){
     :'<div class="uiStrip"><span class="uiIc">🔒</span><b>الأرقام الكاملة</b><span class="uiHint">محتاجة كلمة السر</span><button class="uiBtn" id="stku">افتح</button></div>')
     +'<div id="stkpw"></div>';
 
-  if(st.prices_date){ const ia=intra(); h+=ia?'<div class="uiMeta">أسعار لحظية · آخر تحديث '+ia.t+' · متأخرة ~١٥ دقيقة · أسعار إقفال '+escH(st.prices_date)+' للأرقام المالية</div>':'<div class="uiMeta">أسعار إقفال '+escH(dmy(st.prices_date))+' · بتتحدث بعد التقرير اليومي</div>'; }
+  if(st.prices_date){ const ia=intra(); h+=ia?'<div class="uiMeta">أسعار لحظية · آخر تحديث '+ia.t+' · متأخرة ~15 دقيقة · أسعار إقفال '+escH(st.prices_date)+' للأرقام المالية</div>':'<div class="uiMeta">أسعار إقفال '+escH(dmy(st.prices_date))+' · بتتحدث بعد التقرير اليومي</div>'; }
   if(STK_TAB==='recs'||STK_TAB==='analysis'){ /* host below */ } else if(STK_TAB==='dash') h+=stkDash(st); else if(STK_TAB==='open') h+=stkOpen(st); else if(STK_TAB==='hist') h+=stkHist(st); else if(STK_TAB==='watch') h+=stkWatch(st); else if(STK_TAB==='sizer') h+=stkSizer(st); else if(STK_TAB==='set') h+=stkSet(st);
   else {
   h+='<h3>محفظة الأسهم</h3>'+wtCard(st);
@@ -1167,18 +1169,18 @@ function renderStocks(){
     const t=b.dataset.close, box=b.parentElement;
     if(box.querySelector('.closef')) return;
     b.style.display='none';
-    const reasons=['Target reached','Stop hit','Trailing stop','Time-based exit','Emotional exit','Rule-based exit'];
+    const reasons=['Target reached','Stop hit','Trailing stop','Time-based exit','Emotional exit','Rule-based exit','Owner exit (below target)'];
     box.insertAdjacentHTML('beforeend','<div class="closef" style="margin-top:8px;border-top:1px solid var(--navy3);padding-top:8px">'
       +'<label class="rl" style="display:block;margin-top:6px">سعر الخروج</label><input id="cl-'+t+'-p" type="number" step="any" inputmode="decimal" style="direction:ltr">'
       +'<label class="rl" style="display:block;margin-top:6px">تاريخ الخروج</label><input id="cl-'+t+'-d" type="date" style="direction:ltr" value="'+new Date().toISOString().slice(0,10)+'">'
-      +'<label class="rl" style="display:block;margin-top:6px">سبب الخروج</label><select id="cl-'+t+'-r" style="direction:ltr;width:100%;margin:4px 0">'+reasons.map(r=>`<option>${r}</option>`).join('')+'</select>'
+      +'<label class="rl" style="display:block;margin-top:6px">سبب الخروج</label><select id="cl-'+t+'-r" style="direction:ltr;width:100%;margin:4px 0">'+reasons.map(r=>`<option value="${r}">${escH(EXIT_AR[r]||r)}</option>`).join('')+'</select>'
       +'<button class="go cfgo" style="border:0;margin-top:8px">أكّد القفل</button><div class="rl clm" style="margin-top:6px"></div></div>');
     box.querySelector('.cfgo').onclick=async()=>{
       const px=parseFloat(box.querySelector('#cl-'+t+'-p').value), dt=box.querySelector('#cl-'+t+'-d').value, rs=box.querySelector('#cl-'+t+'-r').value, m=box.querySelector('.clm');
       if(!px||!dt){ m.textContent='اكتب سعر الخروج والتاريخ'; return; }
       if(!confirm('تأكيد قفل '+t+' على سعر '+px+' بتاريخ '+dt+'؟')) return;
       box.querySelector('.cfgo').disabled=true; m.textContent='بيتبعت...';
-      try{ await sendStock('close',t,{exit:px,date:dt,reason:rs}); m.textContent='اتبعت. الصفقة هتتقفل وكل التبويبات هتتحدث خلال ٥ دقايق تقريبًا.'; }
+      try{ await sendStock('close',t,{exit:px,date:dt,reason:rs}); m.textContent='اتبعت. الصفقة هتتقفل وكل التبويبات هتتحدث خلال 5 دقايق تقريبًا.'; }
       catch(e){ box.querySelector('.cfgo').disabled=false; m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } }; });
   el.querySelectorAll('[data-snooze]').forEach(b=>b.onclick=()=>{ addSnooze(b.dataset.snooze); renderStocks(); });
   el.querySelectorAll('[data-wbuy]').forEach(b=>b.onclick=()=>{
@@ -1190,14 +1192,14 @@ function renderStocks(){
       if(!(sh>0)||!(px>0)){ m.textContent='اكتب عدد الأسهم وسعر الشراء'; return; }
       let pin=localStorage.getItem('officePin'); if(pin===null){ pin=prompt('رمز الأمان (لو اتفقت عليه). سيبه فاضي لو مفيش')||''; localStorage.setItem('officePin',pin); }
       m.textContent='بيتبعت...';
-      try{ await sendStock('bought',t,{shares:sh,price:px,pin}); m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة خلال ٥ دقايق تقريبًا.'; }
+      try{ await sendStock('bought',t,{shares:sh,price:px,pin}); m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة خلال 5 دقايق تقريبًا.'; }
       catch(e){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
   });
   el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=async()=>{
     const t=b.dataset.wdel;
     if(!confirm('تحذف '+t+' من المراقبة؟ هيتمسح من قايمة المراقبة بس — مش من التراكر ولا الترشيحات.')) return;
     b.disabled=true;
-    try{ await sendStock('watch_remove',t); const a=myStockActs(); a.push({ticker:t,action:'watch_remove'}); localStorage.setItem('stockActs',JSON.stringify(a)); renderStocks(); mtToast('اتشالت من عندك · هتتشال من البيانات خلال ٥ دقايق تقريبًا'); }
+    try{ await sendStock('watch_remove',t); const a=myStockActs(); a.push({ticker:t,action:'watch_remove'}); localStorage.setItem('stockActs',JSON.stringify(a)); renderStocks(); mtToast('اتشالت من عندك · هتتشال من البيانات خلال 5 دقايق تقريبًا'); }
     catch(e){ b.disabled=false; alert('اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'); } });
   const wab=el.querySelector('#wadd');
   if(wab) wab.onclick=()=>{
@@ -1216,7 +1218,7 @@ function renderStocks(){
       const host=q('wa-lv');
       if(!(e>0)){ host.innerHTML='<div class="rl">اكتب سعر الدخول عشان يتحسب الوقف والهدف.</div>'; return null; }
       const st=e*0.97, tg=e*(1+tp);
-      host.innerHTML=mtbl('المستويات المحسوبة',[['الوقف (٣٪ تحت الدخول)',fx(st,3)],['الهدف ('+Math.round(tp*100)+'٪ فوق الدخول)',fx(tg,3)]]);
+      host.innerHTML=mtbl('المستويات المحسوبة',[['الوقف (3٪ تحت الدخول)',fx(st,3)],['الهدف ('+Math.round(tp*100)+'٪ فوق الدخول)',fx(tg,3)]]);
       return {e:e,st:st,tg:tg};
     };
     q('wa-e').oninput=wlv;
@@ -1234,7 +1236,7 @@ function renderStocks(){
       if(!t||!lv){ m.textContent='اكتب كود السهم وسعر الدخول'; return; }
       m.textContent='بيتبعت...';
       try{
-        await sendStock('watch_add',t,{entry:lv.e,stop:lv.st,target:lv.tg}); mtToast('اتضاف عندك · هيتضاف في البيانات خلال ٥ دقايق تقريبًا');
+        await sendStock('watch_add',t,{entry:lv.e,stop:lv.st,target:lv.tg}); mtToast('اتضاف عندك · هيتضاف في البيانات خلال 5 دقايق تقريبًا');
         const a=myStockActs(); a.push({ticker:t,action:'watch_add'}); localStorage.setItem('stockActs',JSON.stringify(a));
         m.textContent='اتبعت — وقف '+fx(lv.st,3)+' وهدف '+fx(lv.tg,3)+'. السهم هيظهر في القايمة بعد التأكيد.';
       }catch(err){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
@@ -1254,7 +1256,7 @@ function renderStocks(){
     if(!t||!(sh>0)||!(px>0)){ m.textContent='اكتب كود السهم وعدد الأسهم وسعر الشراء'; return; }
     m.textContent='بيتبعت...';
     let pin=localStorage.getItem('officePin'); if(pin===null){ pin=prompt('رمز الأمان (لو اتفقت عليه). سيبه فاضي لو مفيش')||''; localStorage.setItem('officePin',pin); }
-    try{ await sendStock('bought',t,{shares:sh,price:px,...(fe>0?{fees:fe}:{}),pin}); const a=myStockActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('stockActs',JSON.stringify(a)); inp.value=''; el.querySelector('#buysh').value=''; el.querySelector('#buypx').value=''; el.querySelector('#buyfe').value=''; m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة خلال ٥ دقايق تقريبًا.'; }
+    try{ await sendStock('bought',t,{shares:sh,price:px,...(fe>0?{fees:fe}:{}),pin}); const a=myStockActs(); a.push({ticker:t,action:'bought'}); localStorage.setItem('stockActs',JSON.stringify(a)); inp.value=''; el.querySelector('#buysh').value=''; el.querySelector('#buypx').value=''; el.querySelector('#buyfe').value=''; m.textContent='اتبعت. السهم هيظهر في المراكز المفتوحة خلال 5 دقايق تقريبًا.'; }
     catch(err){ m.textContent='اتحفظت على الجهاز وهتتبعت لوحدها أول ما الاتصال يرجع.'; } };
   try{ renderSidebar(); }catch(e){}
   if(ea){ eaPlay(el,'.card',40,6); eaPlay(el,'.wrow:not(.whead),.orow:not(.ohead)',8,8,true); eaPlay(el,'table tr',8,8,true); }
@@ -1283,7 +1285,7 @@ function renderSidebar(){ const el=document.getElementById('dside'); if(!el) ret
     if(k==='out'||k==='more') navGo(k);
     else { STK_TAB=k; const sv=document.getElementById('v-stocks'); if(sv&&sv.classList.contains('on')) renderStocks(); else navGo('stocks'); }
     try{ renderSidebar(); }catch(e){} }); }
-function navGo(v){ if(v==='analysis'||v==='recs'){ STK_TAB='analysis'; v='stocks'; } const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.body.classList.remove('sh-on'); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+tabFor(v)+'"]'); if(nb) nb.classList.add('on'); const el=document.getElementById('v-'+v); if(!el) return; el.classList.add('on'); renderSubnav(v); if(v==='stocks') renderStocks(); if(v==='push'){ try{ renderPush(); }catch(e){} } try{ renderSidebar(); }catch(e){} }
+function navGo(v){ try{eaClosePop();}catch(_){} if(v==='analysis'||v==='recs'){ STK_TAB='analysis'; v='stocks'; } const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.body.classList.remove('sh-on'); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+tabFor(v)+'"]'); if(nb) nb.classList.add('on'); const el=document.getElementById('v-'+v); if(!el) return; el.classList.add('on'); try{el.scrollTop=0;}catch(_){} renderSubnav(v); if(v==='stocks') renderStocks(); if(v==='push'){ try{ renderPush(); }catch(e){} } try{ renderSidebar(); }catch(e){} }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(b.id==='moreBtn'){ navGo('more'); return; } if(!b.dataset.v) return; navGo(b.dataset.v); });
 { const bell=document.getElementById('bell'); if(bell) bell.onclick=()=>navGo('pend'); }
 { const ob=document.getElementById('offBack'); if(ob) ob.onclick=()=>navGo('team'); }
@@ -1406,6 +1408,10 @@ function eaStopBanner(items){
     e.target.textContent=m?'الصوت مقفول':'الصوت شغال';
   };
 }
+function eaClosePop(){ const el=document.getElementById('eabanner'); if(!el) return; const r=el.querySelector('#eaRows'), sm=el.querySelector('#eaSum'), tg=el.querySelector('#eaTog'); if(!r||r.style.display==='none') return; r.style.display='none'; if(sm) sm.style.display='block'; if(tg) tg.textContent='اعرض'; }
+document.addEventListener('click',function(e){ const el=document.getElementById('eabanner'); if(!el) return; if(e.target&&e.target.closest&&e.target.closest('#eabanner')) return; eaClosePop(); },true);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'||e.key==='Esc') eaClosePop(); });
+let __eaRT=null; window.addEventListener('resize',function(){ clearTimeout(__eaRT); __eaRT=setTimeout(function(){ const el=document.getElementById('eabanner'); if(el&&el.classList.contains('on')) eaPlaceBanner(el); },150); });
 function eaStopCheck(){
   const st=DATA.stocks||{}; if(!(st.open||[]).length) return;
   const s=eaStopState(), day=todayKey(), fired=[];
@@ -1445,8 +1451,8 @@ async function renderPush(){
   else st='مقفولة — اضغط «تشغيل التنبيهات»';
   const steps = (ios&&!stand)
     ? '<div class="card"><div class="rl" style="margin-bottom:6px">على iPhone لازم تضيف التطبيق على الشاشة الرئيسية الأول:</div>'
-      + '<div class="rl">١. افتح الموقع في Safari → زر المشاركة ↑ → «إضافة إلى الشاشة الرئيسية» → «إضافة».</div>'
-      + '<div class="rl" style="margin-top:6px">٢. افتحه من الأيقونة على الشاشة الرئيسية، وبعدين اضغط «تشغيل التنبيهات» ووافق على السماح.</div></div>'
+      + '<div class="rl">1. افتح الموقع في Safari → زر المشاركة ↑ → «إضافة إلى الشاشة الرئيسية» → «إضافة».</div>'
+      + '<div class="rl" style="margin-top:6px">2. افتحه من الأيقونة على الشاشة الرئيسية، وبعدين اضغط «تشغيل التنبيهات» ووافق على السماح.</div></div>'
     : '';
   el.innerHTML='<h3>تنبيهات الموبايل</h3>'
     + '<div class="card"><div class="rl">إشعار على الموبايل لما سعر الدخول يوصل، حتى والتطبيق مقفول.</div>'
@@ -1545,7 +1551,7 @@ async function pushTest(){
     b.innerHTML='<span class="mtspin">\u27F3</span> بيحدّث';
     const t0=Date.now(); let ok=false; try{ ok=await softRefresh(); }catch(e){}
     const el2=Date.now()-t0; if(el2<700) await new Promise(function(r){ setTimeout(r,700-el2); });
-    let t=''; try{ t=new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'}); }catch(e){ t=new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true}); }
+    let t=''; try{ t=new Date().toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'}); }catch(e){ t=new Date().toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',hour12:true}); }
     b.innerHTML= ok ? ('\u2713 '+t) : 'ما نجحش';
     setTimeout(function(){ b.textContent='تحديث'; b.classList.remove('busy'); b.removeAttribute('data-busy'); }, 2600);
   };
