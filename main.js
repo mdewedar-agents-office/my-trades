@@ -257,7 +257,7 @@ function stockCard(x){
   return '<div class="card anCard">'
     +'<div class="anH"><span class="sb" style="'+stanceStyle(x.stance)+';flex-shrink:0">'+escH((x.stance||'').replace(/\s*\(.*?\)\s*/g,''))+'</span>'
     +'<div class="anHT"><b dir="ltr">'+escH(x.ticker)+'</b><span>'+escH(x.name_ar||'')+'</span></div>'
-    +'<div class="anScore"><b style="color:'+scoreCol+'" dir="ltr">'+(x.score!=null?x.score:'-')+'</b><span>/10</span></div></div>'
+    +'<div class="anScore" dir="ltr"><b style="color:'+scoreCol+'">'+(x.score!=null?x.score:'-')+'</b><span>/10</span></div></div>'
     +'<div class="anHero"><div class="anPx"><span>الإقفال</span><b dir="ltr">'+(isFinite(px)?px:'-')+'</b><i>'+priceNote()+'</i></div>'
     +'<div class="anTr">'+(function(){const sp=spark60(x.ticker); return sp?('<span>الترند 60 يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b></span>'+sp):'<span>مفيش تاريخ أسعار كفاية</span>';})()+'</div></div>'
     +inds+ladder
@@ -290,7 +290,7 @@ function spark60(t){
   const mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1;
   const pts=vs.map((v,i)=>((i/(vs.length-1))*88).toFixed(1)+','+(20-((v-mn)/rg)*18).toFixed(1)).join(' ');
   const up=vs[vs.length-1]>=vs[0];
-  return `<svg width="90" height="22" viewBox="0 0 90 22" style="display:block;margin:4px auto 0"><polyline points="${pts}" fill="none" stroke="${up?'#8ff0c2':'#ffb0a8'}" stroke-width="1.6"/></svg>`;
+  return `<svg class="sp60" viewBox="0 0 88 22" preserveAspectRatio="none" style="display:block;width:100%;height:48px;margin:6px 0 0"><polyline points="${pts}" fill="none" stroke="${up?'#8ff0c2':'#ffb0a8'}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
 function watchCells(w){
   const t7w=trend7(w.stock);
@@ -354,7 +354,7 @@ function posAnalysis(x){
   return '<div class="anPos">'
     +'<div class="anH"><span class="sb" style="'+stanceStyle(x.stance)+';flex-shrink:0">'+escH((x.stance||'').replace(/\s*\(.*?\)\s*/g,''))+'</span>'
     +'<div class="anHT"><b>التحليل الفني</b><span>تقرير '+(ANALYSIS&&ANALYSIS.report_date?escH(ANALYSIS.report_date):'')+'</span></div>'
-    +'<div class="anScore"><b style="color:'+scoreCol+'" dir="ltr">'+(x.score!=null?x.score:'-')+'</b><span>/10</span></div></div>'
+    +'<div class="anScore" dir="ltr"><b style="color:'+scoreCol+'">'+(x.score!=null?x.score:'-')+'</b><span>/10</span></div></div>'
     +'<div class="anHero"><div class="anPx"><span>الإقفال</span><b dir="ltr">'+(isFinite(px)?px:'-')+'</b><i>'+priceNote()+'</i></div>'
     +'<div class="anTr">'+(function(){const sp=spark60(x.ticker); return sp?('<span>60 يوم · <b style="color:'+trend[1]+'">'+trend[0]+'</b> &nbsp;|&nbsp; 7 أيام · <b style="color:'+t7.col+'">'+t7.lbl+'</b></span>'+sp):'<span>مفيش تاريخ أسعار كفاية</span>';})()+'</div></div>'
     +'<div class="anInd">'
@@ -716,7 +716,7 @@ function stkOpen(st){
       const lim=+(((st.settings||{}).weekly_time_stop))||14;
       const over=(+p.days_open||0)>lim;
       const un=(typeof STK_UNLOCK!=='undefined'&&STK_UNLOCK);
-      h+=`<div class="pcard">
+      h+=`<div class="pcard" data-pc="${escH(p.stock)}">
         <div class="pc-h"><b class="pc-sym" dir="ltr">${escH(p.stock)}</b><span class="pc-ty">${escH(p.type||'')}</span></div>
         <div class="pc-px${bad?' bad':''}" dir="ltr">${fx(p.current,3)}</div>
         <div class="pc-chips"><span class="pc-chip ${bad?'bad':'ok'}">${bad?'كسر الوقف':'سليم'}</span>${over?`<span class="pc-chip warn">تعدّت ${lim} يوم</span>`:''}</div>
@@ -743,25 +743,32 @@ function stkOpen(st){
         +'</div>';
       const lv=[['الدخول',fx(p.entry,3),1],['الوقف',fx(p.stop,3),1],['الهدف',fx(p.target,3),1],['السعر الحالي',fx(p.current,3),1]];
       if(_sug2>_base2*(1.0005)) lv.push(['وقف مقترح',fx(_sug2,3),1]);
-      h+=kvBoxes(lv);
+      h+=kvBoxes(lv,'kv-desk');
       const dk=[['النوع',escH(p.type||'-')],['القطاع',escH(p.sector||'-')],['تاريخ الدخول',escH(p.entry_date||'-')],['المدة',(p.days_open||0)+' يوم']];
       if(_un2){ dk.push(['عدد الأسهم',fx(p.shares,0),1],['التكلفة (ج)',fx(p.cost),1],['ربح الهدف (ج)',fx(p.target_profit),1],['المخاطرة (ج)',fx(p.risk_egp),1]); }
       else dk.push(['التكلفة / الربح والخسارة',MASK]);
-      h+=kvBoxes(dk);
+      h+=kvBoxes(dk,'kv-desk');
+      /* موبايل: شبكة عمودين ثابتة (السعر، المدة) (النوع، القطاع) (تاريخ الدخول، الكمية) */
+      const mv=[['السعر الحالي',fx(p.current,3),1],['المدة',(p.days_open||0)+' يوم'],['النوع',escH(p.type||'-')],['القطاع',escH(p.sector||'-')],['تاريخ الدخول',escH(p.entry_date||'-')],['الكمية',_un2?fx(p.shares,0):MASK,1]];
+      mv.push(['الدخول',fx(p.entry,3),1],['الوقف',fx(p.stop,3),1],['الهدف',fx(p.target,3),1]);
+      if(_sug2>_base2*(1.0005)) mv.push(['وقف مقترح',fx(_sug2,3),1]);
+      if(_un2) mv.push(['التكلفة (ج)',fx(p.cost),1],['ربح الهدف (ج)',fx(p.target_profit),1],['المخاطرة (ج)',fx(p.risk_egp),1]);
+      else mv.push(['التكلفة / الربح والخسارة',MASK]);
+      h+=kvBoxes(mv,'kv-mob');
       const al=String(alertTxt(p,st)||'').split(' · ').filter(Boolean);
       h+='<div class="odAl">'+(al.length?al.map(a=>'<span>'+escH(a)+'</span>').join(''):'<span class="ok">مفيش تنبيه</span>')+'</div>';
       const an=(ANALYSIS&&ANALYSIS.stocks||[]).find(s=>s.ticker===p.stock);
       if(an) h+='<div class="mt"><div class="mt-h">التحليل الفني</div><div style="padding:8px 10px">'+posAnalysis(an)+'</div></div>';
       h+='</div>';
     }
-    h+='</div><div class="rl" style="margin-top:6px;font-size:10.5px">اضغط «عرض التفاصيل» في أي كارت يفتح الأرقام والصفقة والتنبيهات وزرار الإقفال.</div>';
+    h+='</div><div class="rl" style="margin-top:6px;font-size:10.5px">'+(window.innerWidth<=600?'اضغط على أي مركز يفتح الأرقام والصفقة والتنبيهات وزرار الإقفال.':'اضغط «عرض التفاصيل» في أي كارت يفتح الأرقام والصفقة والتنبيهات وزرار الإقفال.')+'</div>';
   }
   h+='<h3>التوزيع حسب القطاع</h3><div class="card">'+tbl(st.sectors.filter(x=>x.n&&String(x.sector||'').trim()!=='Total'),STK_UNLOCK?[['القطاع',x=>x.sector],['مراكز',x=>x.n],['% رأس المال',x=>pc(x.pct)],['التكلفة (ج)',x=>fx(x.cost)]]:[['القطاع',x=>x.sector],['مراكز',x=>x.n],['% رأس المال',x=>pc(x.pct)]])+'</div>';
   return h; }
 
 const kvBoxOne=(k,v,ltr)=>{ const val=(v==null||v===''||v==='-')?'':String(v); if(!val) return '';
   return '<div class="kvb"><div class="kvk">'+escH(k)+'</div><div class="kvv"'+(ltr?' dir="ltr"':'')+'>'+val+'</div></div>'; };
-const kvBoxes=rows=>'<div class="kvbox">'+rows.map(r=>kvBoxOne(r[0],r[1],r[2])).join('')+'</div>';
+const kvBoxes=(rows,cls)=>'<div class="kvbox'+(cls?' '+cls:'')+'">'+rows.map(r=>kvBoxOne(r[0],r[1],r[2])).join('')+'</div>';
 function histDetail(x){
   const sgn=v=>(+v>=0?'up':'down');
   const ret=x.ret!=null?('<span class="'+sgn(x.ret)+'">'+pc(x.ret)+'</span>'):'';
@@ -1080,7 +1087,7 @@ function renderStocks(){
   const pend=myStockActs();
   const SEG=[['dash','اللوحة'],['open','المراكز'],['watch','المراقبة'],['port','المحفظة'],['analysis','التحليل']];
   const segOn=(STK_TAB==='open'||STK_TAB==='hist')?'open':(['dash','watch','port','recs','analysis'].includes(STK_TAB)?STK_TAB:'');
-  let h='<div class="sbar"><input id="stkq" type="text" placeholder="دوّر على سهم — كود أو اسم الشركة" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="clr" aria-label="مسح">✕</button></div><div id="stkqres"></div><div class="segrow">'+SEG.map(x=>`<button data-seg="${x[0]}" class="${x[0]===segOn?'on':''}">${x[1]}</button>`).join('')+'</div>';
+  let h='<div class="sbar"><div class="sbw"><input id="stkq" type="text" placeholder="دوّر على سهم — كود أو اسم الشركة" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="clr" aria-label="مسح">✕</button></div><button type="button" class="sbupd" aria-label="تحديث البيانات" onclick="window.mtRefreshUI?window.mtRefreshUI():(window.mtRefresh?window.mtRefresh():location.reload())">تحديث</button></div><div id="stkqres"></div><div class="segrow">'+SEG.map(x=>`<button data-seg="${x[0]}" class="${x[0]===segOn?'on':''}">${x[1]}</button>`).join('')+'</div>';
   if(segOn==='open') h+='<div class="swrow"><button data-swt="open" class="'+(STK_TAB==='open'?'on':'')+'">مفتوح ('+st.open.length+')</button><button data-swt="hist" class="'+(STK_TAB==='hist'?'on':'')+'">مغلق ('+st.history.length+')</button></div>';
   if((DATA.priv||DATA.privExists||STK_UNLOCK) && !(STK_TAB==='dash'&&!STK_UNLOCK)) h+=(STK_UNLOCK
     ?'<div class="uiStrip on"><span class="uiIc">🔓</span><b>الأرقام مفتوحة</b><span class="uiHint">على الجهاز ده لآخر اليوم</span><button class="uiBtn ghost" id="stkl">اقفل</button></div>'
@@ -1124,8 +1131,10 @@ function renderStocks(){
   el.querySelectorAll('[data-swt]').forEach(b=>b.onclick=()=>{STK_TAB=b.dataset.swt; renderStocks();});
   el.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{ HIST_FILTER=b.dataset.hf||''; renderStocks(); });
   el.querySelectorAll('[data-hd]').forEach(r=>r.onclick=()=>{ const d=document.getElementById('hdet-'+r.dataset.hd); if(d) d.classList.toggle('on'); });
+  try{ mtSyncUpd(); }catch(_){}
   el.querySelectorAll('[data-op]').forEach(r=>r.onclick=e=>{ if(e.target.closest('[data-close]')) return; const d=document.getElementById('odet-'+r.dataset.op); if(d) d.classList.toggle('on'); });
   el.querySelectorAll('[data-wt]').forEach(r=>r.onclick=e=>{ if(e.target.closest('[data-wdel]')||e.target.closest('[data-wbuy]')) return; const d=document.getElementById('odet-w-'+r.dataset.wt); if(d) d.classList.toggle('on'); });
+  el.querySelectorAll('.pcard').forEach(c=>{ c.addEventListener('click',e=>{ if(window.innerWidth>600) return; if(e.target.closest('[data-close]')||e.target.closest('.pc-btn')) return; if(c.classList.contains('open') && !e.target.closest('.pc-h,.pc-px,.pc-pl,.pc-chips')) return; const open=c.classList.toggle('open'); const d=document.getElementById('odet-'+(c.dataset.pc||'')); if(d) d.classList.toggle('on',open); }); });
   wireStkSearch(el);
   const ub=el.querySelector('#stku');
   if(ub) ub.onclick=()=>{ el.querySelector('#stkpw').innerHTML='<div class="card"><input id="stkin" type="password" placeholder="كلمة السر" style="direction:ltr" autocomplete="off"><button id="stkgo" class="go" style="border:0;margin-top:8px">افتح</button><div id="stkm" class="rl" style="margin-top:6px"></div></div>';
@@ -1285,7 +1294,18 @@ function renderSidebar(){ const el=document.getElementById('dside'); if(!el) ret
     if(k==='out'||k==='more') navGo(k);
     else { STK_TAB=k; const sv=document.getElementById('v-stocks'); if(sv&&sv.classList.contains('on')) renderStocks(); else navGo('stocks'); }
     try{ renderSidebar(); }catch(e){} }); }
-function navGo(v){ try{eaClosePop();}catch(_){} if(v==='analysis'||v==='recs'){ STK_TAB='analysis'; v='stocks'; } const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.body.classList.remove('sh-on'); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+tabFor(v)+'"]'); if(nb) nb.classList.add('on'); const el=document.getElementById('v-'+v); if(!el) return; el.classList.add('on'); try{el.scrollTop=0;}catch(_){} renderSubnav(v); if(v==='stocks') renderStocks(); if(v==='push'){ try{ renderPush(); }catch(e){} } try{ renderSidebar(); }catch(e){} }
+
+/* ===== موبايل: زرار التحديث بيتجمع مع البحث في سطر واحد ===== */
+function mtSyncUpd(){
+  try{
+    const b=document.getElementById('refresh'); if(!b) return;
+    const mobile=window.innerWidth<=600;
+    const bar=document.querySelector('.view.on .sbar');
+    b.style.display=(mobile&&bar)?'none':'';
+  }catch(_){}
+}
+window.addEventListener('resize',function(){ mtSyncUpd(); });
+function navGo(v){ try{eaClosePop();}catch(_){} if(v==='analysis'||v==='recs'){ STK_TAB='analysis'; v='stocks'; } const sh=document.getElementById('allSheet'); if(sh) sh.classList.remove('on'); document.body.classList.remove('sh-on'); document.querySelectorAll('nav button,.view').forEach(x=>x.classList.remove('on')); const nb=document.querySelector('nav button[data-v="'+tabFor(v)+'"]'); if(nb) nb.classList.add('on'); const el=document.getElementById('v-'+v); if(!el) return; el.classList.add('on'); try{el.scrollTop=0;}catch(_){} renderSubnav(v); if(v==='stocks') renderStocks(); if(v==='push'){ try{ renderPush(); }catch(e){} } try{ renderSidebar(); }catch(e){} try{ mtSyncUpd(); }catch(_){} }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(b.id==='moreBtn'){ navGo('more'); return; } if(!b.dataset.v) return; navGo(b.dataset.v); });
 { const bell=document.getElementById('bell'); if(bell) bell.onclick=()=>navGo('pend'); }
 { const ob=document.getElementById('offBack'); if(ob) ob.onclick=()=>navGo('team'); }

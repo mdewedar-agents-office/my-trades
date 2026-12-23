@@ -233,7 +233,9 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 #eabanner .eb{background:var(--navy3);color:var(--txt);border:0;border-radius:99px;padding:5px 12px;font-size:11.5px;font-family:inherit}
 #bell{display:none!important}
 
-.sbar{position:relative;margin-bottom:10px}
+.sbar{position:relative;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.sbw{position:relative;flex:1;min-width:0}
+.sbupd{display:none}
 .sbar input{width:100%;background:var(--navy2);border:1px solid var(--navy3);border-radius:14px;padding:12px 14px 12px 46px;font-size:14px;font-family:inherit;color:var(--txt)}
 .sbar input::placeholder{color:var(--mut)}
 .sbar .clr{position:absolute;left:8px;top:8px;background:var(--navy3);border:0;color:var(--mut);border-radius:99px;width:28px;height:28px;font-size:13px;font-family:inherit;display:none}
@@ -405,7 +407,7 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   .anHT{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
   .anHT b{font-size:15px;letter-spacing:.3px}
   .anHT span{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .anScore{display:flex;align-items:baseline;gap:2px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:4px 10px}
+  .anScore{display:flex;align-items:baseline;gap:2px;direction:ltr;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:4px 10px}
   .anScore b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
   .anScore span{font-size:10px;color:var(--mut)}
   .anHero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:11px 0 0}
@@ -415,7 +417,7 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   .anPx i{font-size:9.5px;color:var(--mut);font-style:normal}
   .anTr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:1;min-width:0}
   .anTr>span{font-size:10.5px;color:var(--mut)}
-  .anTr svg{max-width:150px}
+  .anTr svg{width:100%;max-width:100%;height:48px;display:block;align-self:stretch;overflow:visible}
   .anInd{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
   .anI{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:2px;min-width:0}
   .anI span{font-size:9.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -426,16 +428,16 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   .anG:before{right:30%}
   .anG:after{right:70%}
   .anG i{position:absolute;top:-3px;width:8px;height:10px;border-radius:3px;background:#fff;transform:translateX(50%)}
-  .anLad{margin-top:12px;border:1px solid rgba(255,255,255,.07);border-radius:11px;overflow:hidden}
+  .anLad{margin-top:12px;border:1px solid rgba(255,255,255,.07);border-radius:11px;overflow:hidden;width:100%;max-width:420px}
   .anL{display:flex;align-items:baseline;gap:8px;padding:5px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
   .anLk{font-size:10px;color:var(--mut);min-width:38px}
   .anL b{font-size:12.5px;font-variant-numeric:tabular-nums}
-  .anL i{font-size:10px;color:var(--mut);font-style:normal;margin-inline-start:auto;font-variant-numeric:tabular-nums}
+  .anL i{font-size:10px;color:var(--mut);font-style:normal;margin-inline-start:8px;font-variant-numeric:tabular-nums}
   .anL i.near{color:#f0cf7a}
   .anLpx{display:flex;align-items:baseline;gap:8px;padding:7px 10px;background:rgba(245,184,61,.10);border-top:1px solid rgba(245,184,61,.28);border-bottom:1px solid rgba(245,184,61,.28)}
   .anLpx span{font-size:10px;color:#f0cf7a;min-width:38px}
   .anLpx b{font-size:15px;font-weight:800;color:#f5cf7a;font-variant-numeric:tabular-nums}
-  .anLpx i{font-size:9.5px;color:var(--mut);font-style:normal;margin-inline-start:auto}
+  .anLpx i{font-size:9.5px;color:var(--mut);font-style:normal;margin-inline-start:8px}
   .anTake{display:flex;gap:8px;align-items:baseline;margin-top:11px;padding:8px 10px;border-inline-start:2px solid rgba(245,184,61,.55);background:rgba(245,184,61,.06);border-radius:0 8px 8px 0}
   .anTake b{font-size:10.5px;color:#f0cf7a;white-space:nowrap}
   .anTake span{font-size:12px;font-weight:700;line-height:1.55}
@@ -545,6 +547,38 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 .lk-chip b{display:block;font-size:13px;letter-spacing:2px;color:var(--gold);margin-top:2px;text-align:right}
 .lk-go{flex:0 0 auto}
 @media(max-width:600px){.lkrow{gap:10px}.lk-v{font-size:20px}.lk-chips{width:100%;order:3}.lk-chip{flex:1}.lk-go{order:2;margin-inline-start:auto}}
+
+/* ===== 6 إصلاحات الموبايل (23-12-2026) ===== */
+.kv-mob{display:none}
+@media(max-width:600px){
+  /* 1) صف مضغوط لكل مركز — الكارت الكامل يفتح بالضغط */
+  .poscards{gap:6px}
+  .pcard{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:8px;padding:7px 11px;border-radius:12px;cursor:pointer}
+  .pcard>.pc-h{grid-column:1;grid-row:1;justify-content:flex-start;gap:6px}
+  .pcard>.pc-h .pc-sym{font-size:14px}
+  .pcard .pc-ty{display:none}
+  .pcard>.pc-px{grid-column:2;grid-row:1;font-size:15.5px;line-height:1.15;margin:0;letter-spacing:0}
+  .pcard>.pc-pl{grid-column:3;grid-row:1;margin:0;gap:4px}
+  .pcard>.pc-pl>span,.pcard>.pc-pl>i{display:none}
+  .pcard>.pc-pl b{font-size:13px}
+  .pcard>.pc-chips{grid-column:4;grid-row:1;margin:0;gap:4px;flex-wrap:nowrap}
+  .pcard>.pc-chips .pc-chip{padding:2px 7px;font-size:9.5px}
+  .pcard>.pc-3,.pcard>.pc-qty,.pcard>.pc-btn{display:none}
+  .pcard.open{display:block}
+  .pcard.open>.pc-px{font-size:26px;margin-top:2px}
+  .pcard.open>.pc-chips{margin:7px 0 8px;flex-wrap:wrap}
+  .pcard.open>.pc-3{display:grid;margin-top:0}
+  .pcard.open>.pc-qty{display:grid}
+  .pcard.open>.pc-btn{display:block}
+  /* 3) زرار التحديث في سطر البحث */
+  .sbupd{display:block;flex:0 0 auto;background:var(--navy2);color:var(--mut);border:1px solid var(--navy3);border-radius:14px;height:44px;padding:0 14px;font-size:12.5px;font-family:inherit}
+  /* 6) صناديق تفاصيل المركز: عمودين ثابتين بالترتيب */
+  .kv-desk{display:none}
+  .odet .kv-mob,.kv-mob{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .kv-mob>.kvb:nth-child(odd):last-child{grid-column:1/-1}
+  /* 4) خط الترند 60 يوم على عرض السطر */
+  .anTr svg{height:44px}
+}
 </style>
 </head>
 <body>
@@ -574,6 +608,6 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 <div id="mtSplash"><b>My Trades</b></div>
 <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز التطبيق...</span></div>
 </div>
-<script type="module" src="./main.js?v=20261247"></script>
+<script type="module" src="./main.js?v=20261248"></script>
 </body>
 </html>
