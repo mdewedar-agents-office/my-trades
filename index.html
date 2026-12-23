@@ -573,8 +573,8 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   /* 3) زرار التحديث في سطر البحث */
   .sbupd{display:block;flex:0 0 auto;background:var(--navy2);color:var(--mut);border:1px solid var(--navy3);border-radius:14px;height:44px;padding:0 14px;font-size:12.5px;font-family:inherit}
   /* 6) صناديق تفاصيل المركز: عمودين ثابتين بالترتيب */
-  .kv-desk{display:none}
-  .odet .kv-mob,.kv-mob{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .odet .kvbox.kv-desk,.kv-desk{display:none!important}
+  .odet .kvbox.kv-mob,.odet .kv-mob,.kv-mob{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .kv-mob>.kvb:nth-child(odd):last-child{grid-column:1/-1}
   /* 4) خط الترند 60 يوم على عرض السطر */
   .anTr svg{height:44px}
@@ -608,6 +608,6 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 <div id="mtSplash"><b>My Trades</b></div>
 <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز التطبيق...</span></div>
 </div>
-<script type="module" src="./main.js?v=20261248"></script>
+<script type="module" src="./main.js?v=20261249"></script>
 </body>
 </html>
