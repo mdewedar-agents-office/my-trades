@@ -290,7 +290,10 @@ function spark60(t){
   const mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1;
   const pts=vs.map((v,i)=>((i/(vs.length-1))*88).toFixed(1)+','+(20-((v-mn)/rg)*18).toFixed(1)).join(' ');
   const up=vs[vs.length-1]>=vs[0];
-  return `<svg class="sp60" viewBox="0 0 88 22" preserveAspectRatio="none" style="display:block;width:100%;height:48px;margin:6px 0 0"><polyline points="${pts}" fill="none" stroke="${up?'#8ff0c2':'#ffb0a8'}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  const d0=arr[0][0], dN=arr[arr.length-1][0], dM=arr[Math.floor(arr.length/2)][0];
+  const dlbl=d=>{ const x=new Date(d); return isNaN(x.getTime())?String(d):(x.getDate()+' '+AR_MON[x.getMonth()]); };
+  return `<svg class="sp60" viewBox="0 0 88 22" preserveAspectRatio="none" style="display:block;width:100%;height:48px;margin:6px 0 0"><polyline points="${pts}" fill="none" stroke="${up?'#8ff0c2':'#ffb0a8'}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
+    +`<div class="sp60x"><span dir="ltr">${dlbl(d0)}</span><span dir="ltr">${dlbl(dM)}</span><span dir="ltr">${dlbl(dN)}</span></div>`;
 }
 function watchCells(w){
   const t7w=trend7(w.stock);
@@ -911,20 +914,51 @@ function stkSet(st){
   let h='<h3>الإعدادات والقواعد</h3><div class="card">'+kv('الهدف',pc(s.target_pct))+kv('رسوم الشراء',pc(s.fee_buy))+kv('رسوم البيع',pc(s.fee_sell))+kv('أقصى حجم للسهم',pc(s.max_size))+kv('مخاطرة الصفقة',pc(s.risk_per_trade))+kv('أقصى مخاطرة مفتوحة',pc(s.max_open_risk))+kv('وقف زمني أسبوعي (يوم)',s.weekly_time_stop)+kv('أقل عائد/مخاطرة',s.min_rr)+kv('حد كسر الوقف',s.stop_breach)+kv('مسافة الوقف المتحرك',pc(s.trailing_dist))+kv('منطقة القرب',pc(s.near_zone))+(STK_UNLOCK?kv('رأس المال (ج)',fx(s.capital,0))+kv('الربح المحقق (ج)',fx(s.realized))+kv('الرصيد الحالي (ج)',fx(s.equity)):kv('رأس المال / الرصيد',MASK))+'</div>';
   h+='<h3>قطاع كل سهم</h3><div class="card">'+tbl(Object.entries(st.sector_map||{}),[['السهم',x=>x[0]],['القطاع',x=>x[1]]])+'</div>';
   return h; }
+const AR_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function eqNum(v){ return (+v).toLocaleString('en-US',{maximumFractionDigits:0}); }
 function drawEq(days,anim){
   const elc=document.getElementById('eqc'); if(!elc) return;
   const st=DATA.stocks||{}; const hist=(st.history||[]).filter(x=>x.cum_pl!=null).slice().sort((a,b)=>String(a.exit_date||a.entry_date||'').localeCompare(String(b.exit_date||b.entry_date||'')));
-  let pts=hist.map(x=>[String(x.exit_date||x.entry_date||''),x.cum_pl]);
+  let raw=hist.map(x=>({d:String(x.exit_date||x.entry_date||''),v:x.cum_pl,today:false}));
   const d=st.dashboard||{};
-  if(hist.length&&d.open_pl!=null){ pts.push(['اليوم',hist[hist.length-1].cum_pl+d.open_pl]); }
-  if(days>0){ const cut=new Date(Date.now()-days*864e5); const f=pts.filter(p=>p[0]!=='اليوم'&&new Date(p[0])>=cut); const today=pts.filter(p=>p[0]==='اليوم'); if(f.length) pts=f.concat(today); }
+  if(hist.length&&d.open_pl!=null){ raw.push({d:new Date().toISOString().slice(0,10),v:hist[hist.length-1].cum_pl+d.open_pl,today:true}); }
+  raw=raw.filter(x=>x.d&&!isNaN(new Date(x.d).getTime()));
+  if(days>0){ const cut=new Date(Date.now()-days*864e5); raw=raw.filter(x=>x.today||new Date(x.d)>=cut); }
+  const monthly = !(days>0 && days<=31);              // 1W/1M = أيام، 3M/6M/1Y/الكل = شهور
+  let pts;
+  if(monthly){
+    const byM={}; raw.forEach(x=>{ const k=x.d.slice(0,7); byM[k]=x; });   // آخر قيمة في الشهر
+    pts=Object.keys(byM).sort().map(k=>byM[k]);
+  } else pts=raw.slice();
   if(pts.length<2){ elc.innerHTML='<div class="rl" style="text-align:center;padding:14px">مفيش بيانات كفاية للفترة دي</div>'; return; }
-  const W=340,H=120,vs=pts.map(p=>p[1]),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),rg=(mx-mn)||1;
-  const X=i=>10+i*(W-20)/(pts.length-1), Y=v=>H-14-(v-mn)/rg*(H-28);
-  const line=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
-  const area=line+`L${X(pts.length-1).toFixed(1)} ${H-4} L${X(0).toFixed(1)} ${H-4} Z`;
-  const up=pts[pts.length-1][1]>=pts[0][1], col=up?'#19D184':'#FF5C5C';
-  elc.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" preserveAspectRatio="none"><defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#eqg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(pts.length-1)}" cy="${Y(pts[pts.length-1][1])}" r="3.5" fill="${col}"/></svg>`;
+  const W=340,H=128,PB=10,PT=8;                        // مساحة تحت للمحور
+  const vs=pts.map(p=>p.v),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),rg=(mx-mn)||1;
+  const X=i=>10+i*(W-20)/(pts.length-1), Y=v=>H-PB-(v-mn)/rg*(H-PB-PT);
+  const line=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+  const area=line+`L${X(pts.length-1).toFixed(1)} ${H-PB} L${X(0).toFixed(1)} ${H-PB} Z`;
+  const up=pts[pts.length-1].v>=pts[0].v, col=up?'#19D184':'#FF5C5C';
+  // تسميات المحور: أيام للفترات القصيرة، شهور للطويلة
+  const nlab=Math.min(4,pts.length), idxs=[];
+  for(let k=0;k<nlab;k++){ const i=Math.round(k*(pts.length-1)/(nlab-1)); if(idxs.indexOf(i)<0) idxs.push(i); }
+  const labFor=p=>{ const dt=new Date(p.d); return monthly?(AR_MON[dt.getMonth()]+' '+String(dt.getFullYear()).slice(2)):(dt.getDate()+' '+AR_MON[dt.getMonth()]); };
+  const labels=idxs.map(i=>`<span style="left:${(X(i)/W*100).toFixed(2)}%">${labFor(pts[i])}</span>`).join('');
+  elc.innerHTML=`<div class="eqw"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" preserveAspectRatio="none"><defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#eqg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line class="eqgl" x1="0" y1="${PT}" x2="0" y2="${H-PB}" stroke="#5b6a86" stroke-width="1" stroke-dasharray="3 3" opacity="0"/><circle class="eqdot" cx="${X(pts.length-1)}" cy="${Y(pts[pts.length-1].v)}" r="3.5" fill="${col}"/><rect class="eqhit" x="0" y="0" width="${W}" height="${H-PB}" fill="transparent"/></svg><div class="eqx">${labels}</div><div class="eqtip"></div></div>`;
+  const wrap=elc.querySelector('.eqw'), svg=elc.querySelector('svg'), tip=elc.querySelector('.eqtip'), gl=elc.querySelector('.eqgl'), dot=elc.querySelector('.eqdot');
+  const show=ev=>{
+    const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)/r.width*W;
+    let bi=0,bd=1e9; for(let i=0;i<pts.length;i++){ const dd=Math.abs(X(i)-px); if(dd<bd){bd=dd;bi=i;} }
+    const p=pts[bi], dt=new Date(p.d);
+    gl.setAttribute('x1',X(bi).toFixed(1)); gl.setAttribute('x2',X(bi).toFixed(1)); gl.setAttribute('opacity','1');
+    dot.setAttribute('cx',X(bi).toFixed(1)); dot.setAttribute('cy',Y(p.v).toFixed(1));
+    tip.innerHTML='<b>'+dt.getDate()+' '+AR_MON[dt.getMonth()]+' '+dt.getFullYear()+'</b><span dir="ltr">'+eqNum(p.v)+' ج</span>';
+    tip.style.display='block';
+    const fxp=X(bi)/W*100;
+    tip.style.left=Math.max(6,Math.min(94,fxp))+'%';
+    tip.style.transform='translateX(-50%)';
+  };
+  const hide=()=>{ tip.style.display='none'; gl.setAttribute('opacity','0'); const last=pts[pts.length-1]; dot.setAttribute('cx',X(pts.length-1)); dot.setAttribute('cy',Y(last.v)); };
+  svg.addEventListener('pointermove',show); svg.addEventListener('pointerdown',show);
+  svg.addEventListener('pointerleave',hide); svg.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') setTimeout(hide,1400); });
   if(anim) eaChart(elc);
 }
 

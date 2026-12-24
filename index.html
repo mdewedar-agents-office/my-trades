@@ -123,6 +123,15 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 .eqf{display:flex;gap:6px;direction:ltr;justify-content:center;padding:8px 0 6px}
 .eqf button{flex:1;background:transparent;border:0;color:var(--mut);font-size:11.5px;font-family:inherit;padding:6px 0;border-radius:8px;direction:ltr}
 .eqf button.on{background:var(--navy3);color:var(--txt);font-weight:700}
+.eqw{position:relative}
+.sp60x{display:flex;justify-content:space-between;font-size:9.5px;color:#8A94A6;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.eqx{position:relative;height:14px;margin-top:3px}
+.eqx span{position:absolute;top:0;transform:translateX(-50%);font-size:10px;color:#8A94A6;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eqx span:first-child{transform:none}
+.eqx span:last-child{transform:translateX(-100%)}
+.eqtip{position:absolute;top:-2px;display:none;background:rgba(12,16,26,.95);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:5px 9px;font-size:11.5px;white-space:nowrap;pointer-events:none;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.eqtip b{display:block;color:#f2eefc;font-weight:700}
+.eqtip span{color:#9fb0cf;font-size:11px}
 #subnav{display:none;gap:6px;padding:6px 14px 8px;overflow-x:auto;scrollbar-width:none;z-index:4}
 #subnav::-webkit-scrollbar{display:none}
 #subnav button{flex:1;background:var(--navy2);color:var(--mut);border:0;border-radius:99px;padding:8px 0;font-size:12.5px;font-family:inherit;white-space:nowrap}
@@ -267,8 +276,8 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 #ptitle{display:none}
 .dashgrid,.dgsec{display:contents}
 @media (min-width:1024px){
-  #app{max-width:1440px;display:grid;grid-template-columns:minmax(0,1fr) 252px;grid-template-rows:auto minmax(0,1fr);height:100dvh;border-inline:1px solid rgba(255,255,255,.07)}
-  #dside{display:flex;grid-column:2;grid-row:1/3;flex-direction:column;padding:18px 14px;border-inline-end:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(12,16,26,.74),rgba(12,16,26,.44));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  #app{max-width:1440px;display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh;border-inline:1px solid rgba(255,255,255,.07)}
+  #dside{display:flex;grid-column:1;grid-row:1/3;flex-direction:column;padding:18px 14px;border-inline-start:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(12,16,26,.74),rgba(12,16,26,.44));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
   .ds-logo{padding:2px 8px 16px}
   .ds-logo b{font-size:19px;color:var(--gold2);display:block;letter-spacing:.2px}
   .ds-logo span{font-size:10.5px;color:var(--mut)}
@@ -279,7 +288,7 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   .ds-user{display:flex;align-items:center;gap:10px;padding:12px 10px 4px;border-top:1px solid rgba(255,255,255,.08);margin-top:10px}
   .ds-user .av2{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#14b8a6);display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
   .ds-user b{font-size:13px}
-  header{grid-column:1;grid-row:1;flex-direction:row-reverse;padding:16px 26px 12px}
+  header{grid-column:2;grid-row:1;flex-direction:row-reverse;padding:16px 26px 12px}
   #phead{display:flex;flex-direction:column;align-items:stretch;text-align:left;flex:0 0 auto}
   #ptitle,#phead .sub{text-align:left}
   #phead .sub{margin-top:4px}
@@ -288,7 +297,7 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
   .sub{font-size:12.5px;max-width:620px}
   .pchip{display:inline-block;background:none;border:0;color:var(--mut);padding:0 2px;font-size:12px;opacity:.85;cursor:default}
   #refresh{font-size:13px;padding:8px 18px}
-  main{grid-column:1;grid-row:2}
+  main{grid-column:2;grid-row:2}
   nav{display:none}
   #subnav{display:none!important}
   .segrow{display:none}
@@ -608,6 +617,6 @@ video.rv{width:100%;max-height:62vh;background:#000;border-radius:12px;margin-to
 <div id="mtSplash"><b>My Trades</b></div>
 <div id="load"><b>My Trades</b><div class="skl-wrap"><div class="skl" style="height:64px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:104px"></div><div class="skl" style="height:56px"></div></div><span>بنجهّز التطبيق...</span></div>
 </div>
-<script type="module" src="./main.js?v=20261249"></script>
+<script type="module" src="./main.js?v=20261250"></script>
 </body>
 </html>
